@@ -107,8 +107,9 @@ full up-and-down sweep is in [BENCHMARKS.md](BENCHMARKS.md).
 
 At Q4 size two quants effectively tie on speed (within 5.5%): plain `Q4_K_M` (15.9 GB) is marginally
 faster, but **`UD-Q4_K_XL` is measurably closer to the `Q8_0` reference** — KL-divergence **−34% on the
-mean, −38% in the tail** ([the quality A/B](BENCHMARKS.md), n = tokens, not tasks). **Serve
-`UD-Q4_K_XL`:** it wins the quality axis and gives up almost nothing on speed.
+mean, −38% at the 99th percentile** ([the fidelity A/B](BENCHMARKS.md), on the fixed ~48k-token
+corpus; sequential token positions are not independent). **Serve `UD-Q4_K_XL`:** it favors reference
+fidelity at the reported 5.5% generation penalty, without establishing better task success.
 
 ### Everything else
 
@@ -237,11 +238,12 @@ Until it completes there is no defensible quality ranking here, and this page wi
 
 **Pick on speed and size in the meantime** — §2 above is unaffected.
 
-This withdrawal is about the **cross-model** ranking (which model answers best). A narrower quality
-question *is* settled: for a single model, **which quant** to serve — measured by KL-divergence against
-the `Q8_0` reference, `UD-Q4_K_XL` beats `Q4_K_M` for Qwen3.8-27B (§2, and Round 5 in
-[BENCHMARKS.md](BENCHMARKS.md)). Quant fidelity and model answer-quality are different measurements;
-only the second is pending.
+This withdrawal is about the **cross-model** ranking (which model answers best). A narrower
+serving decision is supported: KL-divergence against the `Q8_0` reference is lower for
+`UD-Q4_K_XL` than `Q4_K_M` for Qwen3.8-27B (§2, and Round 5 in
+[BENCHMARKS.md](BENCHMARKS.md)) on the measured corpus. Quant fidelity and model answer-quality
+are different measurements; neither task-quality improvement nor generalization to other corpora
+is established by this result.
 
 ---
 

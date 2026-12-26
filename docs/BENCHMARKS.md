@@ -471,17 +471,18 @@ hard requests **74% slower**. n=1 per cell; quality unmeasured.
 Rounds 2–4 answered *which quant is fastest* (Q4_K_M) but left the question that actually decides the
 default **unmeasured**: the round-3 note flagged that `UD-Q4_K_XL` (an Unsloth *Dynamic* quant, which
 keeps quality-sensitive tensors at higher bits) might be worth its 5.5% generation penalty over plain
-`Q4_K_M`, and that *"the quality difference between them is unmeasured here."* This round measures it.
+`Q4_K_M`, and that *"the quality difference between them is unmeasured here."* This round measures reference
+fidelity as one part of that trade-off.
 
-**Why not the eval suites.** Effective n is the **task** count — 7 code tasks + 29 tool cases. Two
-quants of the *same* 27B differ by a fraction of a percent; n=7 cannot resolve that. Running the
-generative suites would only manufacture a believable-but-noise winner — this repo's signature failure
-mode (see §2), and bug 13 (temp-0.3 turn-1 loops) is still open on top of it.
+**Why not the eval suites.** The suites contain 7 code tasks and 29 tool cases, and bug 13
+(temp-0.3 turn-1 loops) is still open. They do not establish a reliable task-quality difference
+between these two quants here (see §2). This round instead measures reference fidelity.
 
-**The instrument that can.** KL-divergence of each candidate's next-token distribution against the
-**Q8_0** reference (27.05 GiB, ~99.3% fidelity), via `llama-perplexity --kl-divergence`. Every token is
-a sample, so n is effectively unlimited; it is non-generative, so bug 13 cannot touch it; and it tests
-UD-Dynamic's *actual claim* directly — higher-bit sensitive tensors ⇒ distribution closer to reference.
+**The instrument.** KL-divergence of each candidate's next-token distribution against the
+**Q8_0** reference (27.05 GiB, ~99.3% fidelity), via `llama-perplexity --kl-divergence`. This
+non-generative comparison does not use turn-1 generation and samples the same sequential token
+positions for each quant. Those positions share context and are not independent observations.
+It measures the distributional fidelity that UD-Dynamic aims to preserve, not task success.
 Corpus: ~48k tokens of **public** repo code + docs + synthetic tool-call JSON (never the private eval
 content — that is both a publishing hazard and contamination-adjacent). Identical corpus and flags
 (`-ngl 99 -fa on`, f16 KV) for all three arms.
@@ -497,20 +498,21 @@ content — that is both a publishing hazard and contamination-adjacent). Identi
 | PPL ratio to reference | 1.00623 | **1.00396** | closer |
 | RMS Δp | 3.96% | **3.31%** | lower |
 
-**`UD-Q4_K_XL` wins on every axis, most strongly in the tail** — the hard tokens where a quant is
-likeliest to diverge, and exactly where UD's higher-bit tensors should earn their keep. The mean-KLD
-gap (0.00565) is **~24× the combined standard error**, so this is not run-to-run noise: the pre-set
-threshold was ~2% relative separation; the actual separation is 34%. UD-Dynamic's mechanism is *present
-and paying off* on this model.
+**`UD-Q4_K_XL` is closer to the reference on every reported metric** on this fixed corpus.
+Mean KLD is 0.011165 vs 0.016814, a difference of 0.005649 and a **33.6% reduction relative to
+`Q4_K_M`**, exceeding the pre-set ~2% relative-separation threshold as a point estimate. These
+results are consistent with UD-Dynamic's intended effect, but do not isolate the effect of its
+higher-bit tensors. The ± values are retained as reported; their uncertainty interpretation is
+not established here. Token-level errors do not estimate run-to-run variation, and neither an
+independent effective sample size nor between-run or between-corpus uncertainty is reported.
 
-**Decision:** serve **`UD-Q4_K_XL`**. The 5.5% generation it costs vs `Q4_K_M` buys 34% lower
-divergence from reference — a good trade for real work, and it **resolves the round-3 "unmeasured"
-warning**, vindicating the conservative call not to switch the default on speed alone. `Q4_K_M` stays a
-benchmark artifact, not the serving default.
+**Decision:** serve **`UD-Q4_K_XL`**. The reported 5.5% generation penalty vs `Q4_K_M` buys about
+34% lower mean divergence from reference on this corpus, a trade worth making for the serving
+default. `Q4_K_M` stays a benchmark artifact, not the serving default.
 
-> **Scope, stated plainly.** This settles the *quant* choice for Qwen3.8-27B. It says nothing about the
-> **cross-model** quality ranking (the withdrawn four-way tie in §2) — that is a different measurement,
-> still open. KL is fidelity-to-`Q8_0`, not goodness-of-answers.
+> **Scope, stated plainly.** This supports the local *quant* choice for Qwen3.8-27B, on this corpus and
+> reference. It does not settle task success for either quant or the **cross-model** quality ranking
+> (the withdrawn four-way tie in §2). KL is fidelity-to-`Q8_0`, not goodness-of-answers.
 
 ### Recommended serving config for Qwen3.8-27B (all MEASURED)
 
