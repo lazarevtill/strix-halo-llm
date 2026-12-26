@@ -466,7 +466,7 @@ token budget, and it governs ANSWER length more than thinking length — on the 
 623 chars of thinking but 3045 of answer, `xhigh` 723 and only 1384. Setting `low` to save time makes
 hard requests **74% slower**. n=1 per cell; quality unmeasured.
 
-### Round 5 (2026-08-18, b10431): quality — which quant lands closest to the reference
+### Round 5 (2026-08-18, b10431): reference fidelity — which quant lands closest to the reference
 
 Rounds 2–4 answered *which quant is fastest* (Q4_K_M) but left the question that actually decides the
 default **unmeasured**: the round-3 note flagged that `UD-Q4_K_XL` (an Unsloth *Dynamic* quant, which
@@ -525,7 +525,7 @@ default. `Q4_K_M` stays a benchmark artifact, not the serving default.
 -c 262144                                      # full context costs only ~3%
 ```
 Leave `reasoning_effort` alone. `UD-Q4_K_XL` is the pick on **both** axes: fastest-tier on speed
-(within 5.5% of the fastest quant) and closest-to-`Q8_0` on quality (Round 5, KL-divergence).
+(within 5.5% of the fastest quant) and closest-to-`Q8_0` on reference fidelity (Round 5, KL-divergence).
 
 ```mermaid
 xychart-beta
