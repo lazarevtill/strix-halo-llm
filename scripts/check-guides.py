@@ -36,4 +36,9 @@ if len(sys.argv) > 1:
         url = entry["url"]
         if not entry["text"].strip() or f'href="{url}"' not in home or not (site / url.lstrip("/")).is_file():
             raise SystemExit(f"Missing page, directory link or search text for {url}")
+        source = "lazarevtill/strix-halo-llm"
+        raw_url = f"https://raw.githubusercontent.com/{source}/main/docs/{entry['source']}"
+        page = (site / url.lstrip("/")).read_text(encoding="utf-8")
+        if entry["markdown_url"] != raw_url or f"/{source}/blob/main/docs/{entry['source']}" not in page:
+            raise SystemExit(f"Broken Markdown link for {url}")
 print(f"Verified {len(guides)} guides")
