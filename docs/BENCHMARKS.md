@@ -52,6 +52,24 @@ Verify session markers, the requested tool and its arguments, the returned file 
 
 Keep raw outputs in private directories. In Windows PowerShell 5.1, verify JSON collection shape, BOMs and text encoding before parsing. See [experiment decisions](RESULTS.md) for interpretation.
 
+## Compare quantization fidelity on a fixed corpus
+
+Use this check to isolate changes in next-token predictions. Keep the underlying checkpoint, tokenizer, template, data order, context length, chunk boundaries and evaluated positions identical. Change only the weight representation. For a KV precision test, keep the weights fixed instead.
+
+1. Choose a private, representative corpus before comparing candidates. Save its exact bytes and a record of the evaluated token positions privately.
+2. Check `llama-perplexity --help` in the same engine build. Where supported, use `--kl-divergence-base` to save reference distributions. Confirm the expected file size and available disk space first.
+3. Score each candidate against the same reference and corpus with the build's `--kl-divergence` mode. Record the number of scored positions and any skipped chunks. Reject comparisons with mismatched tokenization or position counts.
+4. Compare perplexity on the same token stream and the divergence from the reference distribution. Lower Kullback–Leibler divergence (KLD) means closer agreement on those positions. Inspect outliers as well as the mean.
+
+The [upstream perplexity guide](https://github.com/ggml-org/llama.cpp/blob/master/tools/perplexity/README.md) describes the two passes. Use a new local path for each reference. The second pass reads the saved reference. Confirm the file and both input paths before running.
+
+```text
+llama-perplexity -m REFERENCE_FILE -f CORPUS_FILE -c 2048 --kl-divergence-base NEW_REFERENCE_PATH
+llama-perplexity -m CANDIDATE_FILE -f CORPUS_FILE -c 2048 --kl-divergence-base NEW_REFERENCE_PATH --kl-divergence
+```
+
+A small divergence on one corpus does not prove better edits, reasoning or tool selection. Run a separate coding and retrieval check. Avoid interpreting small differences across unrelated training runs or different tokenizers as a precision ranking. Keep corpus contents, reference files and individual measurements private.
+
 ## Interpret the parallel benchmark
 
 The [Windows parallel script](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/bench-parallel.ps1) can issue a burst against an existing server. Inspect its workload and start [both collectors](GPU-MONITORING.md) first. It uses an HTTP batch and reports aggregate and per-request figures. Its summary selects the best aggregate rate across repeats. That can hide pauses and failed requests. Retain every attempt.

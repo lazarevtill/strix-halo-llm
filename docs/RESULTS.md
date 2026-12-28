@@ -30,6 +30,10 @@ The experiments started with single-stream speed. Coding clients changed the que
 - **Coding.** Transport completion, correct tool selection and passing generated tests have separate failure modes. Keep all failed and truncated cases in the score.
 - **Cold starts.** Changing the binary or restarting a server clears useful state. Preserve the cold measurement and label later repetitions.
 
+## Separate precision from task quality
+
+A [fixed-corpus fidelity comparison](BENCHMARKS.md#compare-quantization-fidelity-on-a-fixed-corpus) measures how closely a candidate reproduces reference probabilities on the scored text. A coding evaluation asks whether the client produced a correct solution. Keep both questions visible. A close distribution match cannot replace an independent test suite.
+
 ## Decide whether to adopt a change
 
 Keep a baseline, a single changed variable and a rollback command. Compare the slowest client and completed tasks at the same input sizes. Check latency, memory, correctness and failures together. A gain that disappears with a second client belongs in a single-user profile only.

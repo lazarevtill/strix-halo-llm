@@ -31,6 +31,14 @@ For performance measurements, collect [telemetry](GPU-MONITORING.md) for all pha
 
 For Bifrost installations that require explicit passthrough, the tested provider used the header `x-bf-passthrough-extra-params: true`. Confirm gateway policy first. In OpenCode v1, model options carry extra settings. In v2, the model body carries them. Only forward fields supported by the intended route.
 
+## Diagnose a cache-reuse flag that appears to do nothing
+
+Ordinary prefix reuse and `--cache-reuse N` exercise different paths. The flag sets a minimum chunk length for attempting KV shifting. It depends on prompt caching and support for shifting in the active context.
+
+First repeat an identical prompt. Then insert a small edit before a large unchanged block and repeat with the same worker. Compare the number of newly evaluated tokens with the flag absent and with a threshold smaller than that unchanged block. Inspect the server log for an unsupported shift or a disabled cache. A hit on the identical prompt alone cannot show that chunk shifting worked.
+
+If the backend cannot shift this state, restore the control. Keep stable prefixes and append changes as later turns. See the [upstream cache options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+
 ## Separate the memory costs
 
 - **Active KV cache** holds token state. Changing `-ctk` and `-ctv` changes its precision. Compare `q8_0` with `q5_1` against an unquantized control on a compatible build. Check retrieval at depth and tool correctness.

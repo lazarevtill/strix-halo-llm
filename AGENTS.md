@@ -1,5 +1,7 @@
 # Local inference experiments
 
+Read [the agent map](docs/llms.txt) for topic links. In a checkout, search `docs/*.md` by flag or error. The published [search index](https://strix.lazarev.cloud/search.json) includes the raw Markdown URL for every recipe. Start with [script effects](scripts/README.md) before choosing a command. Check an experimental flag against the installed binary or matching source. For documentation work, use `python scripts/check-guides.py` and leave running services untouched.
+
 For every future Windows/AMD inference performance test, follow
 [docs/GPU-MONITORING.md](docs/GPU-MONITORING.md). Record AMD ADLX utilization,
 GPU/VRAM clocks, power and temperature alongside Windows memory and token timings.

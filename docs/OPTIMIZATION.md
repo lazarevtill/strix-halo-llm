@@ -31,6 +31,27 @@ On unified memory, the GPU shares physical RAM with the CPU. Adding Windows shar
 3. On a build that implements `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM`, compare it set to `1` with the variable absent. Limit the change to an isolated process. Check actual memory selection, paging and throughput. Unknown environment variables can silently do nothing.
 4. Try memory priority or host fallback only as separate controlled trials. Compare load time, first reply and sustained decode. A successful allocation with heavy paging can make the service unusable.
 
+## Check an unexpected out-of-memory result
+
+Record an idle baseline before loading the engine. Compare **TotalCommitted**, **DedicatedUsage**, **SharedUsage**, available host RAM and page-ins at load, after prefill and during generation. Retain the per-process rows and the adapter total. These are overlapping views of memory. Never add them together as free capacity.
+
+If a second attempt fails after a previous process exited, inspect the process list and wait for counters to settle. Check for other workloads and a stale child process by PID and creation time. Do not terminate another user's work. Repeat only after you can explain the difference in baseline. One failed allocation cannot establish the physical limit of the machine.
+
+## Isolate an engine upgrade
+
+Keep old and new binaries in separate directories. Save the version banner and help from each. Compare actual allocations and effective flags after loading. Automatic fitting can change unspecified settings. On builds with `--load-mode`, test `--load-mode none` separately from the default. Compare startup time, residency and page-ins after idle time as well as generation speed.
+
+Treat these Vulkan switches as developer diagnostics. Verify each spelling and effect in the exact backend source or startup logs. An accepted environment variable in the shell proves nothing about dispatch.
+
+| Diagnostic | Use it to examine | What to compare |
+| --- | --- | --- |
+| `GGML_VK_MEMORY_LOGGER` | Allocation order and buffer sizes | First failing allocation. Disable diagnostic output for timings. |
+| `GGML_VK_ENABLE_MEMORY_PRIORITY` | Residency under competing GPU work | Paging and pause duration at a fixed depth |
+| `GGML_VK_ALLOW_SYSMEM_FALLBACK` | Whether allocation falls back to system memory | First-token delay, host pressure and sustained decode |
+| `GGML_VK_DISABLE_COOPMAT` | A suspected cooperative matrix regression | Output agreement and elapsed time on identical shapes |
+
+Keep the launch environment private and scoped to one process. Remove an override when returning to the control. See the [upstream build and server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+
 ## Experimental expert-row dispatch
 
 A mixture-of-experts (MoE) layer routes activation rows to different experts. Estimate average rows per expert as **tokens × experts selected per token ÷ total experts**. A kernel that rereads weights for small tiles can help sparse work and lose on dense batches.
