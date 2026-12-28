@@ -1,52 +1,46 @@
-# Documentation
+---
+layout: library
+title: Recipe index
+description: All public Strix Halo llama.cpp guides for Windows, Vulkan and concurrent coding sessions.
+permalink: /README.html
+---
 
-## New here? → **[INSTALL.md](INSTALL.md)**, then **[EXPLAIN.md](EXPLAIN.md)**
+# Recipe index
 
-[INSTALL.md](INSTALL.md) takes you from nothing to a working endpoint on **Windows, Linux or
-macOS** — four steps, with a troubleshooting table for when the first run fails.
+Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and the [context planner](https://strix.lazarev.cloud/#planner) for sizing. In a checkout, use `git grep -in MTP -- 'docs/*.md'` or open the [agent map](llms.txt).
 
-[EXPLAIN.md](EXPLAIN.md) is the plain-language primer: what prefill and generation are, why this
-hardware is fast at some things and slow at others, what quantisation and speculative decoding
-actually do, and a glossary. No GPU or ML background assumed. Everything else here assumes the
-terms it defines.
+## Start
 
-There is also a rendered report of the results at **<https://strix.lazarev.cloud/>**.
+- [Start a Windows Vulkan server](INSTALL.md) — Download a Windows build, bind to loopback and verify a complete API request.
+- [Connect OpenCode and other coding clients](CLIENTS.md) — Match the provider schema to your client and verify tools through an API gateway.
+- [Troubleshoot a failed request](TROUBLESHOOTING.md) — Locate the first failure across the client, gateway, server and memory allocator.
 
-## Then pick by what you're doing
+## Serve
 
-| doc | read it when | length |
-|---|---|---|
-| **[INSTALL.md](INSTALL.md)** | You have none of it working yet — any of the three platforms | short |
-| **[EXPLAIN.md](EXPLAIN.md)** | You want the concepts, in plain English, with diagrams | short |
-| **[RESULTS.md](RESULTS.md)** | You want the measured numbers and what they support | medium |
-| **[GOING-FASTER.md](GOING-FASTER.md)** | You want the settings to copy, and what NOT to try | short |
-| **[OPTIMIZATION.md](OPTIMIZATION.md)** | You're choosing a model or quant, or hunting the memory ceiling | long — a reference, skim the ⭐ sections |
-| **[BENCHMARKS.md](BENCHMARKS.md)** | You want to measure something, or you're reading numbers someone else produced | medium |
-| **[MULTI-USER.md](MULTI-USER.md)** | Real people are using the endpoint: saved chats, capacity, what a restart costs them | medium |
-| **[MULTI-BOX.md](MULTI-BOX.md)** | You have other GPUs on the LAN and want them to help (design, unmeasured) | short |
-| **[ROADMAP.md](ROADMAP.md)** | You want to know which new LLMs are staged and what blocks each | medium |
-| **[LAYOUT.md](LAYOUT.md)** | You want to know where every engine, model and log lives, or to add a build / LLM / image model / script | short |
-| **[IMAGES.md](IMAGES.md)** | You want the measured numbers for the images + video the box served 2026-10-15/16 | short |
-| **[PUBLISHING.md](PUBLISHING.md)** | You're about to push this (or a fork) somewhere public | short |
+- [Size the KV cache for concurrent requests](MULTI-USER.md) — Calculate a per-request window and verify what two or four clients can actually use.
+- [Reuse the prompt cache across coding turns](CACHE.md) — Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots.
+- [Keep streams moving during large prefills](SCHEDULING.md) — Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens.
 
-## If you only read two pages
+## Tune
 
-**[EXPLAIN.md](EXPLAIN.md)** for what the numbers mean, then
-**[GOING-FASTER.md](GOING-FASTER.md)** for the settings worth copying.
+- [Tune Vulkan memory and MoE kernels](OPTIMIZATION.md) — Separate allocator limits, physical memory pressure and expert dispatch before changing the engine.
+- [Test speculative decoding and MTP](SPECULATION.md) — Compare proposals with ordinary decoding under both single-user and concurrent load.
+- [Choose the next speed experiment](GOING-FASTER.md) — Pick one controlled comparison for a slow first reply, uneven streams or high memory use.
 
-## Conventions used across these docs
+## Measure
 
-- **MEASURED** means it was run on this box and the number is real. Anything else is marked as an
-  estimate, a vendor claim, or research.
-- **Refuted ideas are listed, not narrated.** Where a plausible optimisation was disproved by
-  measurement, it appears as one row in a "do not do this" table with the number that killed it —
-  enough to stop you repeating it, without the history of how it was found. The pattern itself is
-  summarised once, in [EXPLAIN.md §7](EXPLAIN.md).
-- Paths are Windows-style (`docs\BENCHMARKS.md`) because the measured platform is Windows. Linux
-  and macOS equivalents are in [INSTALL.md](INSTALL.md) and
-  [Platform support](../README.md#platform-support).
-- **Numbers are withdrawn rather than quietly corrected.** Where a result turned out to be
-  unsound, the page says so and explains what went wrong, because the failure is usually more
-  reusable than the number was. The quality scores are in that state right now — see
-  [RESULTS.md §3](RESULTS.md#3-quality).
-- Dates are ISO (`2026-08-04`). Findings are dated because llama.cpp builds and drivers move.
+- [Benchmark concurrent inference](BENCHMARKS.md) — Measure completed work, first-token delay and simultaneous decode with fixed inputs.
+- [Measure Radeon activity with ADLX](GPU-MONITORING.md) — Build the read-only collector and align Windows memory samples with token timings.
+
+## Operate
+
+- [Route requests across hosts](MULTI-BOX.md) — Keep follow-ups on a healthy worker and protect tool calls during failover.
+- [Check image and video inputs](IMAGES.md) — Verify media transport, companion files and frame order independently of text.
+- [Find engines, logs and storage](LAYOUT.md) — Locate each build, avoid duplicate storage and prepare a rollback without losing raw runs.
+
+## Reference
+
+- [How a request uses the server](EXPLAIN.md) — Trace one turn through tokenization, prefill, decoding and tool use.
+- [What the experiments established](RESULTS.md) — Review the engineering decisions, the controls behind them and the limits of the evidence.
+- [Open validation questions](ROADMAP.md) — Identify what still needs proof before adopting a change.
+- [Review a public change](PUBLISHING.md) — Keep credentials, model details and evaluation fixtures out of shared material.

@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{% assign guides = site.pages | where: "layout", "guide" | sort: "order" %}
+<div class="reading">
+  <aside>
+    <a href="/#recipes">← All recipes</a>
+    <a class="find" href="/#search">Search guides <kbd>/</kbd></a>
+    <nav id="toc" aria-label="On this page"></nav>
+    <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/{{ page.path }}">View Markdown ↗</a>
+  </aside>
+  <article>
+    <div class="kicker">{{ page.section }} &nbsp; / &nbsp; {{ page.order }} of {{ guides | size }}</div>
+    {{ content }}
+    <nav class="turn" aria-label="More guides">
+      {% for item in guides %}
+        {% if item.order == page.order %}
+          {% if previous %}<a href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}
+          {% assign show_next = true %}
+        {% elsif show_next %}
+          <a href="{{ item.url }}">{{ item.title }} →</a>
+          {% break %}
+        {% endif %}
+        {% assign previous = item %}
+      {% endfor %}
+    </nav>
+  </article>
+</div>

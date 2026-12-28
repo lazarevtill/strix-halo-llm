@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} · Strix Halo LLM</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <meta name="theme-color" content="#183db9">
+  <link rel="canonical" href="https://strix.lazarev.cloud{{ page.url | replace: 'index.html', '' }}">
+  <meta property="og:title" content="{{ page.title | escape }} · Strix Halo LLM">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="alternate" href="/search.json" type="application/json" title="Search data">
+  <link rel="stylesheet" href="/assets/guide.css">
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/assets/mark.svg" width="34" height="34" alt="">Strix Halo LLM</a>
+      <nav aria-label="Primary">
+        <a href="/#search">Search</a>
+        <a href="/#planner">Calculator</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/lazarevtill/strix-halo-llm">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">{{ content }}</main>
+  <footer class="wrap">
+    <span>Strix Halo LLM · MIT</span>
+    <a href="/README.html">Index</a>
+    <a href="/PUBLISHING.html">Privacy</a>
+    <a href="/search.json">Search data</a>
+    <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+  </footer>
+</body>
+</html>

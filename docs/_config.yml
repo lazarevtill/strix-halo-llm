@@ -1,0 +1,14 @@
+title: Strix Halo LLM
+url: https://strix.lazarev.cloud
+repository: lazarevtill/strix-halo-llm
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: none
+  hard_wrap: false
+plugins:
+  - jekyll-sitemap
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
