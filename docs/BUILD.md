@@ -64,10 +64,10 @@ The last row is the launcher's default. It requires compatible context support a
 
 ## Rebuild from pinned source
 
-Install Git, Visual Studio 2022 Build Tools with the C++ workload, CMake, Ninja and the Vulkan SDK. Use an x64 developer prompt for other Visual Studio locations. Choose a short path. Allow access to the upstream source, shader build dependencies and UI assets.
+Install Git, Visual Studio 2022 Build Tools with the C++ workload, CMake, Ninja and the Vulkan SDK. Use an x64 developer prompt for other Visual Studio locations. Start from a short writable directory, such as `D:\src`. Allow access to the upstream source, shader build dependencies and UI assets.
 
 ```powershell
-git clone --branch v13733.4.1 --depth 1 https://github.com/lazarevtill/strix-halo-llm.git
+git clone --depth 1 https://github.com/lazarevtill/strix-halo-llm.git
 Set-Location .\strix-halo-llm\scripts\windows\halo-fair
 .\build.cmd
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
@@ -75,9 +75,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 .\build\bin\test-backend-ops.exe --list-ops
 ```
 
+Use the build helper on `main` for Windows long-path handling. It sets `core.longpaths` only inside the downloaded source checkout. The original `v13733.4.1` helper requires a short checkout path. If Git reported `Filename too long`, preserve that folder and prepare a fresh checkout before compiling.
+
 The helper downloads the [pinned upstream revision](https://github.com/ggml-org/llama.cpp/tree/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c). It applies the kernel patch and then the scheduling patch. It checks the resulting source tree before compiling. Use `.\build.cmd prepare` to stop after that check. `GGML_NATIVE=ON` targets the build CPU. Compiler and dependency differences can change the binary hashes.
 
-The [release directory](https://github.com/lazarevtill/strix-halo-llm/tree/v13733.4.1/scripts/windows/halo-fair) contains the patches and packaging tool. From that directory, run `python release.py "$HOME\Downloads"` to verify the official ZIP offline. Use `python release.py --pack PATH_TO_NEW_DIRECTORY` to package a local build.
+The [build directory](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair) contains the patches and packaging tool. From that directory, run `python release.py "$HOME\Downloads"` to verify the official ZIP offline. Use `python release.py --pack PATH_TO_NEW_DIRECTORY` to package a local build.
 
 ## Check two and four clients
 

@@ -7,6 +7,7 @@ if not defined REV exit /b 1
 if exist src goto verify
 git init -q src || exit /b 1
 git -C src config core.autocrlf false || exit /b 1
+git -C src config core.longpaths true || exit /b 1
 git -C src fetch --no-tags --depth=1 https://github.com/ggml-org/llama.cpp.git "%REV%" || exit /b 1
 git -C src checkout --detach FETCH_HEAD || exit /b 1
 git -C src apply --index --whitespace=error-all ../01-base.patch || exit /b 1
@@ -20,7 +21,7 @@ for /f %%i in ('git -C src rev-parse HEAD') do set "UPSTREAM=%%i"
 for /f %%i in ('git -C src write-tree') do set "PATCHED=%%i"
 if not "%UPSTREAM%"=="%REV%" goto mismatch
 if not "%PATCHED%"=="a05c8ee62402d390d6ec8764a7ee9b700601031f" goto mismatch
-git -C src diff --quiet || goto mismatch
+git -C src -c core.longpaths=true diff --quiet || goto mismatch
 echo Verified upstream revision and patched source tree.
 if /i "%~1"=="prepare" exit /b 0
 if not "%~1"=="" exit /b 2
