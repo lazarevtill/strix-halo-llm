@@ -40,6 +40,7 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Reference
 
+- [Download or build Halo Fair](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BUILD.md) - Install the custom Windows Vulkan runtime, verify its source and run a monitored concurrency check.
 - [How a request uses the server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/EXPLAIN.md) - Trace one turn through tokenization, prefill, decoding and tool use.
 - [What the experiments established](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/RESULTS.md) - Review the engineering decisions, the controls behind them and the limits of the evidence.
 - [Open validation questions](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/ROADMAP.md) - Identify what still needs proof before adopting a change.

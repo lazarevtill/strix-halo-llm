@@ -35,7 +35,7 @@ For EAGLE or DFlash variants, verify the exact draft format, target pairing and 
 
 ## Experimental load-aware MTP
 
-A custom gate, `LLAMA_HALO_MTP_SLOTS`, controls when **new** drafts may start. It accepts limits from one to four in the experimental implementation. It does not change the number of request slots.
+The [Halo Fair build](BUILD.md) includes a custom gate, `LLAMA_HALO_MTP_SLOTS`, controls when **new** drafts may start. It accepts limits from one to four in the experimental implementation. It does not change the number of request slots.
 
 With a limit of one, suppress new proposals when a second slot becomes active. Drain pending verification and replay. Keep draft state synchronized with accepted target tokens. Resume proposals after the active count drops. Pausing all state updates can corrupt continuation.
 

@@ -1,0 +1,42 @@
+@echo off
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "REV="
+set /p "REV="<revision.txt
+if not defined REV exit /b 1
+if exist src goto verify
+git init -q src || exit /b 1
+git -C src config core.autocrlf false || exit /b 1
+git -C src fetch --no-tags --depth=1 https://github.com/ggml-org/llama.cpp.git "%REV%" || exit /b 1
+git -C src checkout --detach FETCH_HEAD || exit /b 1
+git -C src apply --index --whitespace=error-all ../01-base.patch || exit /b 1
+git -C src apply --index --whitespace=error-all ../02-fair.patch || exit /b 1
+
+:verify
+if not exist src\.git goto mismatch
+set "UPSTREAM="
+set "PATCHED="
+for /f %%i in ('git -C src rev-parse HEAD') do set "UPSTREAM=%%i"
+for /f %%i in ('git -C src write-tree') do set "PATCHED=%%i"
+if not "%UPSTREAM%"=="%REV%" goto mismatch
+if not "%PATCHED%"=="a05c8ee62402d390d6ec8764a7ee9b700601031f" goto mismatch
+git -C src diff --quiet || goto mismatch
+echo Verified upstream revision and patched source tree.
+if /i "%~1"=="prepare" exit /b 0
+if not "%~1"=="" exit /b 2
+
+where cl.exe >nul 2>&1
+if not errorlevel 1 goto compile
+call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
+if errorlevel 1 exit /b 1
+:compile
+if not defined VULKAN_SDK set "VULKAN_SDK=C:\VulkanSDK\1.4.350.0"
+set "CMAKE_BUILD_PARALLEL_LEVEL=6"
+cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_OPENSSL=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DLLAMA_BUILD_NUMBER=13733 -DLLAMA_BUILD_COMMIT=fa786e7e-halo-uma -DLLAMA_BUILD_UI=OFF
+if errorlevel 1 exit /b 1
+cmake --build build --parallel 7 --target llama-server llama-bench test-backend-ops
+exit /b %errorlevel%
+
+:mismatch
+echo Existing src does not match the pinned patched checkout. Use a fresh folder. 1>&2
+exit /b 1

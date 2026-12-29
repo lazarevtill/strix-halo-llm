@@ -29,7 +29,7 @@ Measure A's maximum pause, B's first visible answer, the last completion time an
 
 ## Experimental mixed-batch cap
 
-This design requires a modified scheduler. The stock server does not gain the behavior from an environment variable alone. The following describes the algorithm for implementers.
+The [Halo Fair build](BUILD.md) includes this modified scheduler. The stock server does not gain the behavior from an environment variable alone. The following describes the algorithm for implementers.
 
 | State | Decision |
 | --- | --- |

@@ -8,6 +8,12 @@ Start a local coding server, size the KV cache, check what changes under load an
 
 ![Four concurrent streams share a cache. Each request has its own input and output budget.](docs/assets/lanes.svg)
 
+## Get the custom Vulkan build
+
+**[Download Halo Fair 13733.4.1 for Windows x64](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.4.1/halo-fair-13733.4.1-win64-vulkan.zip)** · [Verify and run](docs/BUILD.md) · [Source and patches](scripts/windows/halo-fair/README.md) · [Checksums](scripts/windows/halo-fair/SHA256SUMS)
+
+The ZIP includes the custom Vulkan kernels, mixed-batch scheduler, four-slot launcher, benchmark and backend test tools. The prebuilt binaries require AVX-512. Supply your own compatible local weights. Start with a small context and check memory before selecting four 1M windows.
+
 ## Start here
 
 | What you want to do | Recipe | Check before moving on |
@@ -41,7 +47,7 @@ Check the startup log for the **total allocated cache**. A client needs the **si
 ## What transfers to your build
 
 - **Standard server** recipes start with `llama-server --help`. Older releases expose different flags. Begin with a small context and expand under measurement.
-- **Experimental** recipes explain the scheduling and kernel changes, their preconditions and how to reproduce the comparison. A stock binary can ignore unknown environment variables. This repository does not distribute a custom inference binary.
+- **Halo Fair** includes the [experimental scheduling changes](docs/SCHEDULING.md), [MoE kernels](docs/OPTIMIZATION.md) and [load-aware MTP gate](docs/SPECULATION.md). Some switches require the patched binary. Check the startup log and the actual workload.
 - **Windows** launchers target PowerShell 5.1. [Linux Vulkan](scripts/linux/README.md) and [macOS Metal](scripts/macos/README.md) are draft ports. Review [script side effects](scripts/README.md) before using a shared host.
 
 ## Find a specific failure

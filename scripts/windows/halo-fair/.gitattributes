@@ -1,0 +1,7 @@
+# A unified diff uses a single space to encode a blank context line.
+*.patch text eol=lf whitespace=-blank-at-eol
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.json text eol=lf
+revision.txt text eol=lf
+SHA256SUMS text eol=lf

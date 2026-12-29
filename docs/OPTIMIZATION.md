@@ -56,7 +56,7 @@ Keep the launch environment private and scoped to one process. Remove an overrid
 
 A mixture-of-experts (MoE) layer routes activation rows to different experts. Estimate average rows per expert as **tokens × experts selected per token ÷ total experts**. A kernel that rereads weights for small tiles can help sparse work and lose on dense batches.
 
-The experimental Vulkan path groups rows per expert and uses tiles of 16 activation rows. It selects eligible AMD unified-memory devices and checks format and density. The following switches apply only to builds implementing that dispatcher.
+The [Halo Fair Vulkan implementation](BUILD.md) groups rows per expert and uses tiles of 16 activation rows. It selects eligible AMD unified-memory devices and checks format and density. The following switches apply only to builds implementing that dispatcher.
 
 | Comparison | Set in one isolated process | Verify |
 | --- | --- | --- |

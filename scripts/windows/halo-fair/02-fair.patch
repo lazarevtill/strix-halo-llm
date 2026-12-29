@@ -1,0 +1,82 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1213,6 +1213,9 @@
+     // slots / clients
+     std::vector<server_slot> slots;
+     int mtp_slot_limit = 0;
++    int mixed_cap = 0;
++    int mixed_steps = 0;
++    int mixed_wait = 0;
+     bool mtp_paused = false;
+ 
+     int trace = 0;        // env: LLAMA_TRACE
+@@ -1350,6 +1353,23 @@
+                                         COMMON_SPECULATIVE_TYPE_DRAFT_MTP) != params_base.speculative.types.end();
+         const bool has_spec = has_draft || spec_mtp;
+         mtp_slot_limit = 0;
++        mixed_wait = 0;
++        auto setting = [](const char * name, int hi) -> int {
++            const char * val = std::getenv(name);
++            if (!val) return 0;
++            char * end;
++            const long n = std::strtol(val, &end, 10);
++            return *val && !*end && n >= 0 && n <= hi ? int(n) : -1;
++        };
++        mixed_cap = setting("LLAMA_HALO_MIXED_BATCH", 8192);
++        mixed_steps = setting("LLAMA_HALO_DECODE_STEPS", 8);
++        if (mixed_cap < 0 || mixed_steps < 0 || (mixed_cap > 0 && mixed_cap < 32) || (!mixed_cap && mixed_steps)) {
++            SRV_ERR("%s", "expected mixed batch 32..8192 with 0..8 extra decode steps, or both zero\n");
++            return false;
++        }
++        if (mixed_cap) {
++            SRV_INF("mixed batch cap = %d, extra decode steps = %d\n", mixed_cap, mixed_steps);
++        }
+         mtp_paused = false;
+         if (spec_mtp) {
+             if (const char * limit = std::getenv("LLAMA_HALO_MTP_SLOTS")) {
+@@ -4361,12 +4381,27 @@
+         auto & alora_scale       = batch.alora_scale;
+         auto & alora_disabled_id = batch.alora_disabled_id;
+ 
++        // Bound work between streamed tokens only while another text request is decoding.
++        // Leave context limits, checkpoint offsets and pure prefill batches unchanged.
++        const int32_t started = batch.size();
++        const bool mixed = mixed_cap && started > 0 && !spec && params_base.cont_batching &&
++            std::all_of(slots.begin(), slots.end(), [](const server_slot & s) {
++                return !s.is_processing() || (s.task && s.task->type == SERVER_TASK_TYPE_COMPLETION &&
++                    s.task->tokens.n_media() == 0 && s.state != SLOT_STATE_PREEMPTED);
++            });
++        if (!mixed) mixed_wait = 0;
++        if (mixed_wait > 0) {
++            --mixed_wait;
++            return;
++        }
++        const int32_t prompt_end = mixed ? std::min(n_batch, std::max(started + 1, mixed_cap)) : n_batch;
++
+         // next, batch any pending prompts without exceeding n_batch
+         if (params_base.cont_batching || batch.size() == 0) {
+             bool add_ok = true; // false means the batch is full, skip remaining slots
+ 
+             iterate(slots, [&](server_slot & slot) {
+-                if (!add_ok || batch.size() >= n_batch) {
++                if (!add_ok || batch.size() >= prompt_end) {
+                     return; // batch is full, skip remaining slots
+                 }
+ 
+@@ -4855,7 +4890,7 @@
+                     const int32_t n_decision_first = slot.task->type == SERVER_TASK_TYPE_DECISION ? slot.task->decision.pos_first() : -1;
+ 
+                     // add prompt tokens for processing in the current batch
+-                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < n_batch) {
++                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < prompt_end) {
+                         // get next token to process
+                         llama_token cur_tok = input_tokens[slot.prompt.n_tokens()];
+                         if (cur_tok == LLAMA_TOKEN_NULL) {
+@@ -4995,6 +5030,7 @@
+                 }
+             });
+         }
++        if (mixed && batch.size() > started) mixed_wait = mixed_steps;
+     }
+ 
+     // see https://github.com/ggml-org/llama.cpp/pull/29969

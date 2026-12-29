@@ -9,6 +9,8 @@ keywords: "install setup powershell windows vulkan 8060s gfx1151 llama-server --
 
 # Start a Windows Vulkan server
 
+For the custom kernels and four-slot launcher, use [Halo Fair for Windows](BUILD.md). It includes the modified scheduler, the prebuilt Vulkan DLL and instructions for compiling from source. Continue here for a standard upstream installation.
+
 Use Windows PowerShell 5.1 from the repository root. You need a working Vulkan driver, one compatible local weight file with all its shards, and an unused port. Keep the file path private. These commands use a standalone upstream binary.
 
 ## 1. Check the port and get a build

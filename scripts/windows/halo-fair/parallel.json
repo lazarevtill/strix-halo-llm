@@ -1,0 +1,33 @@
+{
+  "env": {
+    "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+    "LLAMA_HALO_MIXED_BATCH": "512",
+    "LLAMA_HALO_DECODE_STEPS": "0"
+  },
+  "args": [
+    "-c",
+    "4194304",
+    "-np",
+    "4",
+    "-kvu",
+    "--kv-unified-per-slot",
+    "1048576",
+    "-b",
+    "1024",
+    "-ub",
+    "256",
+    "--ctx-checkpoints",
+    "4",
+    "-ctk",
+    "q5_1",
+    "-ctv",
+    "q5_1",
+    "-fa",
+    "on",
+    "--spec-type",
+    "none",
+    "--cache-ram",
+    "0",
+    "--no-cache-idle-slots"
+  ]
+}

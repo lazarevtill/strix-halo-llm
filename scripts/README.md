@@ -4,6 +4,7 @@ Run commands from the repository root. For an offline documentation check, run `
 
 | Tool | What it does | Boundary |
 | --- | --- | --- |
+| [Halo Fair](windows/halo-fair/README.md) | Build or launch the custom Windows Vulkan server | `run.ps1 -Preview` prints the profile. Live checks require an idle window. |
 | [fetch-llamacpp.ps1](windows/fetch-llamacpp.ps1) | Downloads an upstream Windows Vulkan build | Writes to an engine directory |
 | [paths.ps1](windows/paths.ps1) | Resolves engine, model and log locations | Use private paths |
 | [check-layout.ps1](windows/check-layout.ps1) | Checks referenced files | `-NoIndex` avoids writing a catalog |
