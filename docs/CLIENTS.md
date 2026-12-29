@@ -1,0 +1,100 @@
+---
+layout: guide
+order: 2
+section: Start
+title: "Connect OpenCode and other coding clients"
+description: "Match the provider schema to your client and verify tools through an API gateway."
+keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"
+---
+
+# Connect OpenCode and other coding clients
+
+Use the tested custom OpenAI-compatible provider from private configuration. A direct local base URL typically ends in `/v1`. Keep the endpoint, full route, credentials and budgets together. Native router discovery can expect another mode. Leave a working single-model server alone.
+
+## Establish the route
+
+1. Check `GET /v1/models` using the same identity as the client. Preserve every slash in the returned route. Keep the response private.
+2. Verify a small completion, using the [direct API example](INSTALL.md) as a reference. The list and completion can have different access rules.
+3. Check the effective context on the direct server. Gateways such as Bifrost can omit the window in a model listing.
+4. Run `opencode --version`. Match the provider block below. Use the plain selector before trying variant suffixes.
+
+## OpenCode configuration
+
+The examples show two checked client formats. The minimum compatible version is unknown. Replace `MODEL_ID` in both places, set your endpoint and resolve credentials privately. These examples assume a **32,768** request window and reserve **8,192** for output.
+
+### OpenCode 1.19.6
+
+```json
+{
+  "model": "local/MODEL_ID",
+  "provider": {
+    "local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local Vulkan",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "{env:LOCAL_API_KEY}"
+      },
+      "models": {
+        "MODEL_ID": {
+          "name": "Local coding",
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    }
+  }
+}
+```
+
+### OpenCode 2.6.7
+
+```json
+{
+  "model": "local/MODEL_ID",
+  "providers": {
+    "local": {
+      "name": "Local Vulkan",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "{env:LOCAL_API_KEY}"
+      },
+      "models": {
+        "MODEL_ID": {
+          "name": "Local coding",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    }
+  }
+}
+```
+
+Use credentials for the intended endpoint only. Check that the installed client resolves the environment reference privately. Keep secrets out of tracked files and diagnostic output. Declare tools only after checking the server template. Preserve the private provider's reasoning mapping if it returns `reasoning_content`.
+
+Save one example in a separate private file. Select its absolute path for this session. Compare the effective provider and base URL with your intended route. Debug configuration can contain secrets.
+
+```powershell
+$env:OPENCODE_CONFIG = (Resolve-Path "$HOME\.config\opencode\local.jsonc").Path
+opencode run -m "local/MODEL_ID" "Reply with exactly PONG"
+```
+
+For a configuration-only check, use `opencode debug config` on v1. On v2.6.7, `opencode debug config --standalone` uses a private OpenCode process. This avoids an occupied managed-service port. Do not terminate an existing service to inspect a profile. Never paste full debug output into a ticket.
+
+A v1 client using a v2 provider block can fail before reaching the gateway. For `Invalid URL`, inspect the selected provider, endpoint path and environment expansion first.
+
+## Match context across clients
+
+| Setting | When the verified window is 1,048,576 |
+| --- | --- |
+| OpenCode `limit.context` and `limit.output` | `1048576` and `32768` |
+| Codex `model_context_window` | `1048576` in the active profile |
+| Codex provider `stream_idle_timeout_ms` | `3600000` permits one hour between stream events for long prefill |
+| Claude Code `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | `"1048576"` on a compatible Anthropic endpoint |
+
+Check [slot sizing](MULTI-USER.md) first. A longer client idle timeout cannot extend a shorter gateway or proxy deadline. Keep streaming enabled for long prompts.
+
+## Verify an actual coding turn
+
+Create a disposable file containing a unique constant. Let the agent read it, explain the value and propose one boundary test. Ask a follow-up without repeating the constant. Check the tool name, file path, returned content and final answer. Repeat in another folder with a different constant. Compare [cache reuse](CACHE.md) and watch for answers crossing sessions.

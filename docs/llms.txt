@@ -1,0 +1,46 @@
+# Strix Halo LLM
+
+> Public field guide for Windows Vulkan inference on AMD Ryzen AI Max+ 395 and Radeon 8060S (gfx1151). All examples use placeholders.
+
+Read the operating rules before running commands. Check the installed binary help. Never start or stop services for documentation changes. Search by flag or symptom using the full-text JSON index.
+
+- [Operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md)
+- [Full-text search index](https://strix.lazarev.cloud/search.json)
+- [Launcher effects](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/scripts/README.md)
+- [Evaluation harness](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/evals/README.md)
+
+## Start
+
+- [Start a Windows Vulkan server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/INSTALL.md) - Download a Windows build, bind to loopback and verify a complete API request.
+- [Connect OpenCode and other coding clients](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CLIENTS.md) - Match the provider schema to your client and verify tools through an API gateway.
+- [Troubleshoot a failed request](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/TROUBLESHOOTING.md) - Locate the first failure across the client, gateway, server and memory allocator.
+
+## Serve
+
+- [Size the KV cache for concurrent requests](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/MULTI-USER.md) - Calculate a per-request window and verify what two or four clients can actually use.
+- [Reuse the prompt cache across coding turns](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CACHE.md) - Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots.
+- [Keep streams moving during large prefills](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/SCHEDULING.md) - Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens.
+
+## Tune
+
+- [Tune Vulkan memory and MoE kernels](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/OPTIMIZATION.md) - Separate allocator limits, physical memory pressure and expert dispatch before changing the engine.
+- [Test speculative decoding and MTP](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/SPECULATION.md) - Compare proposals with ordinary decoding under both single-user and concurrent load.
+- [Choose the next speed experiment](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/GOING-FASTER.md) - Pick one controlled comparison for a slow first reply, uneven streams or high memory use.
+
+## Measure
+
+- [Benchmark concurrent inference](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BENCHMARKS.md) - Measure completed work, first-token delay and simultaneous decode with fixed inputs.
+- [Measure Radeon activity with ADLX](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/GPU-MONITORING.md) - Build the read-only collector and align Windows memory samples with token timings.
+
+## Operate
+
+- [Route requests across hosts](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/MULTI-BOX.md) - Keep follow-ups on a healthy worker and protect tool calls during failover.
+- [Check image and video inputs](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/IMAGES.md) - Verify media transport, companion files and frame order independently of text.
+- [Find engines, logs and storage](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/LAYOUT.md) - Locate each build, avoid duplicate storage and prepare a rollback without losing raw runs.
+
+## Reference
+
+- [How a request uses the server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/EXPLAIN.md) - Trace one turn through tokenization, prefill, decoding and tool use.
+- [What the experiments established](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/RESULTS.md) - Review the engineering decisions, the controls behind them and the limits of the evidence.
+- [Open validation questions](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/ROADMAP.md) - Identify what still needs proof before adopting a change.
+- [Review a public change](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/PUBLISHING.md) - Keep credentials, model details and evaluation fixtures out of shared material.

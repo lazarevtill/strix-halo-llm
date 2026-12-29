@@ -6,15 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Reporting a **number** that looks wrong rather than a crash? Use the
-        *Benchmark result* form instead, and attach the conditions — most of the wrong numbers
-        this repo has produced looked entirely plausible, which is why thirteen of them are
-        written up in
-        [evals/README.md](https://github.com/lazarevtill/strix-halo-llm/blob/main/evals/README.md).
+        Keep model identities, filenames, sources, presets and model-specific results private.
+        Use placeholders in commands and remove identifying details from logs or screenshots.
+        For measurement-method problems, use the benchmark-method form with a sanitized example.
 
-        If a launcher fails, run it with `--dry-run` (bash) first: it prints the exact
-        `llama-server` invocation and launches nothing, which separates an argument bug from a
-        runtime one.
+        For a standalone launcher, inspect the argument preview locally with `-DryRun`
+        in Windows PowerShell or `--dry-run` in Bash. Share only sanitized excerpts.
 
   - type: input
     id: script
@@ -28,7 +25,7 @@ body:
     id: platform
     attributes:
       label: OS and shell
-      description: The Windows scripts target PowerShell **5.1**; the Linux and macOS trees are bash drafts that have never been run on their own platform.
+      description: Windows targets PowerShell 5.1. Linux and macOS launchers are drafts.
       placeholder: "Windows 11, PowerShell 5.1"
     validations:
       required: true
@@ -37,8 +34,8 @@ body:
     id: build
     attributes:
       label: llama.cpp build
-      description: The tag from `bin/`, or "n/a" if llama.cpp is not involved.
-      placeholder: "b10431"
+      description: Use the engine build tag, release version or "n/a" if the engine is unrelated.
+      placeholder: "build tag from --version"
     validations:
       required: true
 
@@ -46,6 +43,7 @@ body:
     id: command
     attributes:
       label: Command you ran
+      description: Replace model names, filenames, private paths and credentials with placeholders.
       render: shell
     validations:
       required: true
@@ -61,7 +59,7 @@ body:
     id: output
     attributes:
       label: Output
-      description: The error, the startup banner, or the `--dry-run` command line. If the banner lists no Vulkan device, that is the problem — nothing else works until it does.
+      description: Sanitized error text only. Omit model identities, inventory, source links, private paths and credentials.
       render: shell
     validations:
       required: false
@@ -71,7 +69,7 @@ body:
     attributes:
       label: Checked first
       options:
-        - label: No other `llama-server` is holding VRAM (an `ErrorOutOfDeviceMemory` here usually means a stale process, not a model that is too big).
+        - label: I checked the relevant listener, process ownership and memory usage where applicable.
           required: false
-        - label: This is reproducible, not a one-off.
-          required: false
+        - label: I removed private configuration, credentials, evaluation data and model-specific details.
+          required: true

@@ -1,121 +1,57 @@
 # Contributing
 
-## What this repo wants most
+Choose checks for the files you changed. Read [agent instructions](AGENTS.md) and [publication rules](docs/PUBLISHING.md) before preparing examples, issues or patches.
 
-**Numbers from a box that is not this one.** Every figure here was measured on a single
-Windows 11 / Ryzen AI MAX+ 395 machine, which means the findings are honest and the *generality* is
-unproven. Two things would change that:
+## Review scope
 
-- **Another Strix Halo box** — does the ~109 GB ceiling hold with a different carve-out, different
-  RAM speed, a different driver?
-- **Linux, on any gfx1151 part.** The bash trees in `scripts/linux/` and `scripts/macos/` are
-  syntax-checked drafts that have **never served a model on their own platform**. Several of the
-  headline findings are specifically Windows/WDDM ones — the shared-heap ceiling, `Total Committed`
-  vs `Dedicated Usage`, modern standby dropping VRAM, `--mlock` being harmful — and they need
-  re-measuring rather than assuming. ROCm may also beat Vulkan there; the 1.79× Vulkan win recorded
-  here is against *Ollama's* ROCm on Windows, which is not the same comparison as llama.cpp's own
-  ROCm backend.
+- Use generic placeholders such as `MODEL_ID`. Keep model identities, sources, filenames, hashes, presets, individual results, credentials and raw logs private.
+- Keep hidden evaluation data out of Git. This includes `evals/tools/cases.jsonl`, `evals/code/tasks.json` and the private `tests/` and `reference/` directories under `evals/code/`.
+- Verify download sizes and digests against the authoritative artifact records. Preserve checks for incomplete files and missing dependencies.
+- Keep unrelated formatting and local configuration out of the patch. Inspect the staged files with `git diff --cached` and `git diff --cached --check`.
 
-Port the method, not the numbers. Anything measured elsewhere belongs in its own column, never
-merged into the Windows figures.
+## Choose the checks
 
-## The one rule for a result
+| Change | Verification |
+| --- | --- |
+| Documentation | Check links, anchors, version numbers and shell syntax. Leave inference services untouched. |
+| Windows launcher | Check the device, listener address and printed arguments with a private test fixture |
+| Client configuration | Parse example JSON and inspect the effective provider using a disposable configuration |
+| Evaluation | [Run scorer and sandbox checks](evals/README.md#verify-the-harness-offline) |
+| Launchers | Inspect the exact arguments in a dry run and compare with the [verification workflow](.github/workflows/verify.yml) |
+| Performance settings | Compare equivalent inputs under the [benchmark method](docs/BENCHMARKS.md) and retain evidence privately |
 
-A benchmark result needs **context depth, quant, backend and build** attached, or it cannot be
-compared to anything. Depth is the one people leave off: `llama-bench` defaults to depth 0, an empty
-KV cache, and that number is a fiction for agentic work. `pp` and `tg` are reported separately —
-prefill is compute-bound, decode is bandwidth-bound on *active* parameters, so a single "tok/s" is
-not a result.
+### Shell and Python checks
 
-**If a run is worse than one published here, say so.** A contradiction is the most useful thing you
-can send; this repo keeps both the claim and its refutation, because the contrast is the useful
-part. `docs/BENCHMARKS.md` is what to read before measuring anything.
-
-## Conventions
-
-**PowerShell 5.1, not 7.** No `&&`, no ternary, no `??`. That constraint is deliberate: 5.1 ships
-with Windows, so nothing here needs installing first. The 5.1 traps that have actually cost time are
-in `docs/BENCHMARKS.md` §3 ("Running a trustworthy benchmark — the checklist", item 8), in
-`evals/README.md`, and in the Conventions section of `CLAUDE.md`.
-
-**The bash scripts use compact, aligned `case` blocks** for argument parsing — one line per option,
-`;;` at the end:
+Use Bash from the repository root. The Linux and macOS launchers still need validation on their target platforms.
 
 ```bash
-case "$1" in
-  -m|--model)      MODEL="$2"; shift 2 ;;
-  --no-kv-quant)   KV_QUANT=0; shift ;;
-  --dry-run)       DRY_RUN=1; shift ;;
-  *) echo "unknown option: $1" >&2; usage; exit 2 ;;
-esac
-```
-
-Match it, and **do not reformat code your change does not otherwise touch.** A whole-tree `shfmt`
-pass once turned `KV_QUANT=0; shift` into `KV_QUANT=0 shift` — without the semicolon that is an
-environment assignment scoped to `shift`, so `--no-kv-quant` parsed cleanly, exited 0, and quietly
-did nothing. `bash -n` accepted it and shellcheck reported nothing, because the mutant is valid
-bash. That is why CI runs the launchers and reads the argv they would exec.
-
-**Model registry byte counts are verified against the Hugging Face API, never guessed.** The
-downloader compares the fetched size against the recorded one, so a wrong number fails somebody's
-download rather than a review.
-
-**If you change a measured default, say what you measured** — hardware, depth, quant, backend,
-build. A default that moved without a measurement behind it is a guess wearing a number.
-
-## What is deliberately not in the repo
-
-`models/` (~640 GB of GGUF) and `bin/` (llama.cpp binaries) are gitignored for the obvious reason.
-The eval content is gitignored for a much less reversible one:
-
-```
-evals/tools/cases.jsonl      evals/code/tasks.json
-evals/code/tests/            evals/code/reference/
-```
-
-**The harness is public; the answers are not.** Those suites are worth something only because they
-exist nowhere public, so no model has trained on them — on decontaminated SWE-rebench, A3B-class
-models score roughly **4× below** their self-reported SWE-bench figures, and that gap is benchmark
-leakage. Pushing the cases would put them in the next crawl, retroactively devalue every number
-already recorded here, and **cannot be undone.** `docs/PUBLISHING.md` covers what is safe to publish
-and shows the file shapes so you can author your own cases.
-
-## Running the verification suite locally
-
-The same four checks CI runs (`.github/workflows/verify.yml`). None needs a GPU, a model, or the
-private eval content:
-
-```bash
-# 1. bash syntax + lint
-find scripts -name '*.sh' -type f -exec bash -n {} \;
+find scripts -type f -name '*.sh' -exec bash -n {} \;
 shellcheck scripts/linux/*.sh scripts/macos/*.sh
-
-# 2. python compiles, and the scorer passes its own self-test
 python -m py_compile evals/*.py evals/code/*.py
-python evals/test-rescore.py          # exits non-zero on failure
-
-# 3. the launcher argument contract -- what the flags actually come out as
-MODELS_DIR=/tmp/fake-models LLAMA_BIN=/bin/echo scripts/linux/run-solo.sh --dry-run
-MODELS_DIR=/tmp/fake-models LLAMA_BIN=/bin/echo scripts/linux/run-solo.sh --dry-run --no-kv-quant
+python evals/test-rescore.py
 ```
 
-`--dry-run` prints the exact `llama-server` invocation and launches nothing, so a `.gguf`-shaped
-empty file in `MODELS_DIR` is enough to exercise the whole argument path. CI asserts on that output:
-`-ub 256` on Linux and `512` on macOS, `--cache-type-k/v q8_0` present by default and *absent* under
-`--no-kv-quant`, `-lm none` rather than the deprecated `--no-mmap`, and that model selection fails
-loudly instead of guessing or hanging when there is no terminal to ask at.
+Keep assignment and `shift` separate in option handlers. For example, `KV_QUANT=0; shift` persists the setting. Removing the separator can change its scope while passing syntax checks. Compare the `--dry-run` output with and without the changed option.
 
-On Windows, every `.ps1` is parse-checked with **5.1** (`shell: powershell`, not `pwsh`):
+### Windows scripts
+
+Use Windows PowerShell 5.1. Avoid `&&`, `??` and ternary expressions. See [implementation conventions](CLAUDE.md#implementation-conventions). This check parses scripts without running them.
 
 ```powershell
 Get-ChildItem -Path scripts, evals -Recurse -Filter *.ps1 | ForEach-Object {
-  $t = $null; $e = $null
-  [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
-  if ($e.Count) { Write-Host ("FAIL {0}" -f $_.FullName); $e }
+    $tokens = $null
+    $errors = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+    if ($errors.Count) { throw "$($_.FullName) $errors" }
 }
 ```
 
-## Reporting
+## Maintain the field guide
 
-Two issue forms: **Benchmark result** for a number, **Bug report** for a script that misbehaves.
-Discussions are not enabled — open an issue.
+Write the article in `docs/` as Markdown. Use a short title, a unique order, a section, a description and search keywords in the front matter. Link to another guide by its relative `.md` filename. Use full GitHub URLs for scripts outside the Pages root. Update the [recipe index](docs/README.md) and [agent map](docs/llms.txt). Run `python scripts/check-guides.py` to check the order and both indexes. Pass a built Pages directory as the first argument to check the search data and home page too. Check the rendered site and raw Markdown. Never point public recipes at an internal release or an operator's home directory.
+
+## Coordinate live tests
+
+Check the owner, PID and creation time of the server, client and collectors. Use separate output directories. Never stop another task's processes or overwrite raw results. Investigate and coordinate before repeating an interrupted run.
+
+For Windows/AMD performance tests, record [ADLX and Windows telemetry](docs/GPU-MONITORING.md) with token timings. Include coverage, sensor return codes and competing workloads. Report validation gaps and sanitized reproduction steps in the review.
