@@ -12,6 +12,47 @@ if (search) {
   const slots = document.getElementById("slots");
   const windowSize = document.getElementById("window");
   const reserve = document.getElementById("reserve");
+  const generated = document.getElementById("generated");
+  const decode = document.getElementById("decode");
+  const ttft = document.getElementById("ttft");
+  const measurements = [generated, decode, ttft];
+  const rates = ["slot-rate", "total-rate", "wall-rate"].map(id => document.getElementById(id));
+  const replyTime = document.getElementById("reply-time");
+  const rateFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function updateSpeed() {
+    if (measurements.some(field => !field.validity.valid)) {
+      for (const rate of rates) rate.textContent = "—";
+      replyTime.textContent = "";
+      return;
+    }
+    const total = generated.valueAsNumber / decode.valueAsNumber;
+    const perSlot = total / Number(slots.value);
+    const wall = generated.valueAsNumber / (decode.valueAsNumber + ttft.valueAsNumber);
+    [perSlot, total, wall].forEach((rate, i) => {
+      rates[i].textContent = rate < 0.01 ? "<0.01" : rateFormat.format(rate);
+    });
+    const tokens = Number(reserve.value);
+    const seconds = Math.round(tokens / perSlot);
+    if (!Number.isSafeInteger(seconds)) {
+      replyTime.textContent = "The estimated reply time is too large to display.";
+      return;
+    }
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const parts = [hours && hours + "h", minutes && minutes + "m", seconds % 60 && seconds % 60 + "s"];
+    const duration = seconds ? "about " + parts.filter(Boolean).join(" ") : "under 1s";
+    replyTime.textContent = "At equal rates, " + tokens.toLocaleString("en-US") +
+      " tokens per slot take " + duration + " to generate.";
+  }
+  for (const field of measurements) {
+    field.addEventListener("input", updateSpeed);
+    field.addEventListener("blur", () => {
+      if (!field.validity.valid) {
+        replyTime.textContent = field.labels[0].textContent.trim() + " — " + field.validationMessage;
+      }
+    });
+  }
   function updatePlan() {
     const size = Number(windowSize.value);
     for (const option of reserve.options) option.disabled = Number(option.value) >= size;
@@ -22,6 +63,7 @@ if (search) {
     const lanes = document.getElementById("lanes");
     lanes.style.setProperty("--portion", (100 * input / size) + "%");
     Array.from(lanes.children).forEach((row, i) => { row.hidden = i >= Number(slots.value); });
+    updateSpeed();
   }
   for (const control of [slots, windowSize, reserve]) control.addEventListener("change", updatePlan);
   updatePlan();

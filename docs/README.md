@@ -7,7 +7,7 @@ permalink: /README.html
 
 # Recipe index
 
-Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and the [context planner](https://strix.lazarev.cloud/#planner) for sizing. In a checkout, use `git grep -in MTP -- 'docs/*.md'` or open the [agent map](llms.txt).
+Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and the [calculator](https://strix.lazarev.cloud/#planner) for context, tokens per second and reply time. In a checkout, use `git grep -in MTP -- 'docs/*.md'` or open the [agent map](llms.txt).
 
 ## Start
 

@@ -12,6 +12,7 @@ Read the operating rules before running commands. Check the installed binary hel
 - [Source and releases](https://github.com/lazarevtill/strix-halo-llm) - Public code, patches, licenses and issue tracker.
 - [Operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md)
 - [Full-text search index](https://strix.lazarev.cloud/search.json)
+- [Context and TPS calculator](https://strix.lazarev.cloud/#planner) - Enter a measured run to calculate total, per-slot and wall TPS. The benchmark guide explains the formulas and example inputs.
 - [Launcher effects](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/scripts/README.md)
 - [Evaluation harness](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/evals/README.md)
 

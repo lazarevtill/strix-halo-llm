@@ -4,7 +4,7 @@ order: 10
 section: Measure
 title: "Benchmark concurrent inference"
 description: "Measure completed work, first-token delay and simultaneous decode with fixed inputs."
-keywords: "benchmark tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty"
+keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty"
 ---
 
 # Benchmark concurrent inference
@@ -45,6 +45,25 @@ The direct probe contacts a running service and can displace cached sessions. Ar
 | Follow-up reuse | Sum of cached prompt tokens divided by the sum of follow-up prompt tokens when both counters exist |
 
 Use actual token counts. A request can finish early, and a shorter answer can change the wall rate. Keep the slowest request visible. Exclude unrelated traffic from controlled comparisons and label it in the retained data.
+
+## Calculate TPS
+
+Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. Its starting numbers are an arithmetic example. The calculator runs in your browser and sends no requests to an inference server.
+
+1. Set **Active slots** to the number of concurrent requests. Add up the actual output tokens from all requests. Exclude prompt tokens.
+2. Enter **Decode (s)** once for the group. Measure from the first generated token in the group to the last completion. Adding individual durations would count overlapping time twice.
+3. Enter **First token (s)** from the first submission to that first generated token. This includes queueing and prompt processing.
+
+| Result | Calculation |
+| --- | --- |
+| Total TPS | All output tokens ÷ group decode seconds |
+| TPS per slot | Total TPS ÷ active slots, an equal-share average |
+| Wall TPS | All output tokens ÷ (first-token delay + group decode seconds) |
+| Full reply time | Reply reserve per slot ÷ average TPS per slot, excluding the initial delay |
+
+For example, 1,200 tokens over 15 seconds give 80 total TPS. Four equal shares give 20 TPS each. With a 1.5-second initial wait, wall throughput is 72.73 TPS.
+
+Changing the slot count divides the same total rate across a different number of slots. Measure again at each concurrency level. For staggered arrivals, inspect the [common decode interval and longest pause](SCHEDULING.md#reproduce-the-pause) before drawing conclusions about individual users.
 
 ## Check correctness
 

@@ -4,7 +4,7 @@
 
 Start a local coding server, size the KV cache, check what changes under load and verify that generated code works.
 
-[Search the field guide](https://strix.lazarev.cloud/) · [Browse every recipe](docs/README.md) · [Calculate context](https://strix.lazarev.cloud/#planner) · [Agent index](https://strix.lazarev.cloud/llms.txt) · [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt)
+[Search the field guide](https://strix.lazarev.cloud/) · [Browse every recipe](docs/README.md) · [Calculate context and TPS](https://strix.lazarev.cloud/#planner) · [Agent index](https://strix.lazarev.cloud/llms.txt) · [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt)
 
 ![Four concurrent streams share a cache. Each request has its own input and output budget.](docs/assets/lanes.svg)
 
