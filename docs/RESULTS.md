@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Review the engineering decisions, the controls behind them and the limits of the evidence."
-keywords: "results findings experiments history decisions measured validation checks speed accuracy long context recall"
+keywords: "results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD"
 ---
 
 # What the experiments established
@@ -32,7 +32,13 @@ The experiments started with single-stream speed. Coding clients changed the que
 
 ## Separate precision from task quality
 
-A [fixed-corpus fidelity comparison](BENCHMARKS.md#compare-quantization-fidelity-on-a-fixed-corpus) measures how closely a candidate reproduces reference probabilities on the scored text. A coding evaluation asks whether the client produced a correct solution. Keep both questions visible. A close distribution match cannot replace an independent test suite.
+The [fixed-corpus comparison](BENCHMARKS.md#compare-quantization-fidelity-on-a-fixed-corpus) measured how closely each candidate reproduced the same reference probabilities. It could inform a trade-off between reference fidelity and generation speed on that workload. It left three questions open.
+
+- **Task success.** Did the change improve generated edits, tool selection or retrieval? Test the same independent cases with fixed scoring rules. The earlier cross-model quality ranking remains withdrawn.
+- **Cause.** Which change affected fidelity? Comparing two complete quantization recipes cannot isolate the contribution of higher precision in selected tensors. Vary that choice alone to test it.
+- **Generalization.** Does the difference persist on other codebases? Repeat the comparison on independent corpora and report each result privately. The original comparison did not establish variation across runs or corpora.
+
+When a candidate has lower mean KLD but slower generation, record both effects. Compare time to a passing test on the intended client workload. Use the [KLD interpretation guide](BENCHMARKS.md#interpret-the-kld-comparison) to check the denominator and the scope of any uncertainty claim.
 
 ## Decide whether to adopt a change
 

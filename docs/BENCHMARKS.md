@@ -4,7 +4,7 @@ order: 10
 section: Measure
 title: "Benchmark concurrent inference"
 description: "Measure completed work, first-token delay and simultaneous decode with fixed inputs."
-keywords: "benchmark tokens per second TTFT wall throughput pauses concurrency Windows coding"
+keywords: "benchmark tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty"
 ---
 
 # Benchmark concurrent inference
@@ -68,7 +68,20 @@ llama-perplexity -m REFERENCE_FILE -f CORPUS_FILE -c 2048 --kl-divergence-base N
 llama-perplexity -m CANDIDATE_FILE -f CORPUS_FILE -c 2048 --kl-divergence-base NEW_REFERENCE_PATH --kl-divergence
 ```
 
-A small divergence on one corpus does not prove better edits, reasoning or tool selection. Run a separate coding and retrieval check. Avoid interpreting small differences across unrelated training runs or different tokenizers as a precision ranking. Keep corpus contents, reference files and individual measurements private.
+### Interpret the KLD comparison
+
+The tool scores next-token distributions at fixed positions without generating answers. The **reference** supplies the target distribution. The **baseline** is the first candidate scored against it. Score the proposed replacement against that same reference.
+
+| Question | What to report |
+| --- | --- |
+| Which candidate was closer? | Compare mean KLD on the same scored positions. Lower is closer. Inspect the upper tail for large disagreements. |
+| How large was the change? | For baseline mean `B` and replacement mean `C`, the relative reduction is `100 × (B − C) / B` percent when `B > 0`. A negative result means divergence increased. If `B = 0`, report the absolute difference only. |
+| Did it clear a decision threshold? | State the threshold chosen before the comparison. Crossing it is a point estimate for this corpus. Assess uncertainty separately. |
+| How stable is the result? | Adjacent token positions share context. Treating each token as an independent sample can overstate precision. Preserve any printed `±` values and identify what they measure before interpreting them. |
+
+To check repeatability, rerun the same inputs under the same conditions. To check generalization, compare both candidates on additional independent documents or corpora. Token counts alone establish neither. Keep corpus contents, reference files and individual measurements private.
+
+Use [separate task and latency checks](RESULTS.md#separate-precision-from-task-quality) before adopting a change.
 
 ## Interpret the parallel benchmark
 
