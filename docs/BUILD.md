@@ -3,15 +3,39 @@ layout: guide
 order: 19
 section: Reference
 title: "Download or build Halo Fair"
-description: "Install the custom Windows Vulkan runtime, verify its source and run a monitored concurrency check."
-keywords: "download Windows x64 AVX-512 Halo Fair 13733.4.1 kernel Vulkan build CMake launcher release server patch source ggml-vulkan.dll"
+description: "Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing."
+keywords: "why Halo Fair vs stock llama.cpp benchmark latency throughput download Windows x64 AVX-512 13733.4.1 kernel Vulkan build CMake launcher release server patch source ggml-vulkan.dll"
 ---
 
 # Download or build Halo Fair
 
 [Download the Windows Vulkan ZIP](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.4.1/halo-fair-13733.4.1-win64-vulkan.zip) · [Release and checksums](https://github.com/lazarevtill/strix-halo-llm/releases/tag/v13733.4.1) · [Browse the patches](https://github.com/lazarevtill/strix-halo-llm/tree/v13733.4.1/scripts/windows/halo-fair)
 
-Halo Fair packages a modified llama.cpp server and Vulkan kernels for Strix Halo. Use the **Windows x64** download on an AVX-512 capable CPU with a Vulkan driver and the current Microsoft Visual C++ x64 runtime. Use a local build for a different CPU. The application is unsigned. Supply compatible weights privately.
+## Why use Halo Fair
+
+**Try it when one coding agent stops streaming as another sends a large file.** Halo Fair limits how much of the new prompt can join a batch that already contains output tokens. When nobody is generating, it can still process the prompt in larger batches.
+
+| Your workload | What changes | How to decide |
+| --- | --- | --- |
+| Two to four agents with staggered prompts | The scheduler gives active streams more frequent chances to advance. The newcomer may wait longer for its first token. | [Compare pauses and first-token delay](SCHEDULING.md#compare-the-same-binary-with-the-cap-off-and-on) |
+| Sparse mixture-of-experts (MoE) prompt processing | Smaller tiles reduce wasted work. At 4–16 rows per expert, one synthetic Radeon 8060S comparison showed **33–43% less time per operation** with the row kernel enabled. | [Check all five cases](RESULTS.md#vulkan-kernel-comparison) and time your own prompt |
+| One chat, dense layers or a context-size problem | A single stream has no competing prompt. Dense layers skip the expert kernel. A larger context still costs memory. | Start with [stock llama.cpp](INSTALL.md) and [size the cache](MULTI-USER.md) |
+
+**What the scheduler buys.** Suppose two agents each have one output token scheduled and a third submits a long text prompt. These are limits calculated from the scheduling rule, in tokens per logical batch.
+
+| Scheduling choice | Prompt alone | Prompt alongside two output tokens |
+| --- | ---: | ---: |
+| Stock with `-b 1024` | 1,024 | 1,022 |
+| Stock with `-b 512` | 512 | 510 |
+| **Halo Fair with `-b 1024` and cap 512** | **1,024** | **510** |
+
+The last row preserves the larger prompt-only batch while cutting mixed work. Halving a batch does not guarantee half the wait. The cap requires continuous batching and ordinary text requests. Speculation, media and preemption bypass it. See [what the earlier scheduling trials found](RESULTS.md#staggered-coding-requests).
+
+The stock comparison uses [the unmodified revision for this release](https://github.com/ggml-org/llama.cpp/tree/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c). The slot count and 1M context setting describe capacity. Measure speed and answer quality separately.
+
+## Before installing
+
+Use the **Windows x64** download on an AVX-512 capable CPU with a Vulkan driver and the current Microsoft Visual C++ x64 runtime. Use a local build for a different CPU. The application is unsigned. Supply compatible weights privately.
 
 ## Verify the download
 

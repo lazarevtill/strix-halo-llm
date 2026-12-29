@@ -46,6 +46,15 @@ remaining_prompt_work = max(0, prompt_end - started)
 
 Apply the same upper bound when selecting another prompt and when adding its tokens. Leave context sizing and checkpoint offsets unchanged. Reset the wait when the mixed condition ends.
 
-The experiment used `LLAMA_HALO_MIXED_BATCH=512` with `-b 1024 -ub 256` and `LLAMA_HALO_DECODE_STEPS=0`. With two scheduled generation tokens, at most 510 prompt tokens join that mixed batch. Pure prefill can still use 1,024. A zero cap with zero extra steps restores the unmodified scheduling path in that implementation.
+The **release profile** uses `LLAMA_HALO_MIXED_BATCH=512` with `-b 1024 -ub 256` and `LLAMA_HALO_DECODE_STEPS=0`. With two scheduled generation tokens, at most 510 prompt tokens join that mixed batch. Pure prefill can still use 1,024. The [scheduler patch](https://github.com/lazarevtill/strix-halo-llm/blob/v13733.4.1/scripts/windows/halo-fair/02-fair.patch) implements this rule.
+
+## Compare the same binary with the cap off and on
+
+1. Extract the [same release](BUILD.md) into two fresh folders. Keep one copy unchanged. In the other copy, set `LLAMA_HALO_MIXED_BATCH` to the string `"0"` in `parallel.json`. Keep `LLAMA_HALO_DECODE_STEPS` at `"0"` in both. The launcher reads the file and overrides those shell variables.
+2. Use `-Preview` in each folder. Check that only the cap differs. Keep the input, slot count, context, cache state, sampling and output budget fixed. Leave speculation off.
+3. Run one copy at a time on an isolated port. Confirm the enabled run logs `mixed batch cap = 512, extra decode steps = 0`. A zero cap skips that message. Repeat the [staggered test](#reproduce-the-pause) in both orders, first with two clients and then with four.
+4. Decide how long the new client can wait before testing. Keep the cap if it consistently shortens the longest pause, the new client stays within budget and both tasks still pass. Check total completion time as well.
+
+This isolates the scheduler. Both copies retain the Vulkan changes. To compare against stock llama.cpp, repeat with the [unpatched revision](https://github.com/ggml-org/llama.cpp/tree/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c) and match the effective settings.
 
 **Acceptance test.** Confirm the startup log acknowledges the change. Test an arriving short prompt, a long prompt, cancellation and continued generation after a slot becomes free. Check that each request advances and receives only its own answer. Use the [benchmark definitions](BENCHMARKS.md) to compare results.

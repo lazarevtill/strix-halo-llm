@@ -40,8 +40,8 @@ Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and
 
 ## Reference
 
-- [Download or build Halo Fair](BUILD.md) — Install the custom Windows Vulkan runtime, verify its source and run a monitored concurrency check.
+- [Download or build Halo Fair](BUILD.md) — Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing.
 - [How a request uses the server](EXPLAIN.md) — Trace one turn through tokenization, prefill, decoding and tool use.
-- [What the experiments established](RESULTS.md) — Review the engineering decisions, the controls behind them and the limits of the evidence.
+- [What the experiments established](RESULTS.md) — Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay.
 - [Open validation questions](ROADMAP.md) — Identify what still needs proof before adopting a change.
 - [Review a public change](PUBLISHING.md) — Keep credentials, model details and evaluation fixtures out of shared material.

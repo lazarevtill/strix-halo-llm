@@ -4,9 +4,20 @@
 
 Start a local coding server, size the KV cache, check what changes under load and verify that generated code works.
 
-[Search the field guide](https://strix.lazarev.cloud/) · [Browse every recipe](docs/README.md) · [Calculate context](https://strix.lazarev.cloud/#planner) · [Agent index](https://strix.lazarev.cloud/llms.txt)
+[Search the field guide](https://strix.lazarev.cloud/) · [Browse every recipe](docs/README.md) · [Calculate context](https://strix.lazarev.cloud/#planner) · [Agent index](https://strix.lazarev.cloud/llms.txt) · [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt)
 
 ![Four concurrent streams share a cache. Each request has its own input and output budget.](docs/assets/lanes.svg)
+
+## Why use Halo Fair
+
+**One agent is writing a patch. A second sends a large file.** Stock llama.cpp lets you reduce the batch size for every prompt. Halo Fair can limit the work between streamed tokens while keeping the larger batch when only prompts are running.
+
+| Where it helps | What to check |
+| --- | --- |
+| **Two to four coding agents.** In earlier trials, a 512-token cap shortened the longest pause for active streams. The arriving client waited longer for its first token. | [Scheduling evidence and limitations](docs/RESULTS.md#staggered-coding-requests) · [Compare cap on and off](docs/SCHEDULING.md#compare-the-same-binary-with-the-cap-off-and-on) |
+| **Sparse MoE prompts.** In one paired Radeon 8060S test, the Vulkan operation took **33–43% less time** at 4–16 rows per expert with automatic dispatch. The comparison used the same binary with the row kernel disabled. | [All five synthetic cases and limits](docs/RESULTS.md#vulkan-kernel-comparison) · [Eligibility and logs](docs/OPTIMIZATION.md#experimental-expert-row-dispatch) |
+
+For a single chat or a larger context alone, start with [stock llama.cpp](docs/INSTALL.md). The [side-by-side comparison](docs/BUILD.md#why-use-halo-fair) explains when to switch. A faster kernel alone cannot predict tokens per second or code quality.
 
 ## Get the custom Vulkan build
 

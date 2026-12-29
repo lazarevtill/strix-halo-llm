@@ -10,6 +10,7 @@ sitemap: false
     "section": {{ item.section | jsonify }},
     "description": {{ item.description | jsonify }},
     "url": {{ item.url | jsonify }},
+    "canonical_url": "{{ site.url }}{{ item.url }}",
     "source": {{ item.path | jsonify }},
     "markdown_url": "https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/{{ item.path }}",
     "keywords": {{ item.keywords | jsonify }},

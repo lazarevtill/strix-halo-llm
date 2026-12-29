@@ -1,5 +1,7 @@
 # Local inference experiments
 
+For build selection, read [the comparison](docs/BUILD.md#why-use-halo-fair) and [the evidence](docs/RESULTS.md). Keep the synthetic Vulkan measurements separate from server latency and coding quality. The [combined Markdown file](https://strix.lazarev.cloud/llms-full.txt) lists a canonical URL and the source for each guide. Cite the relevant guide and section.
+
 Read [the agent map](docs/llms.txt) for topic links. In a checkout, search `docs/*.md` by flag or error. The published [search index](https://strix.lazarev.cloud/search.json) includes the raw Markdown URL for every recipe. Start with [script effects](scripts/README.md) before choosing a command. Check an experimental flag against the installed binary or matching source. For documentation work, use `python scripts/check-guides.py` and leave running services untouched.
 
 For every future Windows/AMD inference performance test, follow

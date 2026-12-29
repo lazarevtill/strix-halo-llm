@@ -3,11 +3,12 @@ import json
 from pathlib import Path
 import re
 import sys
+from xml.etree import ElementTree
 
 docs = Path(__file__).resolve().parents[1] / "docs"
 index = (docs / "README.md").read_text(encoding="utf-8")
 agents = (docs / "llms.txt").read_text(encoding="utf-8")
-guides = set()
+guides = {}
 orders = set()
 for path in docs.glob("*.md"):
     if path.name == "README.md":
@@ -17,11 +18,13 @@ for path in docs.glob("*.md"):
     # These six guide fields use single-line scalars.
     meta = dict(line.split(": ", 1) for line in header.splitlines())
     title = json.loads(meta["title"])
+    summary = json.loads(meta["description"])
     if (meta["layout"] != "guide" or not body.startswith("\n# " + title + "\n")
             or not meta["keywords"] or not meta["description"]
-            or f"]({path.name})" not in index or f"/docs/{path.name})" not in agents):
+            or f"[{title}]({path.name}) — {summary}" not in index
+            or f"/docs/{path.name}) - {summary}" not in agents):
         raise SystemExit(f"Check metadata and both indexes for {path.name}")
-    guides.add(path.name)
+    guides[path.name] = body.strip()
     orders.add(int(meta["order"]))
 
 if not guides or orders != set(range(1, len(guides) + 1)):
@@ -30,8 +33,27 @@ if len(sys.argv) > 1:
     site = Path(sys.argv[1])
     entries = json.loads((site / "search.json").read_text(encoding="utf-8"))
     home = (site / "index.html").read_text(encoding="utf-8")
-    if len(entries) != len(guides) or {entry["source"] for entry in entries} != guides:
+    if len(entries) != len(guides) or {entry["source"] for entry in entries} != set(guides):
         raise SystemExit("Search index and guide files differ")
+    base = "https://" + (docs / "CNAME").read_text().strip()
+    full = (site / "llms-full.txt").read_text(encoding="utf-8")
+    urls = {"/", "/README.html"} | {entry["url"] for entry in entries}
+    sitemap = ElementTree.parse(site / "sitemap.xml")
+    if {loc.text for loc in sitemap.findall(".//{*}loc")} != {base + url for url in urls}:
+        raise SystemExit("Sitemap and public HTML pages differ")
+    if not (site / "assets/preview.png").is_file():
+        raise SystemExit("Missing social preview")
+    for url in urls:
+        page = (site / (url.lstrip("/") or "index.html")).read_text(encoding="utf-8")
+        canonical = base + url
+        if (page.count('rel="canonical"') != 1 or f'rel="canonical" href="{canonical}"' not in page
+                or f'property="og:url" content="{canonical}"' not in page
+                or f'property="og:image" content="{base}/assets/preview.png"' not in page
+                or 'rel="describedby" type="text/plain" href="/llms.txt"' not in page):
+            raise SystemExit(f"Check discovery metadata for {url}")
+        schema, = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+        if json.loads(schema)["@graph"][-1]["url"] != canonical:
+            raise SystemExit(f"Structured data URL differs for {url}")
     for entry in entries:
         url = entry["url"]
         if not entry["text"].strip() or f'href="{url}"' not in home or not (site / url.lstrip("/")).is_file():
@@ -41,4 +63,8 @@ if len(sys.argv) > 1:
         page = (site / url.lstrip("/")).read_text(encoding="utf-8")
         if entry["markdown_url"] != raw_url or f"/{source}/blob/main/docs/{entry['source']}" not in page:
             raise SystemExit(f"Broken Markdown link for {url}")
+        if (entry["canonical_url"] != base + url or f'type="text/markdown" href="{raw_url}"' not in page
+                or f"[Canonical]({base}{url})" not in full
+                or full.count(guides[entry["source"]]) != 1):
+            raise SystemExit(f"Markdown discovery or content differs for {url}")
 print(f"Verified {len(guides)} guides")

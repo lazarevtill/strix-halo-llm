@@ -66,4 +66,14 @@ The [Halo Fair Vulkan implementation](BUILD.md) groups rows per expert and uses 
 
 These switches test for presence. Remove the variable to disable the override. A value of `0` can still enable it. Keep the two switches mutually exclusive.
 
+The [release dispatcher](https://github.com/lazarevtill/strix-halo-llm/blob/v13733.4.1/scripts/windows/halo-fair/01-base.patch) checks for AMD RDNA3-class unified memory. It requires an eligible quantized input path, F32 output, a reduction dimension divisible by 256 and compatible buffer and dispatch limits. Automatic selection applies these additional ceilings.
+
+| Weight format | Maximum average rows per expert |
+| --- | ---: |
+| Q4_K | 128 |
+| Q5_K | 64 |
+| Q6_K | 32 |
+
+Look for `ggml_vulkan: using row-per-lane MUL_MAT_ID` in the process log. It reports the first use only. A single line cannot confirm that every operation took that path. See the [measured comparison and reproduction steps](RESULTS.md#vulkan-kernel-comparison).
+
 Before accepting a kernel change, compare backend results against a reference at partial tiles, empty experts, repeated IDs and dispatch thresholds. Test both prompt ingestion and generation. Keep profiler capture separate from uninstrumented timing. See [decision records](RESULTS.md) and [benchmark protocol](BENCHMARKS.md).

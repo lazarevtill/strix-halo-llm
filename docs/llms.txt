@@ -4,6 +4,12 @@
 
 Read the operating rules before running commands. Check the installed binary help. Never start or stop services for documentation changes. Search by flag or symptom using the full-text JSON index.
 
+## Choose a format
+
+- [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
+- [Why use Halo Fair](https://strix.lazarev.cloud/BUILD.html#why-use-halo-fair) - Compare stock and custom scheduling, platform requirements and trade-offs.
+- [Vulkan kernel measurements](https://strix.lazarev.cloud/RESULTS.html#vulkan-kernel-comparison) - Separate operator timings from application latency.
+- [Source and releases](https://github.com/lazarevtill/strix-halo-llm) - Public code, patches, licenses and issue tracker.
 - [Operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md)
 - [Full-text search index](https://strix.lazarev.cloud/search.json)
 - [Launcher effects](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/scripts/README.md)
@@ -40,8 +46,8 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Reference
 
-- [Download or build Halo Fair](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BUILD.md) - Install the custom Windows Vulkan runtime, verify its source and run a monitored concurrency check.
+- [Download or build Halo Fair](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BUILD.md) - Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing.
 - [How a request uses the server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/EXPLAIN.md) - Trace one turn through tokenization, prefill, decoding and tool use.
-- [What the experiments established](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/RESULTS.md) - Review the engineering decisions, the controls behind them and the limits of the evidence.
+- [What the experiments established](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/RESULTS.md) - Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay.
 - [Open validation questions](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/ROADMAP.md) - Identify what still needs proof before adopting a change.
 - [Review a public change](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/PUBLISHING.md) - Keep credentials, model details and evaluation fixtures out of shared material.

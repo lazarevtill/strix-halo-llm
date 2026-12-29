@@ -16,6 +16,17 @@ permissions:
   contents: read
 
 jobs:
+  guides:
+    name: Render and check the field guide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./docs
+          destination: ./_site
+      - run: python3 scripts/check-guides.py _site
+
   shell:
     name: bash syntax + shellcheck
     runs-on: ubuntu-latest

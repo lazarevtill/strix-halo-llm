@@ -3,14 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ page.title | escape }} · Strix Halo LLM</title>
+  {% assign canonical = page.url | replace: 'index.html', '' | prepend: site.url %}
+  {% assign title = page.title | append: ' · ' | append: site.title %}
+  {% assign raw = 'https://raw.githubusercontent.com/' | append: site.repository | append: '/main/' %}
+  {% if page.layout == 'guide' or page.layout == 'library' %}
+    {% assign markdown = raw | append: 'docs/' | append: page.path %}
+  {% else %}
+    {% assign markdown = raw | append: 'README.md' %}
+  {% endif %}
+  <title>{{ title | escape }}</title>
   <meta name="description" content="{{ page.description | escape }}">
   <meta name="theme-color" content="#183db9">
-  <link rel="canonical" href="https://strix.lazarev.cloud{{ page.url | replace: 'index.html', '' }}">
-  <meta property="og:title" content="{{ page.title | escape }} · Strix Halo LLM">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:type" content="{% if page.layout == 'guide' %}article{% else %}website{% endif %}">
+  <meta property="og:title" content="{{ title | escape }}">
   <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:image" content="{{ site.url }}/assets/preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Strix Halo LLM field guide to llama.cpp on AMD Radeon 8060S with Windows Vulkan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image:alt" content="Strix Halo LLM field guide to llama.cpp on AMD Radeon 8060S with Windows Vulkan">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/markdown" href="{{ markdown }}" title="Read as Markdown">
+  <link rel="describedby" type="text/plain" href="/llms.txt" title="Guide map for agents">
   <link rel="alternate" href="/search.json" type="application/json" title="Search data">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ site.url }}/#site",
+        "url": "{{ site.url }}/",
+        "name": {{ site.title | jsonify }},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "{% if page.layout == 'guide' %}TechArticle{% elsif page.layout == 'library' %}CollectionPage{% else %}WebPage{% endif %}",
+        "@id": "{{ canonical }}#content",
+        "url": "{{ canonical }}",
+        "name": {{ page.title | jsonify }},
+        {% if page.layout == 'guide' %}"headline": {{ page.title | jsonify }},{% endif %}
+        "description": {{ page.description | jsonify }},
+        "inLanguage": "en",
+        "isPartOf": {"@id": "{{ site.url }}/#site"},
+        "image": "{{ site.url }}/assets/preview.png",
+        "license": "https://github.com/{{ site.repository }}/blob/main/LICENSE"
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="/assets/guide.css">
   <script src="/assets/guide.js" defer></script>
 </head>
@@ -31,6 +78,8 @@
   <footer class="wrap">
     <span>Strix Halo LLM · MIT</span>
     <a href="/README.html">Index</a>
+    <a href="{{ markdown }}">Raw Markdown</a>
+    <a href="/llms-full.txt">All guides</a>
     <a href="/PUBLISHING.html">Privacy</a>
     <a href="/search.json">Search data</a>
     <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/CONTRIBUTING.md">Contribute ↗</a>
