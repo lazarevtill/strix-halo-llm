@@ -59,7 +59,7 @@ $slots | Select-Object id, n_ctx, is_processing
 (Invoke-RestMethod "$base/v1/models").data[0].meta.n_ctx
 ```
 
-1. Inspect the **startup log** for the actual main KV allocation and any auxiliary cache. For the last row above, look for 4,194,304 positions. Check the later per-slot cap separately.
+1. Inspect the **startup log** for the actual main KV allocation and any auxiliary cache. [Convert the allocations to bytes per position](CACHE.md#size-the-kv-payload-from-the-startup-log) before changing precision. For the last row above, look for 4,194,304 positions. Check the later per-slot cap separately.
 2. Check the direct **slot count and size**. Expect four slots at 1,048,576 each for the last row. Some versions omit metadata. A missing field stays unknown.
 3. Check the **client**. Use the per-request value. A proxy can omit or rewrite limits. Keep the output reserve inside the window.
 4. Test two sessions, then four, with distinct markers near the start, middle and end. Check each response against its own expected values. Record actual token counts, overlap and truncation.

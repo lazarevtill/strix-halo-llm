@@ -4,12 +4,12 @@ order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
 description: "Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots."
-keywords: "cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 kv prompt caching"
+keywords: "cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
 
-The best cache test is a second coding turn that still answers correctly. An identical replay is a useful control. A tool result appended to existing history tells you more about everyday use.
+Start with a follow-up that uses a tool result. If it stalls before the first token, check how much of the prompt the server had to read again. If the server runs out of memory, [size the KV payload](#size-the-kv-payload-from-the-startup-log) before changing precision.
 
 ## Run a three-turn comparison
 
@@ -31,20 +31,80 @@ For performance measurements, collect [telemetry](GPU-MONITORING.md) for all pha
 
 For Bifrost installations that require explicit passthrough, the tested provider used the header `x-bf-passthrough-extra-params: true`. Confirm gateway policy first. In OpenCode v1, model options carry extra settings. In v2, the model body carries them. Only forward fields supported by the intended route.
 
+## Measure reuse without hiding misses
+
+For each completed request, record the formatted prompt length, newly evaluated tokens, time to first token and a correctness check. Pair server events by slot **and task**. A slot can serve several tasks. Count a repeated `cached n_tokens` line only once per prompt. Keep cancellations and missing counters separate.
+
+- **Token reuse** = `1 − sum(newly evaluated tokens) / sum(prompt tokens)`. A few very long warm sessions can dominate this number.
+- **Typical request** = median of `1 − newly evaluated tokens / prompt tokens` for nonempty prompts. Also count full replays by prompt length. Check that the two counters use the same token accounting before dividing.
+- **User impact** = compare first-token latency, longest stream pause and total completion time for warm, cold and interrupted turns. [Decode TPS](BENCHMARKS.md#calculate-tps) alone misses most of the cost of rereading a repository.
+
+A slot selected by longest common prefix (LCP) can still process the entire prompt. Check for `restored context checkpoint` or `forcing full prompt re-processing` before calling it a hit.
+
+## Size the KV payload from the startup log
+
+Read all `llama_kv_cache: size =` lines for one startup. Add the K and V MiB from each distinct pool, including any key-only index. Each line's total already includes K and V. Count the positions once when the pools cover the same tokens. Keep recurrent state, checkpoints, weights, compute buffers and host snapshots separate. On an APU they all compete for physical RAM.
+
+For pools that grow with the full context, divide their combined bytes by allocated positions. Multiply by the [target position count](MULTI-USER.md) and divide by `1,073,741,824` for GiB. Size bounded sliding windows separately. Check the next startup log for padding and changes in layout.
+
+| Cache type | Bytes per 32 values | Relative to F16 |
+| --- | ---: | ---: |
+| `f16`, `bf16` | 64 | 100% |
+| `q8_0` | 34 | 53.125% |
+| `f8_e4m3` | 32 | 50% |
+| `q5_1` | 24 | 37.5% |
+| `q5_0` | 22 | 34.375% |
+| `q4_1` | 20 | 31.25% |
+| `q4_0` | 18 | 28.125% |
+
+For a fixed layout with aligned rows, scale K and V separately by `new block bytes / old block bytes`. For example, if V alone occupies 12 GiB in `q5_1`, switching V to `q4_1` gives `12 × 20 / 24 = 10 GiB`. K stays unchanged. A smaller allocation does not predict a higher token rate.
+
+Start with a higher-precision control at a length that fits. Hold `-ctk` fixed and change only `-ctv`. Check that Flash Attention stays on and that the backend accepts both types. Some layouts also use `-ctk` for [index keys](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/src/llama-kv-cache-msa.cpp). Test changes to K separately. Compare retrieval near the beginning, middle and end, exact tool arguments and follow-up answers. Discard a faster setting if those regress.
+
+See the [block definitions](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/ggml/src/ggml-common.h) and [KV allocation and rotation](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/src/llama-kv-cache.cpp). Eligible quantized heads can already use Hadamard rotation. Check `n_rot_k` and `n_rot_v` before changing environment variables.
+
+## Keep two or four coding sessions warm
+
+The following details apply to the [Halo Fair build](BUILD.md) at its pinned [server revision](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/tools/server/server-context.cpp). Check the startup log on other versions.
+
+| What happened | What to check next |
+| --- | --- |
+| A short job displaced a long session | Compare `f_sim_best` with `f_keep`. The first divides the prefix by the new prompt length. The second divides it by the old length. A short prompt can score highly and discard most of the old history. |
+| The server chose the least recently used slot | `-sps 0.10` requires a common prefix **above** 10% of the new prompt for similarity selection. Zero disables this selection. Lower the threshold only if the logs show a useful prefix just below it. |
+| Similarity is high but processing starts at zero | Some recurrent states must roll back to a compatible checkpoint. Compare the first changed position with the oldest usable checkpoint. Extra checkpoints help only if a suitable one was created and then discarded. |
+| Two agents read the same files at once | Check for `prompt sharing between slots is enabled` and a subsequent `copying the first` event. The [scheduler](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/tools/server/server-slot-sched.cpp) requires a compatible busy slot with at least [256 extra shareable tokens](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/tools/server/server-slot-sched.h) beyond the receiver's own prefix. |
+| A request waits for a donor | Match each wait to a copy, fallback or cancellation. Test staggered arrivals and diverging follow-ups under a deadline. Track [upstream issue 36108](https://github.com/ggml-org/llama.cpp/issues/36108) and the [proposed fix](https://github.com/ggml-org/llama.cpp/pull/36160). |
+
+Test the same two independent sessions twice. First alternate turns. Then overlap them with a long identical prefix and different final instructions. Repeat with four sessions, add an unrelated short job, then resume the first session. Use separate private markers to check isolation. A copy between slots, a warm follow-up in one slot and a saved prompt restored from RAM are three different events.
+
 ## Diagnose a cache-reuse flag that appears to do nothing
 
 Ordinary prefix reuse and `--cache-reuse N` exercise different paths. The flag sets a minimum chunk length for attempting KV shifting. It depends on prompt caching and support for shifting in the active context.
+
+In this build, loading a multimodal projector disables chunk shifting even for a text request. Where shifting works, enabling `--cache-reuse` or `--context-shift` disables sharing from a busy slot. A bounded sliding window can also prevent sharing. Compare the startup messages before interpreting a timing change.
 
 First repeat an identical prompt. Then insert a small edit before a large unchanged block and repeat with the same worker. Compare the number of newly evaluated tokens with the flag absent and with a threshold smaller than that unchanged block. Inspect the server log for an unsupported shift or a disabled cache. A hit on the identical prompt alone cannot show that chunk shifting worked.
 
 If the backend cannot shift this state, restore the control. Keep stable prefixes and append changes as later turns. See the [upstream cache options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 
-## Separate the memory costs
+## Choose what to keep in memory
 
-- **Active KV cache** holds token state. Changing `-ctk` and `-ctv` changes its precision. Compare `q8_0` with `q5_1` against an unquantized control on a compatible build. Check retrieval at depth and tool correctness.
-- **Context checkpoints** help resume a partially matching history. Try `--ctx-checkpoints 4` under host pressure. Fewer checkpoints can increase recomputation.
-- **Host prompt cache** can retain saved state outside active slots. The pair `--cache-ram 0 --no-cache-idle-slots` removes this extra budget on supported builds. Recheck warm reuse, eviction and available RAM.
+| Goal | Control | Trade-off |
+| --- | --- | --- |
+| Keep the current sessions resident | `--cache-ram 0 --no-cache-idle-slots` | Removes the secondary prompt store. Prefixes and checkpoints can still work in resident slots. A displaced history may need a full replay. |
+| Resume after an edit | `--ctx-checkpoints` and `--checkpoint-min-step` | Count is per slot. Spacing does not force a save every N tokens. User boundaries and the prompt tail matter. Multiply logged checkpoint size by count and slots for a rough unshared budget. |
+| Resume after other sessions take over | Try bounded `--cache-ram N` in MiB with `--no-cache-idle-slots` first | The whole saved state including checkpoints must fit. Look for `exceeds cache size limit`. A tiny budget can skip the long sessions that matter most. |
+| Reclaim idle cells in unified KV | `--cache-idle-slots` with a RAM prompt store | Saving and clearing idle slots trades resident hits for copies and restores. Measure the next turn. |
+| Keep evicted snapshots on disk | Experimental `--cache-disk` with RAM caching and a disk limit | Only entries admitted to the host cache can spill. Treat saved state as sensitive and use private storage. Measure write stalls and restore time. |
+| Handle a full shared pool | `--kv-unified-preempt` | An eligible request can be paused and recomputed. Check stream gaps. Budget independent full windows if they must fit together. |
 
-A cached token still occupies part of the request window. Clients must keep their own history. Restore the previous settings if saved memory costs more time on the follow-up than it saves.
+Lowering `-ub` can reduce scratch memory while the KV payload stays the same. `--no-kv-offload` changes placement and can change compute costs. `--kv-offload-dir` targets supported sparse layers on Linux and macOS. It cannot extend a Windows KV pool.
 
-See [slot sizing](MULTI-USER.md), [client setup](CLIENTS.md) and the [upstream server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+### Check the build before copying a tuning recipe
+
+- [Upstream change 35898](https://github.com/ggml-org/llama.cpp/pull/35898) saves an outgoing conversation when histories share a long prefix and then diverge. It needs the host prompt store.
+- [Vulkan FP8 index support](https://github.com/ggml-org/llama.cpp/pull/35945) expands format support. FP8 still takes more bytes per value than `q5_1`. Verify the index path separately from ordinary attention.
+- [Full sliding-window state restoration](https://github.com/ggml-org/llama.cpp/pull/34469) concerns `--swa-full` and saved slots. Enabling a full window can cost memory. [Disk-backed expert weights](https://github.com/ggml-org/llama.cpp/pull/33248) address a different allocation.
+- TurboQuant formats from forks require compatible kernels. Verify the [accepted cache types](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/common/arg.cpp) and run correctness checks before comparing speed.
+
+Keep the client's history even on a warm server. A cached token still occupies part of the request window. See [client setup](CLIENTS.md), [concurrent testing](SCHEDULING.md) and [upstream server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
