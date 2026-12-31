@@ -9,6 +9,7 @@ import re
 import runpy
 from statistics import median
 
+from replay_snapshots import GUIDE, UPSTREAM
 from shared_context import prefix_bytes, split_snapshots
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -231,6 +232,10 @@ def charts():
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),
         "file-prefixes": dict(title="Distinct file prefixes", unit="bytes", labels=["By name", "Grouped"], rows=list(file_cases())),
+        "snapshot-history": dict(title="Text after the first change", unit="bytes",
+                                 labels=["By name", "Unchanged first"],
+                                 rows=[[name, base, stable] for project in (GUIDE, UPSTREAM)
+                                       for name, _, base, stable, *_ in project[2].values()]),
         "edit-prefix": dict(title="Shared start after two edits", unit="bytes", labels=["By name", "Later edit first"], rows=list(paired_edits())),
     }
 

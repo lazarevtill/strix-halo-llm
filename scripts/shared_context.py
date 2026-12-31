@@ -79,6 +79,35 @@ def _align_first_pair(paths, encoded):
         paths[side].insert(0, first)
 
 
+def advance_snapshot(previous, current):
+    """Return the next ordered state and its full JSONL for one trusted workspace.
+
+    Pass {} on the first call. The returned state contains current files only.
+    Reordering assumes file order has no meaning to the task.
+    """
+    _validate(previous)
+    _validate(current)
+    steady, edited = [], []
+    for name, body in previous.items():
+        if name in current:
+            (steady if body == current[name] else edited).append(name)
+    added = sorted(current.keys() - previous.keys())
+    state = {name: current[name] for name in steady + edited + added}
+    return state, "".join(map(_record, state.items()))
+
+
+def _record(item):
+    return json.dumps(item, ensure_ascii=False) + "\n"
+
+
+def _validate(files):
+    if not isinstance(files, dict) or not all(
+        isinstance(name, str) and name and isinstance(body, str)
+        for name, body in files.items()
+    ):
+        raise ValueError("Expected a mapping of nonempty file names to text")
+
+
 def split_snapshots(snapshots, *, group_related=False, align_pair=False):
     """Render complete files from authorized, unordered snapshots.
 
@@ -91,16 +120,12 @@ def split_snapshots(snapshots, *, group_related=False, align_pair=False):
     if not snapshots:
         raise ValueError("At least one file snapshot is required")
     for files in snapshots:
-        if not isinstance(files, dict) or not all(
-            isinstance(name, str) and name and isinstance(body, str)
-            for name, body in files.items()
-        ):
-            raise ValueError("Expected a mapping of nonempty file names to text")
+        _validate(files)
 
     counts = Counter(item for files in snapshots for item in files.items())
     same = {name for (name, _), count in counts.items() if count == len(snapshots)}
 
-    encoded = {item: json.dumps(item, ensure_ascii=False) + "\n" for item in counts}
+    encoded = {item: _record(item) for item in counts}
     shared = "".join(encoded[name, snapshots[0][name]] for name in sorted(same))
     paths = [[(name, files[name]) for name in sorted(files.keys() - same)] for files in snapshots]
     if align_pair:

@@ -66,6 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -101,6 +103,7 @@ jobs:
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
           python scripts/test_shared_context.py
+          python scripts/replay_snapshots.py guide .
           python scripts/test_align_pair.py
           python scripts/benchmark_charts.py --check
           python scripts/windows/halo-fair/test_offline.py

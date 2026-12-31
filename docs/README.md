@@ -20,7 +20,7 @@ Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and
 ## Serve
 
 - [Size the KV cache for concurrent requests](MULTI-USER.md) — Calculate a per-request window and verify what two or four clients can actually use.
-- [Reuse the prompt cache across coding turns](CACHE.md) — Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots.
+- [Reuse the prompt cache across coding turns](CACHE.md) — Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots.
 - [Keep streams moving during large prefills](SCHEDULING.md) — Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens.
 
 ## Tune

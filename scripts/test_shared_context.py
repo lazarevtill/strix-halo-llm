@@ -1,10 +1,41 @@
-from shared_context import prefix_bytes, split_snapshots
+from shared_context import advance_snapshot, prefix_bytes, split_snapshots
 from itertools import permutations, product
 import json
 import unittest
 
 
 class SnapshotTest(unittest.TestCase):
+    def test_advance_keeps_complete_current_files(self):
+        first = {"z": "last", "a": "v1", "gone": "\n", "c": "é\r\n"}
+        state, text = advance_snapshot({}, first)
+        self.assertEqual(text, split_snapshots([first])[0])
+        current = {"b": "new", "z": "last", "a": "v2", "c": "é\r\n", "🧪": "a\u2028b"}
+        advanced, wire = advance_snapshot(state, current)
+        self.assertEqual(list(advanced), ["c", "z", "a", "b", "🧪"])
+        self.assertEqual([json.loads(row) for row in wire.split("\n")[:-1]],
+                         [[p, advanced[p]] for p in advanced])
+        self.assertEqual(advanced, current)
+        self.assertEqual(state, first)
+        self.assertEqual((advanced, wire), advance_snapshot(advanced, current))
+        self.assertEqual(advance_snapshot(advanced, {}), ({}, ""))
+        for bad in ([], {"": "bad"}, {"p": None}):
+            with self.assertRaises(ValueError):
+                advance_snapshot(bad, first)
+            with self.assertRaises(ValueError):
+                advance_snapshot(first, bad)
+
+    def test_advance_favors_a_repeated_edit_but_can_lose_first(self):
+        from os.path import commonprefix
+
+        files = [{"a": "same header" + suffix, "b": "unchanged" * 20} for suffix in "123"]
+        state, current, plain = {}, [], []
+        for step in files:
+            state, text = advance_snapshot(state, step)
+            current.append(text)
+            plain.append(split_snapshots([step])[0])
+        self.assertLess(len(commonprefix(current[:2])), len(commonprefix(plain[:2])))
+        self.assertGreater(len(commonprefix(current[1:])), len(commonprefix(plain[1:])))
+
     def test_no_stale_or_missing_files(self):
         variants = [
             {"src.py": "alpha", "same": "é\r\n", "old": "removed"},

@@ -759,6 +759,51 @@
       ]
     ]
   },
+  "snapshot-history": {
+    "title": "Text after the first change",
+    "unit": "bytes",
+    "labels": [
+      "By name",
+      "Unchanged first"
+    ],
+    "rows": [
+      [
+        "Field guide repo",
+        66049477,
+        30180686
+      ],
+      [
+        "Server",
+        15613468,
+        14668935
+      ],
+      [
+        "Vulkan",
+        43774828,
+        36630727
+      ],
+      [
+        "Common code",
+        24449682,
+        24764754
+      ],
+      [
+        "Benchmark",
+        206090,
+        216999
+      ],
+      [
+        "Examples",
+        697547,
+        697719
+      ],
+      [
+        "Tests",
+        145648105,
+        93516237
+      ]
+    ]
+  },
   "edit-prefix": {
     "title": "Shared start after two edits",
     "unit": "bytes",

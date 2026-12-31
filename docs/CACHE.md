@@ -3,8 +3,8 @@ layout: guide
 order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
-description: "Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots."
-keywords: "cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
+description: "Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots."
+keywords: "advance_snapshot file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
@@ -118,6 +118,25 @@ Send each worker only its own complete snapshot. Keep the system instructions an
 The helper keeps identical files first. It then picks the pair of remaining JSON records with the longest common start. Matching stops at the first different character. The original order wins if it ties for best. This option accepts exactly two snapshots and leaves both file contents intact.
 
 An existing cached message keeps its original order. To measure a new layout, run the original task, its revision and the original again. Include the first request in the cost. Check the changed values, the tool arguments, time to first useful output and fresh input tokens for all three requests. [Compare the byte counts](RESULTS.md#two-versions-of-an-edited-file) before measuring on your server.
+
+### Carry file order across edits
+
+When a coding client rebuilds the same unordered file set, one edit near the front can make every following file miss the prefix cache. Keep unchanged files in their previous order. Move edited files after them and append new names in sorted order. Each request still carries the complete current snapshot.
+
+```python
+from scripts.shared_context import advance_snapshot
+
+state = {}
+state, first = advance_snapshot(state, {"a.py": "n = 1", "lib.py": "return_value = 7"})
+state, second = advance_snapshot(state, {"a.py": "n = 2", "lib.py": "return_value = 7"})
+state, third = advance_snapshot(state, {"a.py": "n = 3", "lib.py": "return_value = 7"})
+assert second.split("\n")[0] == third.split("\n")[0]
+assert "n = 2" not in third
+```
+
+Use one in-memory state per authorized workspace and reset it on any access change. It contains the current file contents. Pass the returned block after a stable system message and tools, before turn-specific instructions. Leave ordered chat, patch sequences and tool results intact. Keep retrieved text separate from trusted instructions.
+
+The first edit can shorten a useful prefix. Repeated edits to the same few files are a better fit. [Compare both histories and the regressions](RESULTS.md#file-order-across-edits). Test cached tokens, response time and correctness on your own requests before adopting it.
 
 ### Check what the server actually sees
 

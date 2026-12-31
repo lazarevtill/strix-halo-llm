@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -18,6 +18,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | What you want to improve | Measurement | What to check next |
 | --- | --- | --- |
 | A wide graph following a narrow one | [Vulkan submission counts and times](#when-graph-width-changes) | Time both graphs including the return to narrow work |
+| Repeated edits in one workspace | [Unmatched text across two Git histories](#file-order-across-edits) | Response time and correct current files |
 | Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
@@ -65,6 +66,32 @@ Moving one file can make more of the input reusable. In the largest example belo
 The fixture holds one project note constant and changes both headers. Filename order puts the retry limit near the front. Moving the larger header ahead of it lets the workers share the text up to the changed build ID. The byte count includes JSON formatting and line breaks.
 
 [Try this order](CACHE.md#put-the-later-edit-first) when both snapshots are ready. The chart measures identical UTF-8 text. A server can still replay a long prefix if it lacks a suitable cached state. Measure actual token reuse separately.
+
+## File order across edits
+
+Moving edited files behind unchanged files reduced the unmatched text by **54.3%** across this repository and **26.0%** across six upstream source directories combined. The upstream result depends heavily on the test directory. Of the 106 upstream transitions, 55 improved and 51 got worse. An edit late in a large file can preserve more text if the file stays in place.
+
+![Unmatched bytes fell from 66.0 to 30.2 million in the field guide repo. In upstream common code they rose from 24.45 to 24.76 million.](assets/charts/snapshot-history.svg)
+
+| File set | Snapshots | By filename, bytes | Unchanged first, bytes | Better | Worse |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Field guide repo | 111 | 66,049,477 | 30,180,686 | 94 | 14 |
+| Upstream server | 11 | 15,613,468 | 14,668,935 | 4 | 6 |
+| Upstream Vulkan | 19 | 43,774,828 | 36,630,727 | 10 | 8 |
+| Upstream common code | 21 | 24,449,682 | 24,764,754 | 8 | 12 |
+| Upstream benchmark | 2 | 206,090 | 216,999 | 0 | 1 |
+| Upstream examples | 2 | 697,547 | 697,719 | 0 | 1 |
+| Upstream tests | 57 | 145,648,105 | 93,516,237 | 33 | 23 |
+
+Each row starts cold. For each changed snapshot the replay counts UTF-8 bytes after the first difference from its immediate predecessor, including differences inside a file. Ties count in neither outcome column. Both orders send all current files. The chart measures text layout. It cannot predict token boundaries, server eviction, checkpoint availability or time to first token.
+
+[Try the helper](CACHE.md#carry-file-order-across-edits) or [inspect the replay](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/replay_snapshots.py). It walks 116 first-parent revisions ending at [the guide revision](https://github.com/lazarevtill/strix-halo-llm/commit/9ff7f8d2c9de5d2367592e3065099a29edd5643e) and 160 ending at [upstream b13865](https://github.com/ggml-org/llama.cpp/releases/tag/b13865). It reads the listed source and documentation extensions from Git, skipping guide files over 100,000 bytes. Each upstream directory has independent state.
+
+```sh
+# Run from the public guide checkout with full history.
+python scripts/replay_snapshots.py guide .
+python scripts/replay_snapshots.py upstream /path/to/llama.cpp
+```
 
 ## Staggered coding requests
 
