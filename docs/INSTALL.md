@@ -20,14 +20,15 @@ $port = 8080
 if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) {
     throw 'Port in use. Check the owner or select another port.'
 }
-.\scripts\windows\fetch-llamacpp.ps1 -Build latest
-$server = (Resolve-Path .\engines\llama.cpp\latest\llama-server.exe).Path
+$build = .\scripts\windows\fetch-llamacpp.ps1 -Build latest -ResolveOnly
+.\scripts\windows\fetch-llamacpp.ps1 -Build $build
+$server = (Resolve-Path ".\engines\llama.cpp\$build\llama-server.exe").Path
 & $server --version
 & $server --list-devices
 & $server --help | Select-String 'kv-unified|cache-type|flash-attn|spec-type|slots'
 ```
 
-The [fetcher](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/fetch-llamacpp.ps1) downloads a Windows x64 Vulkan asset. It can reuse an existing destination. Record the printed version. For a reproducible comparison, use an explicit release tag and its matching directory. Preserve the previous build and DLLs together.
+The [fetcher](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/fetch-llamacpp.ps1) downloads a Windows x64 Vulkan asset. The latest stable release can point to a numbered binary build through `nightly-tag.txt`. Use `-ResolveOnly` to print the binary tag without installing it. Keep that tag for repeat runs. The download checks the byte count and verifies SHA-256 when GitHub provides a digest. An existing directory containing the executable is reused. Give each build its own directory.
 
 **Stop if the expected Vulkan device is absent.** Check the driver, the selected executable and the libraries beside it. If the machine has several adapters, choose the one listed by your build. A low Windows utilization reading does not identify the backend.
 

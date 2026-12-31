@@ -2,6 +2,8 @@
 
 The Linux launcher uses Vulkan. The Windows release package contains Windows binaries. Build or obtain a Linux engine separately.
 
+For an upstream binary, run `bash scripts/linux/fetch-llamacpp.sh --backend vulkan --dest ./bin-standalone` in a fresh checkout. Use a separate directory for each build. The [release helper](../fetch_release.py) follows the stable release pointer and checks the archive size and available SHA-256 digest. Current tar archives require Python 3 with [safe extraction filters](https://docs.python.org/3/library/tarfile.html#extraction-filters). Verify the installed binary with `./bin-standalone/llama-server --version` before use.
+
 From the repository root, use the scripts' help and preview paths before scheduling GPU work.
 
 ```bash

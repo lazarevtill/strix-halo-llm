@@ -2,6 +2,8 @@
 
 The macOS launcher uses Metal. Use a native engine and validate memory behavior on the target Mac. The Windows runtime ZIP and ADLX collector apply to a different platform.
 
+For an upstream binary, run `bash scripts/macos/fetch-llamacpp.sh --method release --dest ./bin-standalone` in a fresh checkout. Use a separate directory for each build. The [release helper](../fetch_release.py) follows the stable release pointer and checks the archive size and available SHA-256 digest. Current tar archives require Python 3 with [safe extraction filters](https://docs.python.org/3/library/tarfile.html#extraction-filters). Verify the installed binary with `./bin-standalone/llama-server --version` before use.
+
 From the repository root, inspect the fetch and launch options.
 
 ```bash

@@ -1,136 +1,107 @@
 <#
 .SYNOPSIS
-  Download a prebuilt llama.cpp Vulkan binary release into engines\llama.cpp\<build>\.
-
+  Fetch an upstream Windows x64 Vulkan build of llama.cpp.
 .DESCRIPTION
-  This is step zero. Everything else in this repo -- run-solo.ps1, the benchmarks, the eval
-  harness -- calls bin\llama-server.exe, and nothing else here puts it there. Until now the
-  README simply assumed you had it.
-
-  Vulkan, not ROCm: on gfx1151 the Vulkan build measured 1.79x faster token generation, and
-  the prebuilt Vulkan release works without installing a toolchain. You do not need to compile
-  anything.
-
-  Pinning matters. Benchmark numbers move between builds, so every result in this repo names
-  the build it came from. bin\ holds the PIN (b10431, behind the qwen38-era published numbers);
-  newer engines go side by side in bin-bNNNNN\ via -Dest (the live server runs bin-b11330\ as of
-  2026-10-02) and are selected per launcher with -Bin. That way an upgrade never rewrites the
-  build that old numbers came from.
-
+  Some stable releases point to a numbered binary build through
+  nightly-tag.txt. Use -ResolveOnly to get the corresponding tag.
 .PARAMETER Build
-  Build tag such as b10431. Default 'latest' resolves whatever GitHub currently publishes.
-
+  A release tag or 'latest' for the latest stable GitHub release.
 .PARAMETER Dest
-  Where to unpack. Defaults to bin\ at the repo root.
-
+  Defaults to engines\llama.cpp\<Build> under the checkout.
 .PARAMETER Force
-  Overwrite an existing install instead of stopping.
-
+  Replace existing binaries. Only use this in a dedicated engine directory.
+.PARAMETER ResolveOnly
+  Return the binary tag without writing files or running the server.
 .EXAMPLE
-  .\scripts\windows\fetch-llamacpp.ps1 -Build b10431                          # the pin -> engines\llama.cpp\b10431
-  .\scripts\windows\fetch-llamacpp.ps1 -Build b11414                          # a newer engine, side by side
+  $tag = .\scripts\windows\fetch-llamacpp.ps1 -ResolveOnly
+  .\scripts\windows\fetch-llamacpp.ps1 -Build $tag
 #>
 [CmdletBinding()]
 param(
+    [ValidatePattern('\A[a-zA-Z0-9][a-zA-Z0-9._+-]*\z')]
     [string] $Build = 'latest',
     [string] $Dest,
-    [switch] $Force
+    [switch] $Force,
+    [switch] $ResolveOnly
 )
 $ErrorActionPreference = 'Stop'
-$ProgressPreference    = 'SilentlyContinue'   # Invoke-WebRequest is ~10x slower with the bar on
-
-. (Join-Path $PSScriptRoot 'paths.ps1')          # engines\, models\, logs\: the one path resolver (paths.ps1)
-$repoRoot = $StrixRoot
-# every build gets its own folder: engines\llama.cpp\<build> (side by side; launchers pick one with -Bin <build>)
-if (-not $Dest) { $Dest = Join-Path $repoRoot "engines\llama.cpp\$Build" }
-elseif (-not [IO.Path]::IsPathRooted($Dest)) { $Dest = Join-Path $repoRoot $Dest }
-
-# TLS 1.2 is not the default in PowerShell 5.1 on older builds, and github.com refuses anything
-# less -- the failure is an opaque "underlying connection was closed", so set it up front.
+$ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$api = if ($Build -eq 'latest') {
-    'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest'
-} else {
-    "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$Build"
+$releases = 'https://api.github.com/repos/ggml-org/llama.cpp/releases'
+$downloads = 'https://github.com/ggml-org/llama.cpp/releases/download'
+$headers = @{ 'User-Agent' = 'strix-halo-llm' }
+$api = if ($Build -eq 'latest') { "$releases/latest" } else { "$releases/tags/$Build" }
+$rel = Invoke-RestMethod -Uri $api -Headers $headers
+if ($Build -ne 'latest' -and $rel.tag_name -cne $Build) { throw 'Unexpected release tag' }
+
+$pointer = @($rel.assets | Where-Object name -CEQ 'nightly-tag.txt')
+if ($pointer.Count) {
+    $tag = $rel.tag_name
+    if ($pointer.Count -ne 1 -or $tag -cnotmatch '\Av[0-9]+\.[0-9]+\.[0-9]+\z' -or
+        $pointer[0].browser_download_url -cne "$downloads/$tag/nightly-tag.txt") {
+        throw 'Unexpected release pointer'
+    }
+    $binary = (Invoke-RestMethod -Uri "$downloads/$tag/nightly-tag.txt" -Headers $headers).Trim()
+    if ($binary -cnotmatch '\Ab[0-9]+\z') { throw 'Invalid binary tag' }
+    Write-Host "$tag -> $binary" -ForegroundColor DarkGray
+    $rel = Invoke-RestMethod -Uri "$releases/tags/$binary" -Headers $headers
+    if ($rel.tag_name -cne $binary) { throw 'Unexpected binary release' }
 }
 
-Write-Host "querying $api" -ForegroundColor DarkGray
+$assets = @($rel.assets | Where-Object { $_.name -match '\A[a-z0-9._+-]*win-vulkan-x64\.zip\z' })
+if ($assets.Count -ne 1) { throw "Expected one Windows x64 Vulkan ZIP in $($rel.tag_name)" }
+$asset = $assets[0]
+if ($rel.tag_name -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9._+-]*\z' -or
+    $asset.browser_download_url -cne "$downloads/$($rel.tag_name)/$($asset.name)") {
+    throw 'Unexpected release asset URL'
+}
+if ($ResolveOnly) { return $rel.tag_name }
+
+. (Join-Path $PSScriptRoot 'paths.ps1')
+if (-not $Dest) { $Dest = Join-Path $StrixRoot "engines\llama.cpp\$Build" }
+elseif (-not [IO.Path]::IsPathRooted($Dest)) { $Dest = Join-Path $StrixRoot $Dest }
+if ((Test-Path -LiteralPath (Join-Path $Dest 'llama-server.exe')) -and -not $Force) {
+    Write-Warning "Keeping existing files in $Dest. Use -Build $($rel.tag_name) in a fresh directory to pin a release."
+    return
+}
+
+Write-Host ("Downloading {0} ({1:N1} MB)" -f $asset.name, ($asset.size / 1MB))
+$tmp = Join-Path $env:TEMP ("llama-" + [guid]::NewGuid() + ".zip")
+$stage = $tmp + '.unpack'
 try {
-    $rel = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'strix-halo-llm' }
-} catch {
-    throw "could not reach the GitHub releases API: $($_.Exception.Message)"
-}
-
-# Match on the asset name rather than a hardcoded filename: the naming has changed more than once
-# (win-vulkan-x64, bin-win-vulkan-x64), and a hardcoded string turns a rename into a 404.
-$asset = $rel.assets | Where-Object { $_.name -match 'win.*vulkan.*x64.*\.zip$' } | Select-Object -First 1
-if (-not $asset) {
-    Write-Host "no Windows Vulkan x64 asset in release $($rel.tag_name). Assets present:" -ForegroundColor Red
-    $rel.assets | ForEach-Object { Write-Host "  $($_.name)" }
-    throw "nothing to download"
-}
-
-Write-Host ("release {0}  ->  {1} ({2:N1} MB)" -f $rel.tag_name, $asset.name, ($asset.size / 1MB)) -ForegroundColor Cyan
-
-if ((Test-Path (Join-Path $Dest 'llama-server.exe')) -and -not $Force) {
-    Write-Host "$Dest already contains llama-server.exe -- re-run with -Force to replace it," -ForegroundColor Yellow
-    Write-Host "or install side by side:  -Dest .\bin-$($rel.tag_name)" -ForegroundColor Yellow
-    exit 0
-}
-
-$tmp = Join-Path $env:TEMP $asset.name
-Write-Host "downloading..." -ForegroundColor DarkGray
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -UseBasicParsing
-
-# Verify the byte count before unpacking. A truncated download unzips to a plausible-looking tree
-# and then fails much later with a missing-DLL error that looks like a driver problem.
-$got = (Get-Item $tmp).Length
-if ($got -ne $asset.size) {
-    Remove-Item $tmp -Force -EA SilentlyContinue
-    throw "download is $got bytes, expected $($asset.size) -- discarded"
-}
-
-New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-# -Force REPLACES a build; it must not MERGE two. Expand-Archive -Force only overwrites files present
-# in the new zip, so a DLL the new release dropped or renamed would survive next to the new exe and
-# be loaded by it -- a mixed build whose numbers belong to neither tag. Clear the old binaries first.
-if ($Force) {
-    $old = @(Get-ChildItem $Dest -File -EA SilentlyContinue | Where-Object { $_.Extension -in '.exe', '.dll' })
-    if ($old.Count) {
-        Write-Host ("removing {0} old binaries from {1}" -f $old.Count, $Dest) -ForegroundColor DarkGray
-        $old | Remove-Item -Force
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -UseBasicParsing
+    if ((Get-Item -LiteralPath $tmp).Length -ne $asset.size) { throw 'Incomplete release download' }
+    if ($asset.digest) {
+        if ("sha256:$((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash)" -ne $asset.digest) {
+            throw 'Release SHA-256 mismatch'
+        }
+    } else {
+        Write-Warning 'GitHub provides no digest for this asset. Only the byte count was checked.'
+    }
+    Expand-Archive -LiteralPath $tmp -DestinationPath $stage
+    $found = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Filter 'llama-server.exe')
+    if ($found.Count -ne 1) { throw 'Expected exactly one llama-server.exe in the archive' }
+    $source = $found[0].DirectoryName
+    $files = @(Get-ChildItem -LiteralPath $source -File)
+    New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+    $old = @(Get-ChildItem -LiteralPath $Dest -File | Where-Object { $_.Extension -in '.exe', '.dll' })
+    if ($old.Count -and (-not $Force -or $old.Name -notcontains 'llama-server.exe')) {
+        throw 'Choose a fresh engine directory to avoid mixing unrelated binaries'
+    }
+    $files | Copy-Item -Destination $Dest -Force
+    # Remove obsolete engine DLLs only after the new archive has passed verification.
+    $old | Where-Object { $files.Name -notcontains $_.Name -and $_.Name -match '^(llama|ggml)([.-]|$)' } | Remove-Item -Force
+} finally {
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
+    if (Test-Path -LiteralPath $stage) {
+        $created = Get-Item -LiteralPath $stage
+        if ($created.FullName -ne [IO.Path]::GetFullPath($stage) -or
+            ($created.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Unexpected temporary unpack path'
+        }
+        Remove-Item -LiteralPath $created.FullName -Recurse -Force
     }
 }
-Write-Host "unpacking -> $Dest" -ForegroundColor DarkGray
-Expand-Archive -Path $tmp -DestinationPath $Dest -Force
-Remove-Item $tmp -Force -EA SilentlyContinue
-
-# Some releases nest everything under a build\bin\ directory; flatten it so the paths the rest of
-# the repo uses (bin\llama-server.exe) are correct either way.
-if (-not (Test-Path (Join-Path $Dest 'llama-server.exe'))) {
-    $found = Get-ChildItem $Dest -Recurse -Filter 'llama-server.exe' -EA SilentlyContinue | Select-Object -First 1
-    if ($found) {
-        Write-Host "flattening $($found.DirectoryName)" -ForegroundColor DarkGray
-        Get-ChildItem $found.DirectoryName -File | Move-Item -Destination $Dest -Force
-    }
-}
-
-$srv = Join-Path $Dest 'llama-server.exe'
-if (-not (Test-Path $srv)) { throw "unpacked, but no llama-server.exe under $Dest" }
-
-Write-Host "`nchecking it runs and can see the GPU..." -ForegroundColor DarkGray
-# llama-server prints --version on stderr. In PS 5.1 a native `2>&1` wraps each stderr line in an
-# ErrorRecord (NativeCommandError), which $ErrorActionPreference='Stop' then turns into a throw --
-# the download succeeds and the script still exits 1. Relax EAP just around the probe.
-$prevEap = $ErrorActionPreference
-$ErrorActionPreference = 'Continue'
-try   { $verLines = @(& $srv --version 2>&1 | Select-Object -First 6 | ForEach-Object { "$_" }) }
-catch { $verLines = @("(version probe failed: $($_.Exception.Message))") }
-finally { $ErrorActionPreference = $prevEap }
-$verLines | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
-
-Write-Host "`nllama.cpp $($rel.tag_name) is in $Dest" -ForegroundColor Green
-Write-Host "next:  .\scripts\windows\fetch-models.ps1 -Only qwen38    then    .\scripts\windows\run-solo.ps1" -ForegroundColor Cyan
-Write-Host "If the version banner above did not list a Vulkan device, your GPU driver is too old --" -ForegroundColor DarkGray
-Write-Host "install the current AMD Adrenalin driver; nothing else in this repo will work until it does." -ForegroundColor DarkGray
+Write-Host "Installed llama.cpp $($rel.tag_name) in $Dest" -ForegroundColor Green
+Write-Host "Check the installed executable with --version and --list-devices."
