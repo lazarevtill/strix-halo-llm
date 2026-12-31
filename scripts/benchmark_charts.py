@@ -5,6 +5,7 @@ from decimal import Decimal
 from html import escape
 import json
 from pathlib import Path
+import runpy
 
 from shared_context import prefix_bytes, split_snapshots
 
@@ -57,7 +58,14 @@ def charts():
     runs = json.loads((BENCH / "codegen/runs.json").read_text(encoding="utf-8"))["runs"]
     compile_ms = [["Shader compiler", runs["control-perf"]["shader_ms"], runs["reuse-perf"]["shader_ms"]],
                   ["Pipeline creation", runs["control-perf"]["pipeline_ms"], runs["reuse-perf"]["pipeline_ms"]]]
+    scores = runpy.run_path(str(BENCH / "indexer/verify.py"))["results"]()
+    indexer = [[f"{n:,} pooled keys", float(a), float(b)] for (n, q), (a, b) in scores.items() if q == 2]
+    graphs = runpy.run_path(str(BENCH / "gather/verify.py"))["results"](base=BENCH.parent.parent)
+    gather = [[f"{n:,} pooled keys", float(a), float(b)] for (op, n, q), (a, b) in graphs.items()
+              if op == "gather" and q == 2]
     return {
+        "direct-gather": dict(title="Gather and score two queries", unit="µs", labels=["Separate", "Fused"], rows=gather),
+        "short-indexer": dict(title="Scoring two queries", unit="µs", labels=["Eight positions", "Two positions"], rows=indexer),
         "row-selection": dict(title="List and mask for 16 queries", unit="µs", labels=["Scan", "Paired"], rows=pairs),
         "kv-reads": dict(title="Attention over 32,768 cells", unit="µs", labels=["Control", "Direct"], rows=reads),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),

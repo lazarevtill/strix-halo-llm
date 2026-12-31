@@ -1,4 +1,69 @@
 {
+  "direct-gather": {
+    "title": "Gather and score two queries",
+    "unit": "µs",
+    "labels": [
+      "Separate",
+      "Fused"
+    ],
+    "rows": [
+      [
+        "8,192 pooled keys",
+        83.895,
+        55.44
+      ],
+      [
+        "32,768 pooled keys",
+        140.575,
+        78.935
+      ],
+      [
+        "65,536 pooled keys",
+        340.54,
+        94.27
+      ],
+      [
+        "131,072 pooled keys",
+        922.725,
+        168.67
+      ],
+      [
+        "262,144 pooled keys",
+        1750.65,
+        267.965
+      ]
+    ]
+  },
+  "short-indexer": {
+    "title": "Scoring two queries",
+    "unit": "µs",
+    "labels": [
+      "Eight positions",
+      "Two positions"
+    ],
+    "rows": [
+      [
+        "8,192 pooled keys",
+        19.095,
+        14.07
+      ],
+      [
+        "32,768 pooled keys",
+        57.35,
+        40.215
+      ],
+      [
+        "131,072 pooled keys",
+        345.83,
+        394.625
+      ],
+      [
+        "262,144 pooled keys",
+        666.185,
+        761.055
+      ]
+    ]
+  },
   "row-selection": {
     "title": "List and mask for 16 queries",
     "unit": "µs",

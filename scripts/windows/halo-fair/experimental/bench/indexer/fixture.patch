@@ -1,0 +1,79 @@
+diff --git a/tests/test-backend-ops/attention.cpp b/tests/test-backend-ops/attention.cpp
+index 9dd7075..7fef27a 100644
+--- a/tests/test-backend-ops/attention.cpp
++++ b/tests/test-backend-ops/attention.cpp
+@@ -1265,3 +1265,67 @@ bool run_fa_vec_slice(ggml_backend_t backend, ggml_backend_t backend_cpu, const
+ 
++// All inputs are small binary fractions. Every four-term half dot and the subsequent
++// single-precision sums are exact, including equal scores and masked tails.
++struct test_indexer_exact : public test_lightning_indexer {
++    test_indexer_exact(int64_t kv, int64_t nb, int64_t ns, int64_t nm)
++        : test_lightning_indexer(128, 4, kv, nb, ns, nm, GGML_TYPE_F32) {}
++
++    std::string vars() override { return test_lightning_indexer::vars() + ",exact=1"; }
++    bool deterministic(ggml_backend_t) override { return true; }
++    double max_err(ggml_backend_t) override { return 0.0; }
++    double err(const float * a, const float * b, size_t n) override {
++        return std::equal(a, a + n, b) ? 0.0 : 1.0;
++    }
++
++    void initialize_tensors(ggml_context * ctx) override {
++        std::mt19937 rng(1234);
++        for (ggml_tensor * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx, t)) {
++            if (strcmp(t->name, "q") == 0 || strcmp(t->name, "k") == 0 || strcmp(t->name, "w") == 0) {
++                std::vector<float> data(ggml_nelements(t));
++                for (auto & f : data) {
++                    f = ((int) (rng() % 7) - 3) * 0.0625f;
++                }
++                if (strcmp(t->name, "k") == 0) {
++                    std::copy_n(data.begin(), hsk, data.begin() + 2 * hsk);
++                }
++                ggml_backend_tensor_set(t, data.data(), 0, ggml_nbytes(t));
++            } else if (strcmp(t->name, "m") == 0) {
++                std::vector<ggml_fp16_t> mask(ggml_nelements(t));
++                for (int64_t i = 0; i < ggml_nelements(t); ++i) {
++                    const bool dead = (i / kv) % nb == 2 || i % 7 == 1;
++                    mask[i] = ggml_fp32_to_fp16(dead ? -INFINITY : 0.0f);
++                }
++                ggml_backend_tensor_set(t, mask.data(), 0, ggml_nbytes(t));
++            } else {
++                init_tensor_uniform(t);
++            }
++        }
++    }
++};
++
++static void add_indexer_probes(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
++    if (perf) {
++        for (int64_t keys : {8192, 32768, 131072, 262144}) {
++            for (int64_t n : {1, 2, 3, 4, 8}) {
++                cases.emplace_back(new test_lightning_indexer(128, 4, keys, n, 1, 1, GGML_TYPE_F32));
++            }
++        }
++        return;
++    }
++    for (int64_t n : {1, 2, 3, 4, 5, 8, 9}) {
++        cases.emplace_back(new test_indexer_exact(65, n, 2, 1));
++        cases.emplace_back(new test_indexer_exact(8191, n, 2, 2));
++        cases.emplace_back(new test_lightning_indexer(128, 4, 32768, n, 1, 1, GGML_TYPE_F32));
++    }
++    cases.emplace_back(new test_lightning_indexer(128, 4, 262144, 1, 1, 1, GGML_TYPE_F32));
++    cases.emplace_back(new test_lightning_indexer(128, 4, 131071, 4, 1, 1, GGML_TYPE_F32));
++    cases.emplace_back(new test_lightning_indexer(128, 4, 2049, 2, 1, 1, GGML_TYPE_F32, 64));
++    cases.emplace_back(new test_lightning_indexer(128, 8, 1025, 2, 1, 1, GGML_TYPE_F32));
++    cases.emplace_back(new test_lightning_indexer(128, 4, 1025, 2, 1, 1, GGML_TYPE_F16));
++}
++
+ void add_eval_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_INDEXER_PROBES")) {
++        add_indexer_probes(test_cases, false);
++        return;
++    }
+     std::default_random_engine rng(0);
+@@ -2203,2 +2267,6 @@ void add_eval_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cas
+ void add_perf_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_INDEXER_PROBES")) {
++        add_indexer_probes(test_cases, true);
++        return;
++    }
+ 

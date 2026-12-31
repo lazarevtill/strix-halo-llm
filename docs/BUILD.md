@@ -152,6 +152,10 @@ Set these only in the test process. For diagnostics, `GGML_VK_ROWS_TRACE=1` logs
 
 To undo GPU overrides, start a fresh process without them. To restore the original slot scheduler, return to the complete release directory and its launch settings. Allow time to refill the cache after restarting. Neither patch writes prompt data to disk.
 
+### Test gather and scoring changes separately
+
+The [graph fusion experiment](RESULTS.md#gather-and-score-in-one-pass) and [workgroup experiment](RESULTS.md#when-a-smaller-tile-loses) each start from patches 01–04. The downloadable binaries exclude these extra changes. Pick one source directory in the [benchmark collection](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench), apply its two patches and use a fresh build tree. The fixture patch adds synthetic tests. Check dispatched shapes and complete task times before adopting a setting.
+
 ## Check two and four clients
 
 This optional probe sends **12 synthetic requests** to a running full-profile server. It can displace cached sessions. Reserve an idle window with the owner. It does not launch, stop or change the server.

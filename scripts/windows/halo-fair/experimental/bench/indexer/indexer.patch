@@ -1,0 +1,79 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 6aaaa22..6de4747 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1171,2 +1171,3 @@ struct vk_device_struct {
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
++    vk_pipeline pipeline_lightning_indexer_small[3];
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 526afe1..b2e7f77 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5111,2 +5111,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     }
++    const char * li_small = getenv("GGML_VK_INDEXER_SMALL");
++    if (li_small && strcmp(li_small, "1") == 0 && device->fp16 && device->uma && device->architecture == AMD_RDNA3) {
++        auto add_tile = [&](size_t idx, const char * name, size_t len, const char * data) {
++            ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_small[idx], name, len, data, "main", 5,
++                sizeof(vk_op_lightning_indexer_push_constants), {1, 1, 1}, {GGML_TYPE_F32, fa_block_bytes(GGML_TYPE_F32)}, 1, true);
++        };
++        add_tile(0, "lightning_indexer_bt1", lightning_indexer_bt1_len, lightning_indexer_bt1_data);
++        add_tile(1, "lightning_indexer_bt2", lightning_indexer_bt2_len, lightning_indexer_bt2_data);
++        add_tile(2, "lightning_indexer_bt4", lightning_indexer_bt4_len, lightning_indexer_bt4_data);
++    }
+ 
+@@ -13306,3 +13316,17 @@ vk_pipeline ggml_vk_op_get_pipeline(ggml_backend_vk_context * ctx, const ggml_te
+     case GGML_OP_LIGHTNING_INDEXER:
+-        // only the k type selects a pipeline, the other types are fixed by ggml_lightning_indexer()
++        // Short batches need only one token tile, including the padded fourth column for three tokens.
++        if (src1->type == GGML_TYPE_F32 && src0->ne[1] == 4 && src0->ne[2] >= 1 && src0->ne[2] <= 4) {
++            const uint32_t n = (uint32_t) src0->ne[2];
++            const uint32_t idx = n == 1 ? 0 : n == 2 ? 1 : 2;
++            const auto & small_tile = ctx->device->pipeline_lightning_indexer_small[idx];
++            if (small_tile) {
++                static const bool trace = getenv("GGML_VK_INDEXER_TRACE") != nullptr;
++                static thread_local bool seen[5] = {};
++                if (trace && !seen[n]) {
++                    seen[n] = true;
++                    GGML_LOG_INFO("ggml_vulkan: short indexer tokens=%u tile=%u\n", n, 1u << idx);
++                }
++                return small_tile;
++            }
++        }
+         if (ggml_vk_lightning_indexer_k_type_supported(src1->type)) {
+@@ -14517,3 +14541,3 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+ 
+-    // one workgroup per tile of 64 keys and 8 tokens, see lightning_indexer.comp
++    // The short variants cover all queries in one tile. Other batches use eight tokens per tile.
+     const uint32_t n_tiles_kv = CEIL_DIV(n_kv, 64);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+index df9536e..5af7888 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+@@ -22,5 +22,11 @@ layout(constant_id = 1) const uint FaBlockBytesK = 4;
+ #define HEAD_SIZE 128
+-#define WG_SIZE   256
+ #define BK        64
++#ifdef LI_QUERY_TILE
++// A single query per invocation keeps the same K and Q layout and dot reduction.
++#define BT        LI_QUERY_TILE
++#define WG_SIZE   (BK * BT)
++#else
++#define WG_SIZE   256
+ #define BT        8
++#endif
+ #define TS        (WG_SIZE / BK)
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 9bc186e..c5362fb 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -988,2 +988,8 @@ void process_shaders() {
+         string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict, fp16);
++        if (fp16) {
++            for (int tile : {1, 2, 4}) {
++                const auto bt = std::to_string(tile);
++                string_to_spv("lightning_indexer_bt" + bt, "lightning_indexer.comp", merge_maps(li_dict, {{"LI_QUERY_TILE", bt}}));
++            }
++        }
+     }

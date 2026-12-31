@@ -1,0 +1,146 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "interval_s": 2,
+  "driver": "32.0.32031.5009",
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "binaries": {
+    "test-ops.exe": "1a27ea917d483c64e21a7c073211cb42cce0fb789a96d7b5e658c422cdbc5bd6",
+    "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+    "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+    "ggml-vulkan.dll": "44abe080b7a20b74ff11f413daa8cdc0c8e36f374e2d50220a9ad340e2c26918",
+    "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe"
+  },
+  "runs": {
+    "test-base01": {
+      "start": 1798691712.4915357,
+      "end": 1798691715.7030213,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1
+    },
+    "test-short01": {
+      "start": 1798691774.6698217,
+      "end": 1798691777.7668455,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1",
+        "GGML_VK_INDEXER_SMALL": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "dispatch": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "4"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1
+    },
+    "perf-base01": {
+      "start": 1798691798.787532,
+      "end": 1798691821.4058335,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1"
+      },
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 14,
+      "adlx_in_window": 11,
+      "memory": 11,
+      "memory_in_window": 9
+    },
+    "perf-short01": {
+      "start": 1798691845.370337,
+      "end": 1798691868.1716886,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1",
+        "GGML_VK_INDEXER_SMALL": "1"
+      },
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 14,
+      "adlx_in_window": 11,
+      "memory": 11,
+      "memory_in_window": 9
+    },
+    "perf-short02": {
+      "start": 1798691889.6801078,
+      "end": 1798691912.3036604,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1",
+        "GGML_VK_INDEXER_SMALL": "1"
+      },
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 14,
+      "adlx_in_window": 11,
+      "memory": 11,
+      "memory_in_window": 10
+    },
+    "perf-base02": {
+      "start": 1798691933.8596041,
+      "end": 1798691956.5275936,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_PROBES": "1"
+      },
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 14,
+      "adlx_in_window": 11,
+      "memory": 11,
+      "memory_in_window": 9
+    }
+  },
+  "sha256": {
+    "adlx.csv": "4f3e0136ea51c5b17397a3ce4b46975c7d42740356883bf1e40dd7a3441d2d2d",
+    "checks.csv": "017c8681fd5147c59c0d962df98519b58976ccb86b754a065b5a7aea357e87e3",
+    "fixture.patch": "30f3cf38c523b2523422377be92602b412bd80afcdb159e665d1b9f456b5a4a8",
+    "indexer.patch": "7da94490e96a1e6c001bc6a127ebc96648f91bb4d1e3c891fe4b89d1f997ec63",
+    "memory.csv": "3d3ca8dd08b78e3dba64c1e961521d2ce9fab2619a7ccfe5d89e75fc047f8a85",
+    "timings.csv": "87090e746be33bad2a11ec922a97e2d73fe58ab92cd30d538957c5e5598ac68a"
+  }
+}

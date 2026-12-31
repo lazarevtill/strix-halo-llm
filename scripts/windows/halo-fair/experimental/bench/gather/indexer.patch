@@ -1,0 +1,318 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 0c9a1d1..ba5585d 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -919,2 +919,10 @@ static_assert(sizeof(vk_op_lightning_indexer_push_constants) <= 128);
+ 
++struct vk_op_indexer_gather_push_constants {
++    uint32_t n_keys, n_tokens, n_rows, row_words;
++    uint32_t k_offset, id_offset;
++    uint32_t q_nb1, q_nb2, m_nb1, d_nb1;
++    float weight;
++};
++static_assert(sizeof(vk_op_indexer_gather_push_constants) == 44);
++
+ struct vk_op_gated_delta_net_push_constants {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 6aaaa22..1e26359 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1171,2 +1171,5 @@ struct vk_device_struct {
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
++    vk_pipeline pipeline_lightning_indexer_small[3];
++    vk_pipeline pipeline_lightning_indexer_gather;
++    bool indexer_small_all = false;
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+@@ -1639,2 +1642,3 @@ struct ggml_backend_vk_context {
+     bool fused_topk_qsa {};
++    bool fused_indexer_gather {};
+     bool fused_hc_post_gate {};
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 526afe1..73c8590 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5111,2 +5111,21 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     }
++    const char * li_small = getenv("GGML_VK_INDEXER_SMALL");
++    device->indexer_small_all = li_small && strcmp(li_small, "all") == 0;
++    if (li_small && (strcmp(li_small, "1") == 0 || device->indexer_small_all) &&
++        device->fp16 && device->uma && device->architecture == AMD_RDNA3) {
++        auto add_tile = [&](size_t idx, const char * name, size_t len, const char * data) {
++            ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_small[idx], name, len, data, "main", 5,
++                sizeof(vk_op_lightning_indexer_push_constants), {1, 1, 1}, {GGML_TYPE_F32, fa_block_bytes(GGML_TYPE_F32)}, 1, true);
++        };
++        add_tile(0, "lightning_indexer_bt1", lightning_indexer_bt1_len, lightning_indexer_bt1_data);
++        add_tile(1, "lightning_indexer_bt2", lightning_indexer_bt2_len, lightning_indexer_bt2_data);
++        add_tile(2, "lightning_indexer_bt4", lightning_indexer_bt4_len, lightning_indexer_bt4_data);
++    }
++    const char * li_gather = getenv("GGML_VK_INDEXER_GATHER");
++    if (li_gather && strcmp(li_gather, "1") == 0 && device->fp16 && device->uma && device->architecture == AMD_RDNA3 &&
++        !device->disable_fusion && device->properties.limits.maxComputeSharedMemorySize >= (64 * 33 + 4 * 4 * 32) * 8) {
++        ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_gather, "lightning_indexer_gather",
++            lightning_indexer_gather_len, lightning_indexer_gather_data, "main", 5,
++            sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++    }
+ 
+@@ -13306,3 +13325,17 @@ vk_pipeline ggml_vk_op_get_pipeline(ggml_backend_vk_context * ctx, const ggml_te
+     case GGML_OP_LIGHTNING_INDEXER:
+-        // only the k type selects a pipeline, the other types are fixed by ggml_lightning_indexer()
++        // Short batches need only one token tile, including the padded fourth column for three tokens.
++        if (src1->type == GGML_TYPE_F32 && src0->ne[1] == 4 && src0->ne[2] >= 1 && src0->ne[2] <= 4) {
++            const uint32_t n = (uint32_t) src0->ne[2];
++            const uint32_t idx = n == 1 ? 0 : n == 2 ? 1 : 2;
++            const auto & small_tile = ctx->device->pipeline_lightning_indexer_small[idx];
++            if (small_tile && (ctx->device->indexer_small_all || (src1->ne[2] >= 8192 && src1->ne[2] <= 32768))) {
++                static const bool trace = getenv("GGML_VK_INDEXER_TRACE") != nullptr;
++                static thread_local bool seen[5] = {};
++                if (trace && !seen[n]) {
++                    seen[n] = true;
++                    GGML_LOG_INFO("ggml_vulkan: short indexer tokens=%u tile=%u\n", n, 1u << idx);
++                }
++                return small_tile;
++            }
++        }
+         if (ggml_vk_lightning_indexer_k_type_supported(src1->type)) {
+@@ -14517,3 +14550,3 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+ 
+-    // one workgroup per tile of 64 keys and 8 tokens, see lightning_indexer.comp
++    // The short variants cover all queries in one tile. Other batches use eight tokens per tile.
+     const uint32_t n_tiles_kv = CEIL_DIV(n_kv, 64);
+@@ -14549,2 +14582,71 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+ 
++static constexpr std::initializer_list<ggml_op> indexer_gather_pattern {
++    GGML_OP_GET_ROWS, GGML_OP_RESHAPE, GGML_OP_FILL, GGML_OP_LIGHTNING_INDEXER
++};
++
++static bool ggml_vk_can_fuse_indexer_gather(ggml_backend_vk_context * ctx, const ggml_cgraph * graph, int i) {
++    if (!ctx->device->pipeline_lightning_indexer_gather || graph->nodes[i]->op != GGML_OP_GET_ROWS ||
++        !ggml_can_fuse_subgraph(graph, i, indexer_gather_pattern, {i + 3})) {
++        return false;
++    }
++    const ggml_tensor * get  = graph->nodes[i];
++    const ggml_tensor * view = graph->nodes[i + 1];
++    const ggml_tensor * fill = graph->nodes[i + 2];
++    const ggml_tensor * dst  = graph->nodes[i + 3];
++    const ggml_tensor * k    = get->src[0];
++    const ggml_tensor * ids  = get->src[1];
++    const ggml_tensor * q    = dst->src[0];
++    const ggml_tensor * m    = dst->src[3];
++    // Never remove a materialized output, an in-place fill, or a value with an additional consumer.
++    if (view->src[0] != get || dst->src[1] != view || dst->src[2] != fill || fill->view_src ||
++        ggml_node_get_use_count(graph, i) != 1 || ggml_node_get_use_count(graph, i + 1) != 1 ||
++        ggml_node_get_use_count(graph, i + 2) != 1) {
++        return false;
++    }
++    if (k->type != GGML_TYPE_Q5_1 || k->ne[0] != 128 || k->nb[0] != 24 || !ggml_is_matrix(k) ||
++        k->nb[1] < 96 || k->nb[1] % 4 != 0 || k->nb[1] > UINT32_MAX ||
++        ids->type != GGML_TYPE_I32 || !ggml_is_vector(ids) || !ggml_is_contiguous(ids) ||
++        get->type != GGML_TYPE_F32 || !ggml_is_contiguous(get) ||
++        q->ne[0] != 128 || q->ne[1] != 4 || q->ne[2] < 1 || q->ne[2] > 4 || q->ne[3] != 1 ||
++        view->ne[0] != 128 || view->ne[1] != 1 || view->ne[2] != ids->ne[0] || view->ne[3] != 1 ||
++        m->ne[3] != 1 || fill->type != GGML_TYPE_F32) {
++        return false;
++    }
++    for (const ggml_tensor * tensor : {k, ids, q, m, dst}) {
++        const size_t offset = get_misalign_bytes(ctx, tensor);
++        if ((tensor != k && tensor != ids && offset != 0) || offset % 4 != 0 ||
++            ggml_nbytes(tensor) + offset > ctx->device->properties.limits.maxStorageBufferRange) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static void ggml_vk_indexer_gather(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_cgraph * graph, int i) {
++    const ggml_tensor * k   = graph->nodes[i]->src[0];
++    const ggml_tensor * ids = graph->nodes[i]->src[1];
++    const ggml_tensor * dst = graph->nodes[i + 3];
++    const ggml_tensor * q   = dst->src[0];
++    const ggml_tensor * m   = dst->src[3];
++    const vk_op_indexer_gather_push_constants pc {
++        (uint32_t) ids->ne[0], (uint32_t) q->ne[2], (uint32_t) k->ne[1], (uint32_t) (k->nb[1] / 4),
++        get_misalign_bytes(ctx, k) / 4, get_misalign_bytes(ctx, ids) / 4,
++        ggml_vk_nb_elem(q, 1), ggml_vk_nb_elem(q, 2), ggml_vk_nb_elem(m, 1), ggml_vk_nb_elem(dst, 1),
++        ggml_get_op_params_f32(dst->src[2], 0)
++    };
++    static const bool trace = getenv("GGML_VK_INDEXER_TRACE") != nullptr;
++    if (trace) {
++        static thread_local bool seen[5] = {};
++        if (!seen[pc.n_tokens]) {
++            seen[pc.n_tokens] = true;
++            GGML_LOG_INFO("ggml_vulkan: gathered indexer tokens=%u\n", pc.n_tokens);
++        }
++    }
++    vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe,
++        {ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k, true), ggml_vk_tensor_subbuffer(ctx, ids, true),
++         ggml_vk_tensor_subbuffer(ctx, m), ggml_vk_tensor_subbuffer(ctx, dst)}, pc, { CEIL_DIV(pc.n_keys, 64), 1, 1 });
++}
++
+ void ggml_vk_gated_delta_net(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_tensor * dst) {
+@@ -16896,3 +16998,5 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+     case GGML_OP_GET_ROWS:
+-        if (ctx->fused_topk_qsa) {
++        if (ctx->fused_indexer_gather) {
++            ggml_vk_indexer_gather(ctx, compute_ctx, cgraph, node_idx);
++        } else if (ctx->fused_topk_qsa) {
+             ggml_vk_topk_qsa(ctx, compute_ctx, cgraph, node_idx);
+@@ -19652,2 +19756,3 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_topk_qsa = false;
++        ctx->fused_indexer_gather = false;
+         ctx->fused_hc_post_gate = false;
+@@ -19833,2 +19938,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 std::fill_n(op_srcs_fused_elementwise, 5, true);
++            } else if (ggml_vk_can_fuse_indexer_gather(ctx, cgraph, i)) {
++                ctx->num_additional_fused_ops = indexer_gather_pattern.size() - 1;
++                ctx->fused_indexer_gather = true;
++                fusion_string = "INDEXER_GATHER";
++                std::fill_n(op_srcs_fused_elementwise, indexer_gather_pattern.size(), false);
+             } else if (ggml_vk_can_fuse_topk_qsa(ctx, cgraph, i)) {
+@@ -19983,2 +20093,3 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_topk_qsa = false;
++                ctx->fused_indexer_gather = false;
+                 ctx->fused_hc_post_gate = false;
+@@ -20381,2 +20492,7 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         }
++        if (ctx->device->pipeline_lightning_indexer_gather && match_pattern(indexer_gather_pattern, first_unused)) {
++            add_pattern_alloc_deps(4, first_unused + 3);
++            keep_nodes(4);
++            continue;
++        }
+         if (keep_pattern(topk_qsa_pattern)) {
+@@ -20465,2 +20581,9 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             auto const &in_qsa_pattern = [&](int n) -> bool {
++                if (ctx->device->pipeline_lightning_indexer_gather) {
++                    for (int o = 0; o < 4; ++o) {
++                        if (n >= o && match_pattern(indexer_gather_pattern, n - o)) {
++                            return true;
++                        }
++                    }
++                }
+                 for (int o = 0; o < (int) topk_qsa_pattern.size(); ++o) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+index df9536e..5af7888 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+@@ -22,5 +22,11 @@ layout(constant_id = 1) const uint FaBlockBytesK = 4;
+ #define HEAD_SIZE 128
+-#define WG_SIZE   256
+ #define BK        64
++#ifdef LI_QUERY_TILE
++// A single query per invocation keeps the same K and Q layout and dot reduction.
++#define BT        LI_QUERY_TILE
++#define WG_SIZE   (BK * BT)
++#else
++#define WG_SIZE   256
+ #define BT        8
++#endif
+ #define TS        (WG_SIZE / BK)
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+new file mode 100644
+index 0000000..e12984f
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+@@ -0,0 +1,87 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++
++// One workgroup gathers 64 selected Q5_1 keys and scores up to four queries.
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++layout(binding = 0) readonly buffer QBuf { float q[]; };
++layout(binding = 1) readonly buffer KBuf { uint packed_k[]; };
++layout(binding = 2) readonly buffer RBuf { uint rows[]; };
++layout(binding = 3) readonly buffer MBuf { float16_t mask[]; };
++layout(binding = 4) writeonly buffer DBuf { float dst[]; };
++
++layout(push_constant) uniform PushConstants {
++    uint n_keys;
++    uint n_tokens;
++    uint n_rows;
++    uint row_words;
++    uint k_offset;
++    uint id_offset;
++    uint q_nb1;
++    uint q_nb2;
++    uint m_nb1;
++    uint d_nb1;
++    float weight;
++};
++
++shared f16vec4 k_tile[64 * 33];
++shared f16vec4 q_tile[4 * 4 * 32];
++
++void main() {
++    const uint lane = gl_LocalInvocationID.x;
++    const uint base = gl_WorkGroupID.x * 64;
++    const uvec4 nibble = uvec4(0, 8, 16, 24);
++    const uvec4 high = uvec4(0, 1, 2, 3);
++    // Six words per Q5_1 block: half scale and minimum, high bits, four nibble words.
++    // Each lane unpacks four low and four high nibbles together. Match GET_ROWS
++    // by scaling in float before the indexer's conversion to half.
++    [[unroll]] for (uint i = lane; i < 64 * 16; i += 256) {
++        const uint r = i / 16;
++        const uint b = (i % 16) / 4;
++        const uint j = i % 4;
++        vec4 lo = vec4(0.0);
++        vec4 hi = vec4(0.0);
++        if (base + r < n_keys) {
++            const uint row = rows[id_offset + base + r];
++            if (row < n_rows) {
++                const uint a = k_offset + row * row_words + b * 6;
++                const vec2 dm = unpackHalf2x16(packed_k[a]);
++                const uint qh = packed_k[a + 1] >> (4 * j);
++                const uvec4 qs = uvec4(packed_k[a + 2 + j]) >> nibble;
++                const uvec4 bits = uvec4(qh) >> high;
++                lo = vec4((qs & 15u) | ((bits & 1u) << 4)) * dm.x + dm.y;
++                hi = vec4(((qs >> 4) & 15u) | ((bits >> 12) & 16u)) * dm.x + dm.y;
++            }
++        }
++        k_tile[r * 33 + b * 8 + j]     = f16vec4(lo);
++        k_tile[r * 33 + b * 8 + j + 4] = f16vec4(hi);
++    }
++
++    // Stage all four heads once. Every invocation participates in the barrier.
++    [[unroll]] for (uint i = lane; i < 4 * 4 * 32; i += 256) {
++        const uint t = i / 128;
++        if (t < n_tokens) {
++            const uint a = t * q_nb2 + ((i / 32) % 4) * q_nb1 + (i % 32) * 4;
++            q_tile[i] = f16vec4(q[a], q[a + 1], q[a + 2], q[a + 3]);
++        }
++    }
++    barrier();
++
++    const uint t = lane / 64;
++    const uint r = lane % 64;
++    const uint ik = base + r;
++    if (t >= n_tokens || ik >= n_keys) {
++        return;
++    }
++    float score = 0.0;
++    for (uint h = 0; h < 4; ++h) {
++        float qk = 0.0;
++        [[unroll]] for (uint j = 0; j < 32; ++j) {
++            qk += float(dot(k_tile[r * 33 + j], q_tile[t * 128 + h * 32 + j]));
++        }
++        score += max(qk, 0.0) * weight;
++    }
++    dst[t * d_nb1 + ik] = score + float(mask[t * m_nb1 + ik]);
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 9bc186e..d9e1c4f 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -988,4 +988,11 @@ void process_shaders() {
+         string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict, fp16);
++        if (fp16) {
++            for (int tile : {1, 2, 4}) {
++                const auto bt = std::to_string(tile);
++                string_to_spv("lightning_indexer_bt" + bt, "lightning_indexer.comp", merge_maps(li_dict, {{"LI_QUERY_TILE", bt}}));
++            }
++        }
+     }
+ 
++    string_to_spv("lightning_indexer_gather", "lightning_indexer_gather.comp", {});
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));

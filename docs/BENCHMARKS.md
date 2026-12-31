@@ -11,6 +11,18 @@ keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pause
 
 Start with the user action you want to improve. A streaming request, a tool call and an entire coding session have different completion criteria. Keep the unit of work fixed across runs.
 
+## Compare final replies
+
+Use the same successful assistant call, call ID and tool result in three fresh conversations. Reserve this test for tasks that are ready for the final answer.
+
+| Final request | What to watch |
+| --- | --- |
+| Omit the tool list | Did the prompt lose a reusable prefix? |
+| Resend the list in the same order and set `tool_choice="none"` | Did the route accept the option and return the exact answer? |
+| Resend the list with automatic selection | Did the assistant request another tool? |
+
+Never execute a second call in this test. Count it as an unfinished reply. Keep the first request identical within each comparison and use different private markers across workers. Rotate the order across independent batches of two and four. Record newly evaluated tokens on the final turn, time to the first visible answer, complete batch time and exact passes. A cached token count alone cannot tell you whether the task finished.
+
 ## Choose a check
 
 | Check | What happens | What it can establish |

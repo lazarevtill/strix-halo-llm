@@ -38,6 +38,8 @@ Use a separate directory. The scheduler changes are active in the release candid
 
 [Build the overlay](docs/BUILD.md#build-the-experimental-overlay) · [Reproduce the operator checks](scripts/windows/halo-fair/experimental/bench/README.md) · [Measure end-to-end speed](docs/BENCHMARKS.md#read-the-timing-fields)
 
+[New source experiments](docs/RESULTS.md#gather-and-score-in-one-pass) show when direct Vulkan reads save work and when a smaller workgroup slows down. Both sets include the patches, raw timing rows and offline checks.
+
 ## Start here
 
 | What you want to do | Recipe | Check before moving on |

@@ -33,6 +33,22 @@ For performance measurements, collect [telemetry](GPU-MONITORING.md) for all pha
 
 For Bifrost installations that require explicit passthrough, the tested provider used the header `x-bf-passthrough-extra-params: true`. Confirm gateway policy first. In OpenCode v1, model options carry extra settings. In v2, the model body carries them. Only forward fields supported by the intended route.
 
+## Keep the tool schema on a final reply
+
+When an application has all required results, it can ask for a final answer with the original tool list and `tool_choice="none"`. Removing the definitions can change the beginning of the rendered prompt, which makes the rest of the conversation expensive to replay. The choice field can also change the template. Check actual token reuse on your route.
+
+```python
+# messages already contains the assistant's original tool call.
+messages.append({"role": "tool", "tool_call_id": call.id, "content": result_text})
+reply = client.chat.completions.create(
+    model=route, messages=messages, tools=tools, tool_choice="none"
+)
+```
+
+Send one result per call ID in the original sequence. Use the same schema and tool order. Only use this setting for a step that must return text. Keep tool selection available if the agent could still need a file, test or follow-up action. Reject any unexpected call without executing it. The [API guide](https://developers.openai.com/api/docs/guides/function-calling/) explains the choice modes.
+
+[Compare final replies](BENCHMARKS.md#compare-final-replies) with and without the definitions. Check tool results and answer accuracy before considering a latency improvement.
+
 ## Share unchanged files across different agent tasks
 
 Two workers can review different versions of a project. For example, a test writer and a reviewer can share six headers while each sees a different `limits.h`. If that header comes first, the first changed token can end reuse for the rest of the prompt.

@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -20,6 +20,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
+| Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
 
 Run `python scripts/benchmark_charts.py --check` to compare the charts with the saved inputs and repeat the offline four-worker test. The [raw Vulkan records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) include the slower prototypes and monitoring data.
@@ -147,6 +148,32 @@ The snapshot spans **162 synthetic timings in 15 runs**, including slower protot
 - **Monitoring.** On the Radeon 8060S with Windows driver `32.0.32031.5009`, the paired runs recorded 20 and 6 ADLX samples. The direct runs recorded 4 and 4. Windows recorded 20, 6, 4 and 5 samples inside the same intervals. All four timing runs had complete coverage, no stale pairs and no sensor errors. Slot polling found no overlapping requests. Desktop and browser activity shared the adapter.
 
 For a deployment decision, [repeat the checks with one change at a time](BENCHMARKS.md#check-the-experimental-overlay). A shorter operation only helps when real requests spend enough time in that operation.
+
+## Gather and score in one pass
+
+**Read the compressed rows in the scoring shader.** At 262,144 pooled keys, a two-query graph fell from 1,750.650 to 267.965 µs. That saves about 1.48 ms each time this graph runs. The test includes graph submission. It leaves out the other layers, tokenization and the request queue.
+
+![Two-query gather and scoring time fell by 34% at 8,192 keys and 85% at 262,144 keys.](assets/charts/direct-gather.svg)
+
+| Pooled keys | 2 queries, separate → fused (µs) | 4 queries, separate → fused (µs) |
+| ---: | ---: | ---: |
+| 8,192 | 83.895 → 55.440 | 87.965 → 66.925 |
+| 32,768 | 140.575 → 78.935 | 136.185 → 94.915 |
+| 65,536 | 340.540 → 94.270 | 361.980 → 123.860 |
+| 131,072 | 922.725 → 168.670 | 931.715 → 235.050 |
+| 262,144 | 1,750.650 → 267.965 | 1,757.150 → 415.270 |
+
+The original graph writes a temporary table of expanded keys and reads it back. The candidate looks up selected Q5_1 rows during scoring. It keeps the original graph when another operation needs an intermediate output. At eight queries both arms take the original path. Their timings differed by up to 4.0%.
+
+The [source patches and raw data](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) cover 23 checks per arm and 80 timings. All 23 output fingerprints matched. The four performance passes had 40 in-window ADLX and 36 Windows memory samples. The first short correctness pair was repeated because one run fell between sensor readings. Only the complete pair appears in the dataset.
+
+## When a smaller tile loses
+
+![At two queries a smaller tile cut time by 30% at 32,768 keys but cost 14% at both larger sizes.](assets/charts/short-indexer.svg)
+
+A [separate experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/indexer) starts with expanded keys already in memory. Reducing the workgroup from eight positions to two saved 17.135 µs at 32,768 keys. At 262,144 keys it cost 94.870 µs. Keep the original path for large tables unless a matched local test supports the change.
+
+Both charts show the mean of two runs per setting on a Windows Radeon 8060S, in control, candidate, candidate, control order. Pooled keys count entries in an operator. Queries count rows of work. Neither axis specifies a context size or a number of users. The patches are separate source experiments. Apply one set at a time, check real dispatch and measure complete requests before enabling it for clients.
 
 ## Reuse shader compiler output
 
