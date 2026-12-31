@@ -1,0 +1,28 @@
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4432,7 +4432,17 @@
+ #pragma optimize("", off)
+ #endif
+ 
++static void add_tails(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    for (int n : {1,2,4,5,6,7,8}) {
++        for (auto ops : std::vector<std::vector<std::string>>{{"add", "silu", "mul"}, {"add", "sigmoid", "mul"}, {"mul"}, {"add"}}) {
++            test_cases.emplace_back(new test_mul_mat_epilogue(GGML_TYPE_Q8_0, 512, n, 2048, ops));
++            test_cases.emplace_back(new test_mul_mat_epilogue(GGML_TYPE_Q8_0, 2048, n, 4096, ops));
++        }
++    }
++}
++
+ void add_eval_cases_fusion(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_TEST_TAILS")) { add_tails(test_cases); return; }
+ 
+     // fused relu + sqr (squared ReLU)
+     for (ggml_type type : {GGML_TYPE_F16, GGML_TYPE_F32}) {
+@@ -5396,6 +5406,7 @@
+ #endif
+ 
+ void add_perf_cases_fusion(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_TEST_TAILS")) { add_tails(test_cases); return; }
+ 
+     // RMS_NORM and fused variants at decode and prefill shapes
+     for (int64_t n_tokens : {1, 512}) {

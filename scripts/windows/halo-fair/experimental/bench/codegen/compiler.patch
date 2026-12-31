@@ -1,0 +1,128 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -6,6 +6,7 @@
+ #include <chrono>
+ #include <cmath>
+ #include <cstring>
++#include <iterator>
+ #include <mutex>
+ #include <set>
+ #include <sstream>
+@@ -1290,6 +1291,64 @@
+     return sig;
+ }
+ 
++// Match only the complete inputs of ggml_vk_compile_variant. Different
++// pipeline specialization constants can use identical compiler output.
++// Device handles and pipelines stay in the per-device cache as before.
++static vk_compiled_shader ggml_vk_ep_shader(const std::string & recipe, bool optimize,
++                                            const std::string & epilogue, size_t slots) {
++    static const bool enabled = [] {
++        const char * v = getenv("GGML_VK_EP_SPIRV_REUSE");
++        return v && strcmp(v, "1") == 0;
++    }();
++    const auto compile = [&] {
++        return ggml_vk_compile_variant(recipe.size(), recipe.data(), optimize, epilogue, slots);
++    };
++    if (!enabled) {
++        return compile();
++    }
++
++    struct entry {
++        std::string recipe;
++        std::string epilogue;
++        bool optimize;
++        size_t slots;
++        vk_compiled_shader shader;
++    };
++    constexpr size_t max_bytes = 64 * 1024;
++    static entry cache[64] = {}; // at most 4 MiB of compiler inputs and SPIR-V
++    static std::mutex mutex;
++    static size_t write_pos = 0;
++    const auto matches = [&](const entry & e) {
++        return !e.shader.spirv.empty() && e.optimize == optimize && e.slots == slots &&
++            e.recipe == recipe && e.epilogue == epilogue;
++    };
++    static const bool trace = getenv("GGML_VK_EP_SPIRV_TRACE") != nullptr;
++    {
++        std::lock_guard<std::mutex> lock(mutex);
++        for (const auto & e : cache) {
++            if (matches(e)) {
++                if (trace) {
++                    GGML_LOG_INFO("ggml_vulkan: generated SPIR-V hit words=%zu\n", e.shader.spirv.size());
++                }
++                return e.shader;
++            }
++        }
++    }
++    auto out = compile();
++    if (trace) {
++        GGML_LOG_INFO("ggml_vulkan: generated SPIR-V miss words=%zu\n", out.spirv.size());
++    }
++    if (!out.spirv.empty() && out.error.empty() &&
++            recipe.size() + epilogue.size() + sizeof(uint32_t) * out.spirv.size() <= max_bytes) {
++        std::lock_guard<std::mutex> lock(mutex);
++        if (std::none_of(std::begin(cache), std::end(cache), matches)) {
++            cache[write_pos] = entry{recipe, epilogue, optimize, slots, out};
++            write_pos = (write_pos + 1) % 64;
++        }
++    }
++    return out;
++}
++
+ static vk_pipeline find_or_compile_pipeline(vk_device & device, const vk_pipeline & anchor, const vk_epilogue & ep) {
+     if (!anchor->compiled) {
+         ggml_vk_load_shaders(device, anchor);
+@@ -1318,7 +1377,7 @@
+ 
+     const auto t_start = std::chrono::steady_clock::now();
+     const std::string recipe = ggml_vk_shader_recipe(device, anchor->shader_size, anchor->shader_data);
+-    auto result = ggml_vk_compile_variant(recipe.size(), recipe.data(), device->spirv_opt, epilogue, ep.tensors.size() + epilogue_immediates(ep));
++    auto result = ggml_vk_ep_shader(recipe, device->spirv_opt, epilogue, ep.tensors.size() + epilogue_immediates(ep));
+     if (result.spirv.empty()) {
+         GGML_LOG_WARN("ggml_vulkan: skipping fusion for %s: %s\n", anchor->name.c_str(), result.error.c_str());
+         if (codegen_verbose()) {
+@@ -1614,6 +1673,20 @@
+     return true;
+ }
+ 
++// An opt-in escape hatch for rare widths where driver creation of many
++// generated epilogues can block a first turn. The normal mat-vec remains.
++static bool ggml_vk_skip_ep56(const vk_device & device, const ggml_tensor * node, bool enabled) {
++    if (!enabled || node->op != GGML_OP_MUL_MAT || node->ne[1] < 5 || node->ne[1] > 6 ||
++        !device->uma || device->architecture != AMD_RDNA3 || !device->coopmat_support) {
++        return false;
++    }
++    const auto * a = node->src[0];
++    const auto * b = node->src[1];
++    return a && b && !node->src[2] && a->type == GGML_TYPE_Q8_0 && b->type == GGML_TYPE_F32 &&
++        node->type == GGML_TYPE_F32 && a->ne[2] == 1 && a->ne[3] == 1 && b->ne[2] == 1 && b->ne[3] == 1 &&
++        ggml_is_contiguous(a) && ggml_is_contiguous(b);
++}
++
+ bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx) {
+     if (!ggml_vk_codegen_enabled(ctx->device)) {
+         return false;
+@@ -1631,6 +1704,22 @@
+     }
+     // Compile before skipping graph nodes or recording their memory dependencies.
+     const ggml_tensor * node = ep.anchor;
++    static const bool skip_ep56 = [] {
++        const char * value = getenv("GGML_VK_SKIP_MMV_EP56");
++        return value && strcmp(value, "1") == 0;
++    }();
++    if (ggml_vk_skip_ep56(ctx->device, node, skip_ep56)) {
++        static const bool trace = getenv("GGML_VK_EP56_TRACE") != nullptr;
++        if (trace) {
++            static thread_local bool logged[2] = {};
++            const unsigned idx = (unsigned) node->ne[1] - 5u;
++            if (!logged[idx]) {
++                logged[idx] = true;
++                GGML_LOG_INFO("ggml_vulkan: unbundled mat-vec width=%u\n", idx + 5u);
++            }
++        }
++        return false;
++    }
+     vk_pipeline anchor;
+     if (node->op == GGML_OP_MUL_MAT || node->op == GGML_OP_MUL_MAT_ID) {
+         bool quantize_y;

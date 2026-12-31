@@ -114,6 +114,12 @@ The snapshot spans **162 synthetic timings in 15 runs**, including slower protot
 
 For a deployment decision, [repeat the checks with one change at a time](BENCHMARKS.md#check-the-experimental-overlay). A shorter operation only helps when real requests spend enough time in that operation.
 
+## Reuse shader compiler output
+
+A [separate source experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/codegen) ran the same 56 matrix and epilogue cases with three settings. For identical shader inputs, a small RAM cache handled **24 of 44** generated variants. Summed compiler time in the performance passes fell from **1,678.7 to 681.3 ms**. Driver pipeline creation is a separate cost. These measurements cover compiler work. A separate application test is needed to establish any change to token rate.
+
+All three settings passed their CPU-reference checks. The downloadable release candidate does not include this experiment. Use the raw run settings and timings to distinguish startup work from steady-state execution.
+
 ## From one stream to four
 
 | Observation | Decision | Recheck on your hardware |

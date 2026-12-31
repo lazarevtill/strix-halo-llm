@@ -4,7 +4,7 @@ order: 9
 section: Tune
 title: "Choose the next speed experiment"
 description: "Pick one controlled comparison for a slow first reply, uneven streams or high memory use."
-keywords: "speed tps tokens per second throughput latency slow prompt performance"
+keywords: "speed tps tokens per second throughput latency slow prompt performance GitHub guides gfx1151 Radeon 8060S Vulkan Windows HIP cross-agent cache tool ordering prefix reuse WHIRL"
 ---
 
 # Choose the next speed experiment
@@ -30,3 +30,18 @@ Start with a [verified allocation](MULTI-USER.md) and save a private baseline. K
 5. Keep a rollback build and its flags together. Reject changes that fail required behavior or exhaust headroom.
 
 See [profile decisions](OPTIMIZATION.md), [measurement definitions](BENCHMARKS.md) and [experiment decisions](RESULTS.md).
+
+## Which Strix Halo guides transfer to Windows Vulkan?
+
+Use [the Strix Halo guide](https://github.com/hogeheer499-commits/strix-halo-guide) for the experiment history. Its [Windows chapter](https://github.com/hogeheer499-commits/strix-halo-guide/blob/5d4f24a67ec79c217eafabb8e1b9b3ca70ca17b4/WINDOWS_START.md) and [backend comparisons](https://github.com/hogeheer499-commits/strix-halo-guide/blob/5d4f24a67ec79c217eafabb8e1b9b3ca70ca17b4/BACKEND_CROSSOVER.md) help separate operating system, driver and workload effects. A result from Linux RADV or Windows HIP needs a new run on Windows Vulkan.
+
+| Observation | Test next | Limit |
+| --- | --- | --- |
+| Two related agent tasks reread the project | Keep the rendered tool list, reasoning settings and shared files stable. Change a single file and compare fresh tokens with [the multi-agent test](CACHE.md#share-unchanged-files-across-different-agent-tasks). | The [four-agent soak](https://github.com/botAGI/strix-halo-multislot/tree/main/part2-four-agents-100k) used six separate slots. Recheck capacity on your server. |
+| A helper request interrupts a stream | Log actual HTTP overlap and inter-token gaps. Compare one prefill limit at a time. | [WHIRL's adaptive batching](https://github.com/tsaipifong/whirl-llm/blob/main/docs/guide/en/server.md#batching) is a design reference from another backend. Its command-line options do not configure Halo Fair. |
+| A second agent shares the instructions but edits different files | Look for the earliest token that diverges and the preceding usable checkpoint. | The [system checkpoint design](https://github.com/tsaipifong/whirl-llm/blob/main/docs/guide/en/kv-and-caching.md#system-ckpt) and [idle prefix reuse discussion](https://github.com/ggml-org/llama.cpp/discussions/30664) describe different mechanisms. The candidate's cross-slot donor must be processing a task. A warm idle slot can still serve its own next request. |
+| Throughput changes at a batch boundary | Profile actual matrix widths before investigating [wide matvec dispatch](https://github.com/halo-box/strix-llama.cpp/blob/0d74e79f9a7c06806e15ae029ca9e3b841b21031/ggml/src/ggml-vulkan/ggml-vulkan.cpp#L9067-L9162). Compare prefill and decode separately. | The [eight versus nine sequence result](https://github.com/hogeheer499-commits/strix-halo-guide/blob/5d4f24a67ec79c217eafabb8e1b9b3ca70ca17b4/MOE_CONCURRENCY.md) changed across builds. Matrix columns and client count are different measurements. |
+| Long runs slow down | Compare [ADLX clocks and power](GPU-MONITORING.md) with display and power-state transitions. | [Display-off throttling](https://github.com/ihanesman/strix-halo-windows-llm-bench#display-off-throttle) was observed on one Windows machine. Verify it before changing a power policy. |
+| A repeated answer changes after another session | Try the same fixed prompt from fresh state, after unrelated work and after restoring the prefix. Check exact outputs and numerical tolerances. | [A reported attention rounding issue](https://github.com/ggml-org/llama.cpp/issues/34760) is a reason to test history dependence. It cannot diagnose a particular wrong answer by itself. |
+
+Search [Radeon 8060S](https://github.com/topics/radeon-8060s), [gfx1151](https://github.com/topics/gfx1151), [Strix Halo](https://github.com/topics/strix-halo), [Ryzen AI Max](https://github.com/topics/ryzen-ai-max) and the [community directory](https://github.com/jwmoss/awesome-strix-halo) for new cases. Check the upstream commit and the exact flag in the source. In particular, `GGML_VK_DENSITY_GATE` and `GGML_VK_MMV_MAX_COLS` are absent from the four-patch tree. Setting them there cannot reproduce the fork experiments.

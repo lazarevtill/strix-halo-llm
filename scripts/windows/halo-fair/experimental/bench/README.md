@@ -53,3 +53,7 @@ $probe = ".\build\bin\test-backend-ops.exe"
 & $probe test -b Vulkan0 -o FLASH_ATTN_EXT -p 'n_cells=32768,.*nb=2,n_slices=(32|64|128),'
 & $probe test -b Vulkan0 -o MUL_MAT -p 'type_a=q8_0,'
 ```
+
+## Compiler experiments
+
+The [shader compiler comparison](codegen/README.md) covers generated epilogues. It has its own source patches, results and offline checks. It is separate from the 15 runs above and from the Windows release candidate.

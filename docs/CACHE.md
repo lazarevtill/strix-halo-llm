@@ -59,6 +59,14 @@ Each request still contains the complete files for its worker. A removed file st
 
 The helper runs locally with Python 3 and has no network or storage dependencies. Run `python scripts/test_shared_context.py` from the repository root. It does not alter client applications or enable persistent prompt caching.
 
+### Check what the server actually sees
+
+For a local llama.cpp server with the template endpoints enabled, send a synthetic chat body to `POST /apply-template`. Pass its `prompt` string to `POST /tokenize` as `content`, with `parse_special` true and `add_special` false. Compare the returned token IDs from the beginning and stop at the first difference. Keep all prompts and token IDs private.
+
+Try the same request twice, a different final question, a changed file, a tool permutation and a changed reasoning setting. Change one variable per pair. On the tested template, moving the edited file later preserved most of the prefix. Reordering tools or changing the reasoning setting caused much earlier divergence. A gateway or different client can render another sequence, so check the actual request on that path too.
+
+That shared token count is an upper bound. A reusable checkpoint, compatible slot and matching runtime state are also required. Check the server's fresh-token count and any prefix-copy events before reporting reuse. If the tool result or role is truncated, recover the turn before appending it to a shared history.
+
 ## Measure reuse without hiding misses
 
 For each completed request, record the formatted prompt length, newly evaluated tokens, time to first token and a correctness check. Pair server events by slot **and task**. A slot can serve several tasks. Count a repeated `cached n_tokens` line only once per prompt. Keep cancellations and missing counters separate.
