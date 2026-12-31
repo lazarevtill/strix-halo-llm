@@ -116,6 +116,8 @@ For tasks with the same owner, workspace and permissions, use one running job pe
 
 Test two tasks that require different file reads. A cache hit is useful only if both tasks retrieve the right file. Check that the second request contains none of the first file's private contents.
 
+Run `node scripts/pi/pi-jobs.test.mjs` from the repository root to check session resets offline. The [Pi RPC example](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/pi) uses one worker per permission scope. Test a file edit between jobs. Require the new value, the expected number of calls and the correct call IDs. A successful HTTP response can still contain a duplicate tool request.
+
 To test a strict caller, put a unique ticket in each task file and ask the worker to read it. Require one line with exactly two words, the ticket and its status. Keep the expected pair in the test harness. Check each field, the exact line and any ticket that belongs to another worker separately. A correct status with an extra explanation still fails an exact parser.
 
 ### Count background calls during an edit

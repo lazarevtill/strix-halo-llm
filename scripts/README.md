@@ -4,6 +4,7 @@ Run commands from the repository root. For an offline documentation check, run `
 
 | Tool | What it does | Boundary |
 | --- | --- | --- |
+| [Pi RPC](pi/README.md) | Reset one exclusive worker between independent jobs | Fixtures run offline. Only the optional example sends requests. |
 | [Halo Fair](windows/halo-fair/README.md) | Build or launch the custom Windows Vulkan server | `run.ps1 -Preview` prints the profile. Live checks require an idle window. |
 | [fetch-llamacpp.ps1](windows/fetch-llamacpp.ps1) | Downloads an upstream Windows Vulkan build | Writes to an engine directory |
 | [paths.ps1](windows/paths.ps1) | Resolves engine, model and log locations | Use private paths |
@@ -20,7 +21,7 @@ Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform dr
 
 The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). The helper and its tests run offline.
 
-[Generate the benchmark charts](benchmark_charts.py) with `python scripts/benchmark_charts.py`. This rewrites thirteen SVGs and one JSON file in `docs/assets/charts`. Use `--check` for a read-only comparison. Both modes run offline.
+[Generate the benchmark charts](benchmark_charts.py) with `python scripts/benchmark_charts.py`. This regenerates the SVGs and their JSON data in `docs/assets/charts`. Use `--check` for a read-only comparison. Both modes run offline.
 
 ## Preview a Windows command
 

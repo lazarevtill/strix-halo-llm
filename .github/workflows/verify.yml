@@ -93,6 +93,8 @@ jobs:
       # produced bugs 12 and 10. Needs no GPU, no Docker, no private cases.
       - name: rescore self-test
         run: python evals/test-rescore.py
+      - name: Verify Pi session boundaries offline
+        run: node scripts/pi/pi-jobs.test.mjs
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
           python scripts/test_shared_context.py
