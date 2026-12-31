@@ -35,8 +35,14 @@ For EAGLE or DFlash variants, verify the exact draft format, target pairing and 
 
 ## Experimental load-aware MTP
 
-The [Halo Fair build](BUILD.md) includes a custom gate, `LLAMA_HALO_MTP_SLOTS`, controls when **new** drafts may start. It accepts limits from one to four in the experimental implementation. It does not change the number of request slots.
+In the [Halo Fair build](BUILD.md), `LLAMA_HALO_MTP_SLOTS` controls when **new** drafts may start. It accepts limits from one to four in the experimental implementation. It does not change the number of request slots.
 
 With a limit of one, suppress new proposals when a second slot becomes active. Drain pending verification and replay. Keep draft state synchronized with accepted target tokens. Resume proposals after the active count drops. Pausing all state updates can corrupt continuation.
 
 Test the transitions **one → two → one** and **two → four → two**. Verify pending outputs, cache continuity, cancellation and the first resumed proposal. Keep this experiment separate from the [mixed-batch cap](SCHEDULING.md).
+
+## Verify which optimizations can run together
+
+On this build, a paused MTP session still has a speculative context. The [mixed-batch cap](SCHEDULING.md#experimental-mixed-batch-cap) checks for the absence of that context. Pausing new proposals therefore leaves the cap inactive. Use a separate run with `--spec-type none` to test the cap.
+
+Read the startup line for `prompt sharing between slots`. The server checks both target and draft memory when a draft context exists. A bounded rollback mode can rule out cross-slot copies even when ordinary within-slot reuse works. Confirm a copy event on a shared prefix and a correct follow-up on each branch. See [cache diagnostics](CACHE.md) and the [scheduler patch](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/02-fair.patch).

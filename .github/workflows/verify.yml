@@ -144,10 +144,19 @@ jobs:
           Write-Host ("{0} file(s) parsed, {1} with errors" -f $files.Count, $bad)
           if ($bad -gt 0) { exit 1 }
 
-      - name: Verify the pinned seven-patch source tree
+      - name: Verify the gather and serving trees and scheduler tests
         shell: cmd
         working-directory: scripts/windows/halo-fair
-        run: call build.cmd gather prepare
+        run: |
+          call build.cmd gather prepare || exit /b 1
+          git -C src apply --index --whitespace=error-all ../experimental/bench/scheduler/serving.patch || exit /b 1
+          call build.cmd serve prepare || exit /b 1
+          python -B experimental\bench\scheduler\policy.py src policy.cpp || exit /b 1
+          "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath > vs-path.txt || exit /b 1
+          set /p "VSROOT="<vs-path.txt || exit /b 1
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cl /nologo /std:c++17 /EHsc /O2 /utf-8 policy.cpp || exit /b 1
+          policy.exe
 
   harness:
     name: eval harness self-test

@@ -169,6 +169,12 @@ The [seven-patch recipe](https://github.com/lazarevtill/strix-halo-llm/tree/main
 
 Test `GGML_VK_INDEXER_GATHER=1` and `GGML_KPOOL_COMPACT=1` in separate server processes before combining them. Both are opt-in. Check `GGML_VK_INDEXER_TRACE=1` for a gathered query width. A missing trace means the run cannot demonstrate fusion. The [workgroup experiment](RESULTS.md#where-the-result-changes) targets a different operation. Leave its switch unset when measuring the other changes.
 
+## Build the optional scheduler
+
+If a late helper stalls during a large input, try [the serving scheduler](SCHEDULING.md#when-a-helper-gets-the-first-row-but-still-waits). This source variant adds one patch to the seven-patch gather tree. In another clean copy of the build folder, run `build.cmd serve prepare` to check the source, then `build.cmd serve` to compile. Use Python 3.10 or newer. The additional [CPU tests](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler) exercise the scheduler without loading weights.
+
+This build also accepts `GGML_KPOOL_COMPACT=80` to keep up to 80 fresh pool marks inline. The earlier setting `1` still selects 16. The literal `16` leaves this optimization off. Hold this setting fixed when testing request priorities.
+
 ## Check two and four clients
 
 This optional probe sends **12 synthetic requests** to a running full-profile server. It can displace cached sessions. Reserve an idle window with the owner. It does not launch, stop or change the server.

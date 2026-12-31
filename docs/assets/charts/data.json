@@ -389,6 +389,36 @@
       ]
     ]
   },
+  "helper-batches": {
+    "title": "Rows before the helper can reply",
+    "unit": "rows",
+    "labels": [
+      "Backfill",
+      "Hold"
+    ],
+    "rows": [
+      [
+        "Batch 1",
+        1024,
+        1024
+      ],
+      [
+        "Batch 2",
+        1024,
+        16
+      ],
+      [
+        "Batch 3",
+        1024,
+        256
+      ],
+      [
+        "Batch 4",
+        1024,
+        4
+      ]
+    ]
+  },
   "file-prefixes": {
     "title": "Distinct file prefixes",
     "unit": "bytes",

@@ -74,6 +74,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 
 Use a fresh folder per variant. `build.cmd experimental prepare` verifies the four-patch release candidate. `build.cmd gather prepare` verifies [the seven-patch experiment](experimental/README.md#build-the-guarded-gather-and-cpu-changes) with direct scoring, a layout guard and compact host updates. Omit `prepare` to compile and run the component tests. The new execution paths require explicit switches.
 
+Use `build.cmd serve prepare` in another fresh folder for the [optional scheduler](experimental/bench/scheduler/README.md). Remove `prepare` to build and run the component and scheduling checks. The release archive does not include this extension.
+
 ## Verify the behavior
 
 - **Mixed scheduling.** Check for `mixed batch cap = 512, extra decode steps = 0` at startup. Pure prompt work retains the 1,024-token logical batch. The physical microbatch is 256. Compare [staggered arrivals](https://strix.lazarev.cloud/SCHEDULING.html) with the cap set to zero in a separate test profile.

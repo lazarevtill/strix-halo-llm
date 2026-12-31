@@ -4,7 +4,7 @@ order: 6
 section: Serve
 title: "Keep streams moving during large prefills"
 description: "Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens."
-keywords: "scheduler continuous batching -cb staggered TTFT latency starvation mixed batch LLAMA_HALO_MIXED_BATCH LLAMA_HALO_DECODE_STEPS subagents"
+keywords: "scheduler continuous batching -cb n_prompt_tokens_processed next_token n_decoded staggered TTFT latency starvation mixed batch LLAMA_HALO_MIXED_BATCH LLAMA_HALO_DECODE_STEPS LLAMA_HALO_ROTATE_PREFILL LLAMA_HALO_SHORT_BURST LLAMA_HALO_SHORT_HOLD LLAMA_HALO_DECODE_BACKLOG subagents"
 ---
 
 # Keep streams moving during large prefills
@@ -20,6 +20,23 @@ A coding agent is streaming a patch. A second agent sends a large repository pro
 5. Discard an affected timing comparison if unrelated traffic entered the test. Retain the raw run and record the reason.
 
 A group has a common decode interval only when the latest first token arrives before the earliest last token. Four outstanding HTTP connections can include queued requests.
+
+## Test a helper that joins during prefill
+
+Reverse the arrival order. Start a cold repository request and wait until two consecutive slot polls show its processed prompt count increasing. Submit a shorter task to another slot. Repeat with three helpers and swap the long request's slot. Keep the rendered inputs, output budgets and point of admission fixed.
+
+| Symptom | Inspect | What the measurement tells you |
+| --- | --- | --- |
+| Two slots are busy but the helper has no processed input | Compare `n_prompt_tokens_processed` with the count already scheduled in `n_prompt_tokens`. | The helper may be waiting for its first batch. More decode turns cannot help a request that has yet to start. |
+| The helper has a token but the UI stays blank | Record first generated token, first nonblank text and the first complete tool call separately. | Reasoning, empty stream frames and tool arguments can arrive before readable text. |
+| Text arrives in bursts | Sample cumulative decoded tokens and gaps between visible fragments. Count complete results at fixed wall times. | A fast finish after prefill can hide a long stall in the middle. |
+| Several short requests end at similar ages | Match the client deadline, cancellation event, slot release and final completion record. | Similar timing alone cannot establish a retry or its cause. |
+
+The pinned server can return `next_token` as a single-element list. Read `n_decoded` from that entry. Treat an empty or ambiguous reading as unknown. Match both slot and task IDs before subtracting counters. Never merge successive tasks on a recycled slot.
+
+Measure the last time the long prompt was **confirmed incomplete**. Count useful helper output by that time, then compare the elapsed time to the same output milestone in every run. A slower prefill can create more time for helpers. Report the long request's own completion time and the last response in the group. Correctness checks should catch missing work, wrong tool arguments and mixed-up replies.
+
+Use the same checks for an interrupted stream. Preserve its last observed position and mark later milestones unknown. Time to cancellation is separate from time to a successful answer.
 
 ## Standard llama.cpp controls
 
@@ -47,6 +64,27 @@ remaining_prompt_work = max(0, prompt_end - started)
 Apply the same upper bound when selecting another prompt and when adding its tokens. Leave context sizing and checkpoint offsets unchanged. Reset the wait when the mixed condition ends.
 
 The **release profile** uses `LLAMA_HALO_MIXED_BATCH=512` with `-b 1024 -ub 256` and `LLAMA_HALO_DECODE_STEPS=0`. With two scheduled generation tokens, at most 510 prompt tokens join that mixed batch. Pure prefill can still use 1,024. The [scheduler patch](https://github.com/lazarevtill/strix-halo-llm/blob/v13733.4.1/scripts/windows/halo-fair/02-fair.patch) implements this rule.
+
+## When a helper gets the first row but still waits
+
+The output of a short request may wait for the entire batch. In this [CPU scheduler test](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler), a 1,300-token helper reaches four input boundaries. The long request can fill every unused row. The optional hold rule leaves that space open while the short request has priority.
+
+![The helper uses 1,024, 16, 256 and 4 rows across four batches. Ordinary backfill makes every batch 1,024 rows.](assets/charts/helper-batches.svg)
+
+The long request gets 2,796 fewer rows during these four batches. It still needs to process them later. This example measures scheduling decisions only. It cannot predict seconds saved. Try the same arrival order with and without the hold and compare **time to first visible text**, time to a fixed output count and completion of the long task.
+
+### Build and test the optional scheduler
+
+Use a **fresh** copy of the [Windows build folder](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair). Run `build.cmd serve prepare` to verify the source and `build.cmd serve` to compile. The archive and earlier source builds lack these extra controls.
+
+| Control | What it changes | How to compare |
+| --- | --- | --- |
+| `LLAMA_HALO_ROTATE_PREFILL=1` | Change which eligible input gets the first position on the next batch. | Swap the two slot numbers and repeat with three helpers. |
+| `LLAMA_HALO_SHORT_BURST=7` | Let a small input go first for up to seven priority starts when another input exceeds the budget. Requires rotation. | Keep rotation on and compare zero with seven. Count batch starts separately from completed requests. |
+| `LLAMA_HALO_SHORT_HOLD=1` | Skip backfill from an already running large input after a priority start. Other small inputs can still fit. | Enable a positive burst first. Check the tail of the long request for regressions. |
+| `LLAMA_HALO_DECODE_BACKLOG=4096` | Limit extra decode turns to one continuing prompt with at least 4,096 tokens left and a matching decoder. | Use a positive mixed cap and step count. Add a second large prompt and check the new gaps. |
+
+With a positive step count, a zero backlog removes the restriction on extra turns. To disable extra turns, set both the step count and backlog to zero. The scheduler bypasses these priority rules for incompatible work such as speculative decoding, media inputs and active prefix dependencies. Always check the startup messages for the selected settings.
 
 ## Compare the same binary with the cap off and on
 

@@ -5,6 +5,7 @@ from decimal import Decimal
 from html import escape
 import json
 from pathlib import Path
+import re
 import runpy
 
 from shared_context import prefix_bytes, split_snapshots
@@ -12,6 +13,23 @@ from shared_context import prefix_bytes, split_snapshots
 SCRIPTS = Path(__file__).resolve().parent
 BENCH = SCRIPTS / "windows/halo-fair/experimental/bench"
 OUT = SCRIPTS.parent / "docs/assets/charts"
+
+
+def helper_batches():
+    """Read the helper and cumulative backfill counts checked by the CPU fixture."""
+    source = (BENCH / "scheduler/policy.cpp.in").read_text(encoding="utf-8")
+    def values(name):
+        [row] = re.findall(r"int " + name + r"\[\] = \{([\d,]+)\};", source)
+        return [int(v) for v in row.split(",")]
+
+    chunks, long = values("chunks"), values("l")
+    if len(chunks) != len(long) or sum(chunks) != 1300 or long[-1] != 2796:
+        raise ValueError("Unexpected scheduler case")
+    for i, count in enumerate(chunks):
+        full = count + long[i] - (long[i-1] if i else 0)
+        if full != 1024:
+            raise ValueError("Expected a full batch with backfill")
+        yield [f"Batch {i + 1}", full, count]
 
 
 def file_cases():
@@ -103,6 +121,8 @@ def charts():
         "row-selection": dict(title="List and mask for 16 queries", unit="µs", labels=["Scan", "Paired"], rows=pairs),
         "kv-reads": dict(title="Attention over 32,768 cells", unit="µs", labels=["Control", "Direct"], rows=reads),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
+        "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
+                               labels=["Backfill", "Hold"], rows=list(helper_batches())),
         "file-prefixes": dict(title="Distinct file prefixes", unit="bytes", labels=["By name", "Grouped"], rows=list(file_cases())),
     }
 
@@ -133,7 +153,7 @@ def svg(title, unit, labels, rows):
                   f'<text x="432" y="{y}" text-anchor="end">{delta}</text>']
         for j, val in enumerate((a, b)):
             top = y + 10 + j * 21
-            value = f"{val:,}" if unit == "bytes" else f"{val:,.2f}"
+            value = f"{val:,}" if unit in ("bytes", "rows") else f"{val:,.2f}"
             parts += [f'<rect x="16" y="{top}" width="{300 * val / limit:.3f}" height="11" fill="{colors[j]}"/>',
                       f'<text x="432" y="{top + 11}" text-anchor="end">{value}</text>']
     return "\n".join(parts + ["</g>", "</svg>", ""])

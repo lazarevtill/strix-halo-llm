@@ -1,0 +1,264 @@
+diff --git a/src/llama-memory-hybrid-idx.cpp b/src/llama-memory-hybrid-idx.cpp
+index 4835a63..b860405 100644
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -340,12 +340,19 @@ static std::vector<uint32_t> llama_memory_hybrid_idx_ns(const llama_kv_cache::sl
+     return res;
+ }
+ 
+-static bool kpool_compact_enabled() {
+-    static const bool enabled = [] {
++static uint32_t kpool_compact_limit() {
++    static const uint32_t limit = [] {
+         const char * value = std::getenv("GGML_KPOOL_COMPACT");
+-        return value && std::strcmp(value, "1") == 0;
++        if (value && std::strcmp(value, "80") == 0) {
++            return 80u;
++        }
++        return value && std::strcmp(value, "1") == 0 ? 16u : 0u;
+     }();
+-    return enabled;
++    return limit;
++}
++
++static bool kpool_compact_enabled() {
++    return kpool_compact_limit() != 0;
+ }
+ 
+ // Which cells of a sequence make up which pool, for the whole cache.
+@@ -369,7 +376,7 @@ struct llama_memory_hybrid_idx::kpool_layout {
+ // Which pools of the layout the current ubatch must re-pool, in the layout's pool order.
+ struct llama_memory_hybrid_idx_context::kpool_state {
+     struct mark { uint32_t pool; size_t rep; };
+-    std::array<mark, 16> marks = {};
++    std::array<mark, 80> marks = {};
+     bool compact = false;
+     std::vector<uint32_t> is_new;
+     std::vector<uint32_t> rep_gen; // per global cell, the generation that last marked a pool with that rep
+@@ -761,7 +768,9 @@ void llama_memory_hybrid_idx_context::kpool_build_state(const llama_ubatch & uba
+         std::fill(st.rep_gen.begin(), st.rep_gen.end(), 0);
+         st.generation = 1;
+     }
+-    st.compact = kpool_compact_enabled();
++    const uint32_t limit = kpool_compact_limit();
++    GGML_ASSERT(limit <= st.marks.size());
++    st.compact = limit != 0;
+     auto dense = [&] {
+         st.is_new.resize(lay.n_pool_real, 0);
+         st.rep_gen.resize((size_t) kv_size*idx->get_n_stream(), 0);
+@@ -784,12 +793,14 @@ void llama_memory_hybrid_idx_context::kpool_build_state(const llama_ubatch & uba
+                     return;
+                 }
+             }
+-            if (st.n_new < st.marks.size()) {
++            if (st.n_new < limit) {
+                 st.marks[st.n_new++] = {pool_start[s] + (uint32_t) k, rep};
+                 return;
+             }
+             dense();
+-            for (const auto & m : st.marks) {
++            // Only the active prefix is initialized for this generation.
++            for (uint32_t i = 0; i < st.n_new; ++i) {
++                const auto & m = st.marks[i];
+                 st.rep_gen[m.rep] = st.is_new[m.pool] = st.generation;
+             }
+             st.compact = false;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 346a832..4e08982 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1220,6 +1220,14 @@ private:
+     int mixed_cap = 0;
+     int mixed_steps = 0;
+     int mixed_wait = 0;
++    int decode_backlog = 0;
++    int paid_prefill = -1;
++    int paid_decoder = -1;
++    bool rotate_prefill = false;
++    size_t next_prefill = 0;
++    int short_burst = 0;
++    size_t short_turn = 0;
++    bool short_hold = false;
+     bool mtp_paused = false;
+ 
+     int trace = 0;        // env: LLAMA_TRACE
+@@ -1375,6 +1383,31 @@ private:
+         if (mixed_cap) {
+             SRV_INF("mixed batch cap = %d, extra decode steps = %d\n", mixed_cap, mixed_steps);
+         }
++        const int rotate = setting("LLAMA_HALO_ROTATE_PREFILL", 1);
++        decode_backlog = setting("LLAMA_HALO_DECODE_BACKLOG", 1 << 20);
++        if (rotate < 0 || decode_backlog < 0 || (decode_backlog && !mixed_steps)) {
++            SRV_ERR("%s", "expected rotate prefill 0/1, decode backlog 0..1048576 (nonzero requires decode steps)\n");
++            return false;
++        }
++        rotate_prefill = rotate != 0;
++        short_burst = setting("LLAMA_HALO_SHORT_BURST", 8);
++        if (short_burst < 0 || (short_burst && !rotate_prefill)) {
++            SRV_ERR("%s", "short burst must be 0..8 and nonzero requires rotate prefill\n");
++            return false;
++        }
++        short_turn = 0;
++        if (short_burst) SRV_INF("short prefill burst = %d\n", short_burst);
++        const int hold = setting("LLAMA_HALO_SHORT_HOLD", 1);
++        if (hold < 0 || (hold && !short_burst)) {
++            SRV_ERR("%s", "short hold must be 0 or 1 and requires a positive short burst\n");
++            return false;
++        }
++        short_hold = hold != 0;
++        if (short_hold) SRV_INF("%s", "short hold enabled\n");
++        next_prefill = 0;
++        if (rotate_prefill || decode_backlog) {
++            SRV_INF("rotate prefill = %d, decode backlog = %d\n", rotate, decode_backlog);
++        }
+         mtp_paused = false;
+         if (spec_mtp) {
+             if (const char * limit = std::getenv("LLAMA_HALO_MTP_SLOTS")) {
+@@ -3986,6 +4019,9 @@ private:
+                 SRV_TRC("%s", "all slots are idle\n");
+ 
+                 metrics_flush_idle();
++                next_prefill = 0;
++                short_turn = 0;
++                if (decode_backlog) mixed_wait = 0;
+ 
+                 return; // skip further processing
+ 
+@@ -4432,18 +4468,72 @@ private:
+                 return !s.is_processing() || (s.task && s.task->type == SERVER_TASK_TYPE_COMPLETION &&
+                     s.task->tokens.n_media() == 0 && s.state != SLOT_STATE_PREEMPTED);
+             });
++        // Only reorder plain, independent text completions. Leave donors, adapters,
++        // grouped requests, multimodal work and preemption to the existing passes.
++        bool plain = (rotate_prefill || decode_backlog) && !spec && params_base.cont_batching;
++        server_slot * pending = nullptr;
++        int n_pending = 0;
++        if (plain) {
++            for (auto & s : slots) {
++                if (!s.is_processing()) continue;
++                if (!s.task || s.task->type != SERVER_TASK_TYPE_COMPLETION || s.task->is_parent() ||
++                    s.task->is_child() || s.task->n_tokens_shared || s.n_tokens_split >= 0 ||
++                    s.task->tokens.n_media() || !s.lora.empty() || !s.can_split() || s.need_embd() ||
++                    (s.state != SLOT_STATE_STARTED && s.state != SLOT_STATE_PROCESSING_PROMPT &&
++                     s.state != SLOT_STATE_GENERATING)) {
++                    plain = false;
++                    break;
++                }
++                if (s.state != SLOT_STATE_GENERATING) {
++                    pending = &s;
++                    ++n_pending;
++                }
++            }
++        }
++        // Optional decode-only turns are earned by one long admission. A new helper,
++        // short tail, cancellation or changed task immediately restores admission.
+         if (!mixed) mixed_wait = 0;
++        if (decode_backlog && mixed_wait > 0 &&
++            (!plain || n_pending != 1 || pending->state != SLOT_STATE_PROCESSING_PROMPT ||
++             pending->task->id != paid_prefill || !slot_batched || !slot_batched->task ||
++             slot_batched->task->id != paid_decoder ||
++             pending->task->n_tokens() - pending->prompt.n_tokens() < decode_backlog)) {
++            mixed_wait = 0;
++        }
+         if (mixed_wait > 0) {
+             --mixed_wait;
+             return;
+         }
+         const int32_t prompt_end = mixed ? std::min(n_batch, std::max(started + 1, mixed_cap)) : n_batch;
+ 
++        // Give a smaller prompt first position only if it fits the nominal burst
++        // budget and a competitor exceeds it. The actual batch cap never changes.
++        size_t priority = slots.size();
++        if (short_burst && plain && n_pending > 1 && short_turn < size_t(short_burst) && started < prompt_end) {
++            const int64_t budget = int64_t(short_burst) * (prompt_end - started);
++            int64_t best = budget + 1;
++            bool longer = false;
++            for (size_t i = 0; i < slots.size(); ++i) {
++                const size_t idx = (next_prefill + i) % slots.size();
++                const auto & s = slots[idx];
++                if (!s.is_processing() || s.state == SLOT_STATE_GENERATING) continue;
++                // STARTED still holds the previous request's cache until add_prompt.
++                const int64_t left = int64_t(s.task->n_tokens()) -
++                    (s.state == SLOT_STATE_PROCESSING_PROMPT ? s.prompt.n_tokens() : 0);
++                if (left > budget) longer = true;
++                if (left > 0 && left < best) {
++                    priority = idx;
++                    best = left;
++                }
++            }
++            if (!longer) priority = slots.size();
++        }
++
+         // next, batch any pending prompts without exceeding n_batch
+         if (params_base.cont_batching || batch.size() == 0) {
+             bool add_ok = true; // false means the batch is full, skip remaining slots
+ 
+-            iterate(slots, [&](server_slot & slot) {
++            const auto add_prompt = [&](server_slot & slot) {
+                 if (!add_ok || batch.size() >= prompt_end) {
+                     return; // batch is full, skip remaining slots
+                 }
+@@ -5071,9 +5161,61 @@ private:
+                 if (!slot_batched) {
+                     slot_batched = &slot;
+                 }
+-            });
++            };
++            if (rotate_prefill && plain && n_pending > 1 && (next_prefill || priority < slots.size())) {
++                // Keep the original full cap and fill any residual space. Only the
++                // first eligible prompt changes, never the order of sampled tokens.
++                std::vector<server_slot *> order;
++                order.reserve(slots.size());
++                if (priority < slots.size()) order.push_back(&slots[priority]);
++                for (size_t i = 0; i < slots.size(); ++i) {
++                    const size_t idx = (next_prefill + i) % slots.size();
++                    if (idx != priority) order.push_back(&slots[idx]);
++                }
++                if (short_hold && priority < slots.size()) {
++                    // Charge the same bounded priority start as before. Only hold
++                    // back an already running large prefill behind its rows. Never
++                    // delay a STARTED slot whose cache reuse is still unknown.
++                    const int64_t budget = int64_t(short_burst) * (prompt_end - started);
++                    iterate(order, [&](server_slot & s) {
++                        if (batch.size() > started && size_t(batch.tokens[started].id_slot) == priority &&
++                            s.state == SLOT_STATE_PROCESSING_PROMPT && s.task &&
++                            int64_t(s.task->n_tokens()) - s.prompt.n_tokens() > budget) {
++                            return;
++                        }
++                        add_prompt(s);
++                    });
++                } else {
++                    iterate(order, add_prompt);
++                }
++            } else {
++                iterate(slots, add_prompt);
++            }
++        }
++        if (batch.size() > started) {
++            if (rotate_prefill && plain) {
++                // Preserve the fair cursor on paid priority turns. A full round
++                // of ordinary starts follows each exhausted burst, even if helpers
++                // continuously finish, cancel or arrive on replacement tasks.
++                const size_t first = size_t(batch.tokens[started].id_slot);
++                if (first == priority) {
++                    ++short_turn;
++                } else {
++                    next_prefill = (first + 1) % slots.size();
++                    if (short_burst && short_turn >= size_t(short_burst)) {
++                        if (++short_turn == size_t(short_burst) + slots.size()) short_turn = 0;
++                    }
++                }
++                if (n_pending == 1) short_turn = 0;
++            }
++            if (mixed) {
++                mixed_wait = mixed_steps;
++                if (decode_backlog) {
++                    paid_prefill = plain && n_pending == 1 && pending->task ? pending->task->id : -1;
++                    paid_decoder = slot_batched && slot_batched->task ? slot_batched->task->id : -1;
++                }
++            }
+         }
+-        if (mixed && batch.size() > started) mixed_wait = mixed_steps;
+     }
+ 
+     // see https://github.com/ggml-org/llama.cpp/pull/29969

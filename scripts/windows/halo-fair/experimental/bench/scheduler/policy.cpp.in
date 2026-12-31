@@ -1,0 +1,317 @@
+// CPU-only. The source proof injects the exact scheduler excerpts at @...@.
+// Slot eligibility, the order passes, ledger updates and cursor are real.
+// Prompt packing within a slot, model and KV behavior are intentionally absent.
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <string>
+#include <vector>
+
+enum {SERVER_TASK_TYPE_COMPLETION, SERVER_TASK_TYPE_OTHER};
+enum {OFF, SLOT_STATE_GENERATING, SLOT_STATE_STARTED, SLOT_STATE_PROCESSING_PROMPT, SLOT_STATE_PREEMPTED, WAIT};
+struct counts {
+    int count = 0;
+    int n_media() const { return count; }
+    int n_tokens() const { return count; }
+};
+struct Task {
+    int id = 0, n_tokens_shared = 0, type = SERVER_TASK_TYPE_COMPLETION, total = 0;
+    bool parent = false, child = false;
+    counts tokens;
+    bool is_parent() const { return parent; }
+    bool is_child() const { return child; }
+    int n_tokens() const { return total; }
+};
+struct server_slot {
+    int id = 0, state = OFF, n_tokens_split = -1;
+    bool embd = false, split = true, cancel = false;
+    counts prompt;
+    Task *task = nullptr;
+    std::vector<int> lora;
+    bool is_processing() const { return state != OFF; }
+    bool need_embd() const { return embd; }
+    bool can_split() const { return split; }
+    void release() { state = OFF; }
+};
+struct token { int id_slot; };
+struct Batch {
+    std::vector<token> tokens;
+    int32_t size() const { return int32_t(tokens.size()); }
+};
+#define SLT_ERR(...) std::abort()
+#define ERROR_TYPE_SERVER 1
+struct Test {
+    std::vector<server_slot> slots{4};
+    Task tasks[4]{};
+    Batch batch;
+    bool spec = false;
+    struct { bool cont_batching=true; } params_base;
+    int32_t n_batch = 1024;
+    server_slot *slot_batched = nullptr;
+    void send_error(server_slot &, const std::string &, int) { std::abort(); }
+@FIELDS@
+@ITERATE@
+    void add(int i, int work, int state = SLOT_STATE_PROCESSING_PROMPT) {
+        auto &s = slots[i];
+        s.id = i;
+        s.state = state;
+        tasks[i].total = work;
+        tasks[i].id = 100+i;
+        s.task = &tasks[i];
+    }
+    Test(bool rotating=true, int steps=0) {
+        mixed_cap = 512;
+        rotate_prefill = rotating;
+        mixed_steps = steps;
+        if (steps) decode_backlog = 4096;
+        add(0, 20000);
+        add(3, 0, SLOT_STATE_GENERATING);
+    }
+    void tick() {
+        batch.tokens.clear();
+        slot_batched = nullptr;
+        for (auto &s : slots) {
+            if (s.state == SLOT_STATE_GENERATING) {
+                batch.tokens.push_back({s.id});
+                if (!slot_batched) slot_batched = &s;
+            }
+        }
+@HEAD@
+            const auto add_prompt = [&](server_slot &slot) {
+                if (!add_ok || batch.size() >= prompt_end) return;
+                if (slot.state != SLOT_STATE_STARTED && slot.state != SLOT_STATE_PROCESSING_PROMPT) return;
+                if (slot.cancel) { slot.state = OFF; slot.task = nullptr; return; }
+                if (slot.state == SLOT_STATE_STARTED) slot.prompt.count = 0;
+                slot.state = SLOT_STATE_PROCESSING_PROMPT;
+                while (batch.size()<prompt_end && slot.prompt.count<slot.task->total) {
+                    batch.tokens.push_back({slot.id});
+                    ++slot.prompt.count;
+                    if (slot.task->total==1300 && (slot.prompt.count==1040 || slot.prompt.count==1296)) break;
+                    if (slot.task->total==2616 && (slot.prompt.count==2356 || slot.prompt.count==2612)) break;
+                }
+                if (slot.task->total == slot.prompt.count) slot.state = OFF;
+                if (!slot_batched) slot_batched = &slot;
+            };
+@TAIL@
+};
+int checks = 0;
+#define CHECK(x) do { ++checks; if (!(x)) { std::fprintf(stderr,"failed at line %d\n",__LINE__); return 1; } } while (0)
+int main() {
+    {
+        Test t(false);
+        t.tick();
+        t.add(2,19,SLOT_STATE_STARTED);
+        t.tick();
+        CHECK(t.batch.size()==512 && t.batch.tokens[1].id_slot==0 && !t.slots[2].prompt.count);
+    }
+    {
+        Test t;
+        t.tick();
+        t.add(2,19,SLOT_STATE_STARTED);
+        t.tick();
+        CHECK(t.batch.size()==512 && t.batch.tokens[0].id_slot==3 && t.batch.tokens[1].id_slot==2);
+        CHECK(t.slots[2].prompt.count==19 && t.slots[0].prompt.count==511+492);
+    }
+    for (int count : {0,1,2}) {
+        Test t;
+        t.slots[3].state=OFF;
+        for (int j=0; j<count; ++j) t.add(3-j,0,SLOT_STATE_GENERATING);
+        const int np=4-count;
+        for (int j=0; j<np; ++j) t.add(j,200000);
+        for (int n=0; n<24; ++n) {
+            t.tick();
+            CHECK(t.batch.size()==(count ? 512 : 1024));
+            CHECK(t.batch.tokens[count].id_slot==n%np);
+        }
+    }
+    for (int cap : {0,7}) for (int issue=0; issue<11; ++issue) {
+        Test t;
+        t.short_burst=cap;
+        t.tick();
+        t.add(2,80);
+        auto &s=t.slots[2];
+        switch(issue) {
+            case 0: s.task->parent=true; break;
+            case 1: s.task->child=true; break;
+            case 2: s.task->n_tokens_shared=1; break;
+            case 3: s.n_tokens_split=80; break;
+            case 4: s.task->tokens.count=1; break;
+            case 5: s.lora.push_back(1); break;
+            case 6: s.split=false; break;
+            case 7: s.embd=true; break;
+            case 8: s.state=SLOT_STATE_PREEMPTED; break;
+            case 9: t.spec=true; break;
+            case 10: s.task->type=SERVER_TASK_TYPE_OTHER; break;
+        }
+        t.tick();
+        CHECK(t.batch.size()>1 && t.batch.tokens[1].id_slot==0);
+    }
+    for (int steps : {1,2,8}) {
+        Test t(true,steps);
+        t.tasks[0].total = 4607;
+        t.tick();
+        for (int n=0; n<steps; ++n) {
+            t.tick();
+            CHECK(t.batch.size()==1);
+        }
+        t.tick();
+        CHECK(t.batch.size()==512 && t.mixed_wait==steps);
+        t.tick();
+        CHECK(t.batch.size()==512); // below backlog now
+    }
+    for (int issue=0; issue<6; ++issue) {
+        Test t(true,3);
+        t.tick();
+        CHECK(t.mixed_wait==3);
+        switch(issue) {
+            case 0: ++t.tasks[3].id; break;
+            case 1: ++t.tasks[0].id; break;
+            case 2: t.slots[0].state=SLOT_STATE_STARTED; break;
+            case 3: t.add(1,9,SLOT_STATE_STARTED); break;
+            case 4: t.slots[0].state=OFF; break;
+            case 5: t.tasks[0].n_tokens_shared=5; break;
+        }
+        t.tick();
+        if (issue==4) CHECK(t.mixed_wait==0 && t.batch.size()==1);
+        else CHECK(t.batch.size()==512);
+        if (issue==3) CHECK(t.batch.tokens[1].id_slot==1 && t.slots[1].prompt.count==9);
+    }
+    // Reproduce the observed checkpoints with one ongoing decoder and either
+    // relative placement. A stale previous cache must not bias a STARTED slot.
+    for (int large : {0,1}) for (int steps : {0,3}) {
+        Test t(true,steps);
+        t.short_burst=7;
+        t.slots[0].state=OFF;
+        t.add(large,12587);
+        int h=1-large;
+        for (int n=0;n<3*(steps+1) && t.slots[large].prompt.count<1533;++n) t.tick();
+        t.add(h,2616,SLOT_STATE_STARTED);
+        t.slots[h].prompt.count=53000;
+        int short_count[]={511,1022,1533,2044,2356,2612,2616};
+        int long_count[]={1533,1533,1533,1533,1732,1987,2494};
+        for (int n=0;n<7;++n) {
+            t.tick();
+            CHECK(t.batch.size()==512 && t.batch.tokens[1].id_slot==h &&
+                  t.slots[h].prompt.count==short_count[n] && t.slots[large].prompt.count==long_count[n]);
+        }
+        t.tick();
+        CHECK(t.batch.size()==512 && t.batch.tokens[1].id_slot==large && t.short_turn==0);
+    }
+
+    // Fresh helpers replace each other on every admission. A long job must
+    // receive first position within B+N admissions, even under this churn.
+    for (int burst : {1,2,4,7,8}) for (int large : {0,1,2}) {
+        Test t;
+        t.short_burst=burst;
+        t.slots[0].state=OFF;
+        t.add(large,1000000);
+        int gap=0;
+        bool ok=true;
+        for (int j=0;j<300;++j) {
+            for (int h=0;h<3; ++h) if (h!=large) {
+                t.add(h,511,SLOT_STATE_STARTED);
+                t.tasks[h].id+=4*j;
+            }
+            t.tick();
+            ++gap;
+            ok=ok && t.batch.size()==512 && gap<=burst+4;
+            if (t.batch.size()>1 && t.batch.tokens[1].id_slot==large) gap=0;
+        }
+        CHECK(ok && t.slots[large].prompt.count>0);
+    }
+    {
+        Test t; t.short_burst=6;t.add(1,6*511);t.tick();
+        CHECK(t.batch.tokens[1].id_slot==1);
+    }
+    {
+        Test t; t.short_burst=6;t.add(1,6*511+1);t.tick();
+        CHECK(t.batch.tokens[1].id_slot==0);
+    }
+    {
+        Test t; t.short_burst=6;t.add(1,20000);t.slots[1].prompt.count=19000;t.tick();
+        CHECK(t.batch.tokens[1].id_slot==1);
+    }
+    {
+        Test t; t.short_burst=6;t.add(1,20000,SLOT_STATE_STARTED);t.slots[1].prompt.count=19999;t.tick();
+        CHECK(t.batch.tokens[1].id_slot==0);
+    }
+    {
+        Test t; t.short_burst=6;t.tasks[0].total=2800;t.add(1,511);t.tick();
+        CHECK(t.batch.tokens[1].id_slot==0);
+    }
+    {
+        Test t; t.short_burst=6;t.add(1,1022);t.add(2,1022);t.next_prefill=2;t.tick();
+        CHECK(t.batch.tokens[1].id_slot==2);
+    }
+    {
+        Test t; t.short_burst=6;t.short_turn=6;t.add(1,300);t.tick();
+        CHECK(t.batch.tokens[1].id_slot==0 && t.short_turn==7);
+    }
+    {
+        Test t; t.short_burst=6;t.short_turn=4;t.tick();
+        CHECK(t.short_turn==0);
+    }
+    {
+        Test t; t.short_burst=7;t.slots[3].state=OFF;t.add(2,1600);t.tick();
+        CHECK(t.batch.size()==1024 && t.batch.tokens.front().id_slot==2);
+    }
+    {
+        Test t; t.short_burst=7;t.add(2,2616);t.add(1,1500);t.tick();
+        CHECK(t.batch.size()==512 && t.batch.tokens[1].id_slot==1);
+    }
+    // New cases use the real admission, hold and debt code. Packing
+    // emulates the two existing prompt-end offsets and cancellation.
+    for (int large : {0,3}) for (int hold : {0,1}) {
+        Test t;
+        t.short_burst = 7;
+        t.short_hold = hold != 0;
+        t.slots[0] = {};
+        t.slots[3] = {};
+        t.slots[1].prompt.count = 990000; // no live task
+        t.add(large,400000);
+        int helper = 3-large;
+        t.add(helper,1300,SLOT_STATE_STARTED);
+        t.slots[helper].prompt.count = 810000; // STARTED has previous cache
+        int h[] = {1024,1040,1296,1300};
+        int l[] = {0,1008,1776,2796};
+        int chunks[] = {1024,16,256,4};
+        for (int j=0; j<4; ++j) {
+            t.tick();
+            CHECK(t.slots[helper].prompt.count==h[j] && t.slots[large].prompt.count==(hold?0:l[j]) &&
+                  t.batch.size()==(hold?chunks[j]:1024) && t.batch.tokens.front().id_slot==helper);
+        }
+        t.slots[helper].task = nullptr;
+        t.tick();
+        CHECK(t.batch.size()==1024 && t.batch.tokens.front().id_slot==large && t.short_turn==0);
+    }
+    {
+        Test t;
+        t.short_hold=true;t.short_burst=7;t.slots[3]={};
+        t.add(2,300,SLOT_STATE_STARTED);
+        t.add(1,500,SLOT_STATE_STARTED);
+        t.tick();
+        CHECK(t.batch.size()==800 && t.slots[0].prompt.count==0 && t.short_turn==1);
+        t.tick();
+        CHECK(t.batch.size()==1024 && t.slots[0].prompt.count==1024);
+    }
+    {
+        Test t;
+        t.short_hold=true;t.short_burst=7;t.slots[3]={};
+        t.add(1,13,SLOT_STATE_STARTED);
+        t.slots[1].cancel = true;
+        t.tick();
+        CHECK(!t.slots[1].task && t.batch.size()==1024 && t.slots[0].prompt.count==1024 && t.short_turn==0);
+    }
+    {
+        Test t;
+        t.short_hold=true;t.short_burst=7;
+        t.add(1,500,SLOT_STATE_STARTED);
+        t.tick();
+        CHECK(t.batch.size()==501 && t.slots[0].prompt.count==0 && t.slots[1].prompt.count==500);
+    }
+
+    std::printf("pressure policy checks %d passed\n",checks);
+    return 0;
+}
