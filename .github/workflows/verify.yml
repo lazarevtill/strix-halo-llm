@@ -98,6 +98,7 @@ jobs:
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
           python scripts/test_shared_context.py
+          python scripts/test_align_pair.py
           python scripts/benchmark_charts.py --check
           python scripts/windows/halo-fair/test_offline.py
           python scripts/windows/halo-fair/experimental/bench/verify.py

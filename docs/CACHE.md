@@ -97,6 +97,28 @@ Every worker still receives its full current snapshot. A shared prefix can avoid
 
 See [the four-worker comparison](RESULTS.md#four-workers-with-different-files), including the case where a small shared note breaks a longer prefix. For background, compare [how vLLM links cache blocks](https://docs.vllm.ai/en/latest/design/prefix_caching/) with [SGLang's prefix-aware scheduling](https://arxiv.org/html/2312.07104v2). These are separate implementations. Check token counts and actual cache hits on your own server.
 
+### Put the later edit first
+
+Two versions of a project can start with the same lines even when **every file changed**. If both snapshots are already available and file order carries no meaning, put the later change first.
+
+Run this example from the repository root.
+
+```python
+from scripts.shared_context import split_snapshots
+
+before = {"a.h": "limit = 3", "z.h": "unchanged line\n" * 100 + "id = 1"}
+after = {"a.h": "limit = 5", "z.h": "unchanged line\n" * 100 + "id = 2"}
+common, tails = split_snapshots([before, after], align_pair=True)
+first, second = [common + tail for tail in tails]
+assert first.startswith('["z.h"') and second.startswith('["z.h"')
+```
+
+Send each worker only its own complete snapshot. Keep the system instructions and tools stable, and append the individual question after the files. Use a separate scope for each owner and permission set.
+
+The helper keeps identical files first. It then picks the pair of remaining JSON records with the longest common start. Matching stops at the first different character. The original order wins if it ties for best. This option accepts exactly two snapshots and leaves both file contents intact.
+
+An existing cached message keeps its original order. To measure a new layout, run the original task, its revision and the original again. Include the first request in the cost. Check the changed values, the tool arguments, time to first useful output and fresh input tokens for all three requests. [Compare the byte counts](RESULTS.md#two-versions-of-an-edited-file) before measuring on your server.
+
 ### Check what the server actually sees
 
 For a local llama.cpp server with the template endpoints enabled, send a synthetic chat body to `POST /apply-template`. Pass its `prompt` string to `POST /tokenize` as `content`, with `parse_special` true and `add_special` false. Compare the returned token IDs from the beginning and stop at the first difference. Keep all prompts and token IDs private.

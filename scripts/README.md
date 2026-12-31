@@ -19,7 +19,7 @@ Run commands from the repository root. For an offline documentation check, run `
 
 Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform drafts. The older launchers contain machine-specific assumptions. Inspect the printed arguments locally and use the [direct server recipe](../docs/INSTALL.md) for a loopback-only first launch.
 
-The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). The helper and its tests run offline.
+The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). For two revisions, try [putting the later edit first](../docs/CACHE.md#put-the-later-edit-first). The helper and its tests run offline.
 
 [Generate the benchmark charts](benchmark_charts.py) with `python scripts/benchmark_charts.py`. This regenerates the SVGs and their JSON data in `docs/assets/charts`. Use `--check` for a read-only comparison. Both modes run offline.
 

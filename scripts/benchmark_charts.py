@@ -63,6 +63,30 @@ def file_cases():
         yield [label, *costs]
 
 
+def paired_edits():
+    """Count the common leading text while keeping both messages complete."""
+    from os.path import commonprefix
+
+    for count in (0, 36, 144):
+        index = "#pragma once\n" + "".join(
+            f"constexpr int lane_{n:03}_timeout_ms = {20 + n % 17};\n" for n in range(count))
+        snapshots = [
+            {"project.txt": "A00000000\n",
+             "a-policy.h": f"constexpr int RETRY_LIMIT = {limit};\n",
+             "z-index.h": index + f"constexpr int BUILD_ID = {build};\n"}
+            for limit, build in [(3, 100001), (5, 700002)]
+        ]
+        matches = []
+        for align in (False, True):
+            common, tails = split_snapshots(snapshots, align_pair=align)
+            for data, tail in zip(snapshots, tails, strict=True):
+                files = (common + tail).split("\n")[:-1]
+                if len(files) != len(data) or dict(map(json.loads, files)) != data:
+                    raise ValueError("Changed a file while aligning the edits")
+            matches.append(len((common + commonprefix(tails)).encode("utf-8")))
+        yield [f"{count} declarations before edit", *matches]
+
+
 def charts():
     with (BENCH / "timings.csv").open(encoding="utf-8") as src:
         times = list(csv.DictReader(src))
@@ -141,6 +165,7 @@ def charts():
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),
         "file-prefixes": dict(title="Distinct file prefixes", unit="bytes", labels=["By name", "Grouped"], rows=list(file_cases())),
+        "edit-prefix": dict(title="Shared start after two edits", unit="bytes", labels=["By name", "Later edit first"], rows=list(paired_edits())),
     }
 
 

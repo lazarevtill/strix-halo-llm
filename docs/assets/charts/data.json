@@ -543,5 +543,30 @@
         32876
       ]
     ]
+  },
+  "edit-prefix": {
+    "title": "Shared start after two edits",
+    "unit": "bytes",
+    "labels": [
+      "By name",
+      "Later edit first"
+    ],
+    "rows": [
+      [
+        "0 declarations before edit",
+        75,
+        85
+      ],
+      [
+        "36 declarations before edit",
+        75,
+        1561
+      ],
+      [
+        "144 declarations before edit",
+        75,
+        5989
+      ]
+    ]
   }
 }

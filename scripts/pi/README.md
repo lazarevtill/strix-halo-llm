@@ -28,7 +28,7 @@ try {
 }
 ```
 
-Keep policy and tools stable. Pass current, authorized file records before the changing question. With [the shared context helper](../shared_context.py), use `common + tails[i]` and rebuild the snapshot after edits. Omit `records` for a native file read.
+Keep policy and tools stable. Pass current, authorized file records before the changing question. With [the shared context helper](../shared_context.py), use `common + tails[i]` and rebuild the snapshot after edits. Omit `records` for a native file read. If two complete snapshots are ready together, [put the later edit first](../../docs/CACHE.md#put-the-later-edit-first) to extend the common prefix.
 
 ## Check the boundary
 

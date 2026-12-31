@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -47,6 +47,22 @@ Run `python scripts/benchmark_charts.py --check` to compare the charts with the 
 A short note shared by three workers can split a pair that shares a much larger library. In the edits-first example, the [previous frequency rule](https://github.com/lazarevtill/strix-halo-llm/blob/92634c7a4d0ae64b44e556efccb27cf297d59ce5/scripts/shared_context.py) produced **24,684 bytes**. Checking every grouping brings that down to **16,492 bytes**. Both versions preserve all four inputs. No inference server runs during this test.
 
 [Try the helper](CACHE.md#group-related-workers-in-one-project) with an unordered snapshot from one authorized project. Then [grade streamed tool arguments](BENCHMARKS.md#check-one-tool-call-per-worker) for all four requests.
+
+## Two versions of an edited file
+
+Moving one file can make more of the input reusable. In the largest example below, **5,989 of 6,052 bytes** match from the start when both workers put the same header first. Each still receives its own retry limit and build ID.
+
+![Two edited headers in each snapshot. The common start grows from 75 bytes to 85, 1,561 or 5,989 bytes when the later edit comes first.](assets/charts/edit-prefix.svg)
+
+| Declarations before the build ID | Bytes sent to each worker | Shared bytes by name | Shared bytes with the later edit first |
+| ---: | ---: | ---: | ---: |
+| 0 | 148 | 75 | 85 |
+| 36 | 1,624 | 75 | 1,561 |
+| 144 | 6,052 | 75 | 5,989 |
+
+The fixture holds one project note constant and changes both headers. Filename order puts the retry limit near the front. Moving the larger header ahead of it lets the workers share the text up to the changed build ID. The byte count includes JSON formatting and line breaks.
+
+[Try this order](CACHE.md#put-the-later-edit-first) when both snapshots are ready. The chart measures identical UTF-8 text. A server can still replay a long prefix if it lacks a suitable cached state. Measure actual token reuse separately.
 
 ## Staggered coding requests
 

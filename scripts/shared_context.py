@@ -1,6 +1,7 @@
 """Render an unordered, authorized snapshot before each worker's complete changed files."""
 from collections import Counter
 from itertools import combinations
+from os.path import commonprefix
 import json
 
 
@@ -53,8 +54,40 @@ def _related_paths(paths, encoded):
     return ordered
 
 
-def split_snapshots(snapshots, *, group_related=False):
-    """Optionally put files shared by a subset of workers before unique edits."""
+def _align_first_pair(paths, encoded):
+    if not all(paths):
+        return
+
+    def score(a, b):
+        return len(commonprefix((a, b)).encode("utf-8"))
+
+    # All identical files are already in the shared block. After that, the first
+    # unequal record determines the remaining common prefix. Some best pair must
+    # be adjacent in lexical order, since every shared prefix forms one interval.
+    rows = sorted((encoded[item], side, item) for side, path in enumerate(paths) for item in path)
+    best = score(encoded[paths[0][0]], encoded[paths[1][0]])
+    move = ()
+    for (a, i, left), (b, j, right) in zip(rows, rows[1:]):
+        if i == j:
+            continue
+        size = score(a, b)
+        if size > best:
+            best = size
+            move = ((i, left), (j, right))
+    for side, first in move:
+        paths[side].remove(first)
+        paths[side].insert(0, first)
+
+
+def split_snapshots(snapshots, *, group_related=False, align_pair=False):
+    """Render complete files from authorized, unordered snapshots.
+
+    With align_pair=True, keep identical files first and put the two remaining
+    records with the longest shared text prefix next. This compares UTF-8 bytes
+    of complete characters, not tokenizer output. Filename order wins ties.
+    """
+    if align_pair and len(snapshots) != 2:
+        raise ValueError("align_pair requires exactly two snapshots")
     if not snapshots:
         raise ValueError("At least one file snapshot is required")
     for files in snapshots:
@@ -70,6 +103,8 @@ def split_snapshots(snapshots, *, group_related=False):
     encoded = {item: json.dumps(item, ensure_ascii=False) + "\n" for item in counts}
     shared = "".join(encoded[name, snapshots[0][name]] for name in sorted(same))
     paths = [[(name, files[name]) for name in sorted(files.keys() - same)] for files in snapshots]
+    if align_pair:
+        _align_first_pair(paths, encoded)
     tails = ["".join(map(encoded.get, path)) for path in paths]
     if group_related and any(1 < count < len(snapshots) for count in counts.values()):
         # Keep the frequency heuristic beyond four workers to bound the subset search.
