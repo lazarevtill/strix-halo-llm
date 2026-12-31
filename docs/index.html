@@ -22,13 +22,13 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
       </div>
       <div class="inputs">
         <label>Active slots
-          <select id="slots"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+          <select id="slots" disabled><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
         </label>
         <label>Window per slot
-          <select id="window"><option value="8192">8,192</option><option value="32768">32,768</option><option value="131072">131,072</option><option value="262144">262,144</option><option value="524288">524,288</option><option value="1048576" selected>1,048,576</option></select>
+          <select id="window" disabled><option value="8192">8,192</option><option value="32768">32,768</option><option value="131072">131,072</option><option value="262144">262,144</option><option value="524288">524,288</option><option value="1048576" selected>1,048,576</option></select>
         </label>
         <label>Reply reserve
-          <select id="reserve"><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768" selected>32,768</option></select>
+          <select id="reserve" disabled><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768" selected>32,768</option></select>
         </label>
       </div>
       <div id="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -42,29 +42,28 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
         <h2 id="speed-label">Tokens per second</h2>
         <span class="unit">TPS</span>
       </div>
-      <p id="speed-help">Use totals from one run at these settings. Wall TPS includes the wait for the first token.</p>
+      <p id="speed-help">Use totals from one run. Time decode from the group’s first token to its last completion. Wall TPS includes the initial wait.</p>
       <div class="timings" role="group" aria-describedby="speed-help" aria-label="Run measurements">
         <label>Output tokens
-          <input id="generated" type="number" inputmode="numeric" required min="1" max="9007199254740991" autocomplete="off">
+          <input id="generated" type="number" inputmode="numeric" disabled required min="1" max="9007199254740991" autocomplete="off">
         </label>
         <label>Decode (s)
-          <input id="decode" type="number" inputmode="decimal" required min="0.001" step="any" autocomplete="off">
+          <input id="decode" type="number" inputmode="decimal" disabled required min="0.001" step="any" autocomplete="off">
         </label>
         <label>First token (s)
-          <input id="ttft" type="number" inputmode="decimal" required min="0" step="any" autocomplete="off">
+          <input id="ttft" type="number" inputmode="decimal" disabled required min="0" step="any" autocomplete="off">
         </label>
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div class="totals rates">
-          <span>TPS per slot<b id="slot-rate">N/A</b></span>
-          <span>Total TPS<b id="total-rate">N/A</b></span>
-          <span>Wall TPS<b id="wall-rate">N/A</b></span>
+          <span>Mean TPS per slot <b id="slot-rate">N/A</b></span>
+          <span>Total TPS <b id="total-rate">N/A</b></span>
+          <span>Wall TPS <b id="wall-rate">N/A</b></span>
         </div>
-        <p id="reply-time">Enter all three values to calculate TPS.</p>
+        <p id="reply-time">Enable JavaScript to change this example and calculate TPS.</p>
       </div>
     </section>
     <p class="planner-links"><a href="/BENCHMARKS.html#calculate-tps">How to measure TPS</a> <a href="/MULTI-USER.html">Check memory and recall</a></p>
-    <noscript>Enable JavaScript to calculate throughput.</noscript>
   </section>
 </div>
 
@@ -73,11 +72,12 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
     <h2 id="guide-label">Field guide <sup>{{ guides | size }}</sup></h2>
     <div class="searchbox" role="search">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
-      <input id="search" type="search" placeholder="Search a flag, error or recipe" aria-label="Search the field guide" autocomplete="off">
+      <input id="search" type="search" placeholder="Search a flag, error or recipe" aria-label="Search the field guide" aria-controls="matches" autocomplete="off" disabled>
       <kbd>/</kbd>
     </div>
   </div>
   <p id="status" role="status"></p>
+  <div id="matches" hidden></div>
   <noscript>Browse the sections below or use your browser’s Find command.</noscript>
   {% assign sections = "Start,Serve,Tune,Measure,Operate,Reference" | split: "," %}
   {% for name in sections %}

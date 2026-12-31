@@ -7,6 +7,10 @@ layout: default
     <a href="/#recipes">All recipes</a>
     <a class="find" href="/#search">Search guides <kbd>/</kbd></a>
     <span class="chapter">{{ page.section }}, {{ page.order }} of {{ guides | size }}</span>
+    <button type="button" id="toc-toggle" aria-expanded="false" aria-controls="toc" hidden>
+      On this page
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <nav class="lz-scroll" id="toc" aria-label="On this page"></nav>
     <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/docs/{{ page.path }}">View Markdown</a>
   </aside>

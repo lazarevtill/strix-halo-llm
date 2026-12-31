@@ -61,6 +61,13 @@ if len(sys.argv) > 1:
         source = "lazarevtill/strix-halo-llm"
         raw_url = f"https://raw.githubusercontent.com/{source}/main/docs/{entry['source']}"
         page = (site / url.lstrip("/")).read_text(encoding="utf-8")
+        ids = re.findall(r'<h[23] id="([^"]+)"', page)
+        sections = entry["sections"]
+        if (len(ids) != len(set(ids)) or any(not re.fullmatch(r"[\w-]+", key, re.ASCII) for key in ids)
+                or [section["url"] for section in sections] != [f"{url}#{key}" for key in ids]
+                or any(not section["title"].strip() or not isinstance(section["text"], str)
+                       for section in sections)):
+            raise SystemExit(f"Search sections and headings differ for {url}")
         if entry["markdown_url"] != raw_url or f"/{source}/blob/main/docs/{entry['source']}" not in page:
             raise SystemExit(f"Broken Markdown link for {url}")
         if (entry["canonical_url"] != base + url or f'type="text/markdown" href="{raw_url}"' not in page

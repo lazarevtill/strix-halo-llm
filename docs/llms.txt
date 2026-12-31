@@ -2,7 +2,7 @@
 
 > Public field guide for Windows Vulkan inference on AMD Ryzen AI Max+ 395 and Radeon 8060S (gfx1151). All examples use placeholders.
 
-Read the operating rules before running commands. Check the installed binary help. Never start or stop services for documentation changes. Search by flag or symptom using the full-text JSON index.
+Read the operating rules before running commands. Check the installed binary help. Never start or stop services for documentation changes. Search by flag or symptom using the full-text JSON index. Each guide includes a raw source link in `markdown_url`. Match `sections[].title` and `sections[].text`, then resolve `sections[].url` against https://strix.lazarev.cloud to cite the matching heading.
 
 ## Choose a format
 
