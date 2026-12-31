@@ -161,7 +161,8 @@ jobs:
           policy.exe || exit /b 1
           git -C src apply --index --whitespace=error-all ../experimental/bench/scheduler/multi/multi-prefill.patch || exit /b 1
           git -C src write-tree > multi-tree.txt || exit /b 1
-          findstr /x 95410dafbdc026f8f97eb388a56e08ab583d867b multi-tree.txt > nul || exit /b 1
+          set /p "MULTI_TREE="<multi-tree.txt || exit /b 1
+          if not "%MULTI_TREE%"=="95410dafbdc026f8f97eb388a56e08ab583d867b" exit /b 1
           python -B experimental\bench\scheduler\multi\check.py src multi-check.cpp || exit /b 1
           cl /nologo /std:c++17 /EHsc /O2 /utf-8 multi-check.cpp || exit /b 1
           multi-check.exe
