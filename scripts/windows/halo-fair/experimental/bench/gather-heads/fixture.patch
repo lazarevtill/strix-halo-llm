@@ -1,0 +1,236 @@
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -6,4 +6,6 @@
+ #include <cstdlib>
+ #include <cstring>
++#include <filesystem>
++#include <fstream>
+ #include <initializer_list>
+ #include <random>
+@@ -4614,4 +4616,192 @@
+ };
+ 
++struct test_indexer_gather : public test_case {
++    int64_t keys, nb;
++    int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS, 5 odd pitch
++    // 6 ID view, 7 pitched mask, 8 in-place FILL, 9 visible reshape, 10 shared GET_ROWS
++    ggml_tensor * visible = nullptr;
++    ggml_tensor * result  = nullptr;
++
++    test_indexer_gather(int64_t keys, int64_t nb, int mode) : keys(keys), nb(nb), mode(mode) {}
++    std::string vars() override { return VARS_TO_STR3(keys, nb, mode); }
++    std::string op_desc(ggml_tensor *) override { return "GATHER_HEADS"; }
++    bool run_whole_graph() override { return true; }
++    bool deterministic(ggml_backend_t) override { return true; }
++    double max_err(ggml_backend_t) override { return mode == 1 ? 0.0 : 1e-6; }
++    double err(const float * a, const float * b, size_t n) override {
++        if (n == size_t(keys * nb)) {
++            // Synthetic-only. One new subdirectory per shape, never replace earlier output.
++            const auto * root = std::getenv("HALO_HEADS_SCORES");
++            if (!root || !*root || !std::filesystem::is_directory(root)) return 1.0;
++            const auto dir = std::filesystem::path(root) /
++                (std::to_string(keys) + "_" + std::to_string(nb) + "_" + std::to_string(mode));
++            if (!std::filesystem::create_directory(dir)) return 1.0;
++            std::ofstream out(dir / "scores.f32", std::ios::binary);
++            out.write(reinterpret_cast<const char *>(a), std::streamsize(n * sizeof(float)));
++            out.close();
++            if (!out) return 1.0;
++            fprintf(stderr, "gather_scores keys=%lld tokens=%lld mode=%d count=%zu\n",
++                    (long long) keys, (long long) nb, mode, n);
++        }
++        if (mode == 1) {
++            return std::equal(a, a + n, b) ? 0.0 : 1.0;
++        }
++        const double error = test_case::err(a, b, n);
++        return std::isfinite(error) ? error : 1.0;
++    }
++    std::vector<ggml_tensor *> fusion_test_nodes() override {
++        if (visible) {
++            return { visible, result };
++        }
++        return { result };
++    }
++    ggml_tensor * build_graph(ggml_context * ctx) override {
++        visible = nullptr;
++        const int64_t q_width = mode == 1 ? 192 : 128;
++        ggml_tensor * q = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, q_width, 4, nb);
++        ggml_set_name(q, "query");
++        if (mode == 1) {
++            q = ggml_view_3d(ctx, q, 128, 4, nb, q->nb[1], q->nb[2], 64 * sizeof(float));
++        }
++        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, keys * 4);
++        ggml_set_name(cache, "cache");
++        const size_t pitch = mode == 5 ? 188 : cache->nb[1];
++        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, pitch, ggml_row_size(cache->type, 128));
++        ggml_tensor * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys + (mode == 6));
++        ggml_set_name(ids, "ids");
++        if (mode == 6) {
++            ids = ggml_view_1d(ctx, ids, keys, sizeof(int32_t));
++        }
++        ggml_tensor * g = ggml_get_rows(ctx, k, ids);
++        ggml_tensor * packed = ggml_reshape_3d(ctx, g, 128, 1, keys);
++        ggml_tensor * dst = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 4, nb);
++        const float scale = mode == 1 ? 0.125f : 1.0f / sqrtf(128.0f);
++        ggml_tensor * w = mode == 8 ? ggml_fill_inplace(ctx, dst, scale) : ggml_fill(ctx, dst, scale);
++        ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys + (mode == 7 ? 7 : 0), nb);
++        ggml_set_name(m, "mask");
++        if (mode == 7) {
++            m = ggml_view_2d(ctx, m, keys, nb, m->nb[1], 0);
++        }
++        result = ggml_lightning_indexer(ctx, q, packed, w, m);
++        if (mode == 2) {
++            result = ggml_add(ctx, result, ggml_sum(ctx, w));
++        }
++        if (mode == 10) {
++            result = ggml_add(ctx, result, ggml_sum(ctx, g));
++        }
++        if (mode == 3 || mode == 4 || mode == 9) {
++            visible = mode == 3 ? w : (mode == 4 ? g : packed);
++            ggml_set_output(visible);
++        }
++        return result;
++    }
++    void initialize_tensors(ggml_context * ctx) override {
++        std::mt19937 rng(3491);
++        for (ggml_tensor * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx, t)) {
++            if (t->view_src) {
++                continue;
++            }
++            if (strcmp(t->name, "cache") == 0) {
++                // Six 32-bit words per Q5_1 block. Bound the host allocation for long cases.
++                std::vector<uint32_t> data(6 * 16384);
++                const uint32_t d = ggml_fp32_to_fp16((mode == 1 || mode == 10) ? 0.03125f : 0.012345f);
++                const uint32_t m = ggml_fp32_to_fp16((mode == 1 || mode == 10) ? -0.5f : -0.1764f);
++                for (size_t i = 0; i < data.size(); i += 6) {
++                    data[i] = d | (m << 16);
++                    for (int j = 1; j <= 5; ++j) {
++                        data[i + j] = rng();
++                    }
++                }
++                if (mode == 5) {
++                    // Row 6 is block-aligned at both the byte pitch (188) and GET_ROWS' block pitch (168).
++                    // Mirror it so CPU and unfused Vulkan have the same oracle. Confirm routing via the trace.
++                    std::memcpy(data.data() + (96 + 6*188)/4, data.data() + (96 + 6*168)/4, 96);
++                }
++                const size_t chunk = data.size() * sizeof(uint32_t);
++                for (size_t offset = 0; offset < ggml_nbytes(t); offset += chunk) {
++                    ggml_backend_tensor_set(t, data.data(), offset, std::min(chunk, ggml_nbytes(t) - offset));
++                }
++            } else if (strcmp(t->name, "query") == 0) {
++                std::vector<float> q(ggml_nelements(t));
++                for (float & value : q) {
++                    value = mode == 1 ? ((int) (rng() % 7) - 3) / 32.0f : ((int) (rng() % 8191) - 4095) / 4096.0f;
++                }
++                ggml_backend_tensor_set(t, q.data(), 0, ggml_nbytes(t));
++            } else if (strcmp(t->name, "ids") == 0) {
++                std::vector<int32_t> ids(ggml_nelements(t));
++                for (int64_t i = 0; i < keys; ++i) {
++                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * (mode == 1 ? ((i * 13) % keys) : i) + 3);
++                }
++                if (mode == 6) {
++                    ids[0] = 1;
++                    for (int64_t i = 0; i < keys; ++i) {
++                        ids[i + 1] = (int32_t) (4 * ((i * 7) % 13) + 3);
++                    }
++                }
++                ggml_backend_tensor_set(t, ids.data(), 0, ggml_nbytes(t));
++            } else if (strcmp(t->name, "mask") == 0) {
++                std::vector<ggml_fp16_t> m(ggml_nelements(t));
++                for (int64_t i = 0; i < ggml_nelements(t); ++i) {
++                    const bool dead = i % 19 == 1 || (mode == 1 && i / keys == 2);
++                    m[i] = ggml_fp32_to_fp16(dead ? -INFINITY : 0.0f);
++                }
++                ggml_backend_tensor_set(t, m.data(), 0, ggml_nbytes(t));
++            } else {
++                ggml_backend_tensor_memset(t, 0, 0, ggml_nbytes(t));
++            }
++        }
++    }
++};
++
++static void add_head_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
++    if (perf) {
++        cases.emplace_back(new test_indexer_gather(8192, 1, 0));
++        cases.emplace_back(new test_indexer_gather(8192, 2, 0));
++        cases.emplace_back(new test_indexer_gather(8192, 3, 0));
++        cases.emplace_back(new test_indexer_gather(8192, 4, 0));
++        cases.emplace_back(new test_indexer_gather(32768, 1, 0));
++        cases.emplace_back(new test_indexer_gather(32768, 2, 0));
++        cases.emplace_back(new test_indexer_gather(32768, 3, 0));
++        cases.emplace_back(new test_indexer_gather(32768, 4, 0));
++        cases.emplace_back(new test_indexer_gather(131072, 1, 0));
++        cases.emplace_back(new test_indexer_gather(131072, 2, 0));
++        cases.emplace_back(new test_indexer_gather(131072, 3, 0));
++        cases.emplace_back(new test_indexer_gather(131072, 4, 0));
++        cases.emplace_back(new test_indexer_gather(250112, 1, 0));
++        cases.emplace_back(new test_indexer_gather(250112, 2, 0));
++        cases.emplace_back(new test_indexer_gather(250112, 3, 0));
++        cases.emplace_back(new test_indexer_gather(250112, 4, 0));
++        cases.emplace_back(new test_indexer_gather(262144, 1, 0));
++        cases.emplace_back(new test_indexer_gather(262144, 2, 0));
++        cases.emplace_back(new test_indexer_gather(262144, 3, 0));
++        cases.emplace_back(new test_indexer_gather(262144, 4, 0));
++        return;
++    }
++    cases.emplace_back(new test_indexer_gather(8192, 2, 0));
++    cases.emplace_back(new test_indexer_gather(32767, 3, 1));
++    cases.emplace_back(new test_indexer_gather(32768, 2, 1));
++    cases.emplace_back(new test_indexer_gather(32769, 3, 1));
++    cases.emplace_back(new test_indexer_gather(32770, 4, 1));
++    cases.emplace_back(new test_indexer_gather(32831, 2, 6));
++    cases.emplace_back(new test_indexer_gather(32833, 4, 7));
++    cases.emplace_back(new test_indexer_gather(65535, 3, 0));
++    cases.emplace_back(new test_indexer_gather(131071, 4, 0));
++    cases.emplace_back(new test_indexer_gather(250112, 1, 0));
++    cases.emplace_back(new test_indexer_gather(250112, 2, 0));
++    cases.emplace_back(new test_indexer_gather(250112, 3, 0));
++    cases.emplace_back(new test_indexer_gather(250112, 4, 0));
++    cases.emplace_back(new test_indexer_gather(262144, 2, 1));
++    cases.emplace_back(new test_indexer_gather(262208, 4, 0));
++    cases.emplace_back(new test_indexer_gather(262209, 4, 0));
++    cases.emplace_back(new test_indexer_gather(32768, 5, 1));
++    cases.emplace_back(new test_indexer_gather(32771, 2, 5));
++    cases.emplace_back(new test_indexer_gather(32772, 2, 2));
++    cases.emplace_back(new test_indexer_gather(32773, 2, 3));
++    cases.emplace_back(new test_indexer_gather(32774, 2, 4));
++    cases.emplace_back(new test_indexer_gather(32775, 2, 8));
++    cases.emplace_back(new test_indexer_gather(32776, 2, 9));
++    cases.emplace_back(new test_indexer_gather(32777, 2, 10));
++}
++
+ static void add_pooled_decode(std::vector<std::unique_ptr<test_case>> & cases) {
+     // Exact same total pools at increasing widths, then one large and several small contexts.
+@@ -4624,4 +4814,8 @@
+ 
+ void add_eval_cases_fusion(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_GATHER_HEADS")) {
++        add_head_cases(test_cases, false);
++        return;
++    }
+     if (std::getenv("HALO_POOLED_DECODE")) {
+         add_pooled_decode(test_cases);
+@@ -5591,4 +5785,8 @@
+ 
+ void add_perf_cases_fusion(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_GATHER_HEADS")) {
++        add_head_cases(test_cases, true);
++        return;
++    }
+     if (std::getenv("HALO_POOLED_DECODE")) {
+         add_pooled_decode(test_cases);
+--- a/tests/test-backend-ops/common.cpp
++++ b/tests/test-backend-ops/common.cpp
+@@ -1423,5 +1423,5 @@
+     }
+ 
+-    const bool whole_pooled = current_op_name == "POOLED_DECODE" && run_whole_graph();
++    const bool whole_pooled = (current_op_name == "POOLED_DECODE" || current_op_name == "GATHER_HEADS") && run_whole_graph();
+     if (whole_pooled) {
+         for (auto * t = ggml_get_first_tensor(ctx.get()); t; t = ggml_get_next_tensor(ctx.get(),t)) {
+@@ -1530,5 +1530,5 @@
+         const auto now = std::chrono::system_clock::now().time_since_epoch();
+         const auto us = std::chrono::duration_cast<std::chrono::microseconds>(now).count();
+-        fprintf(stderr,"POOLED_DECODE %s %s utc_us=%lld\n",label,vars().c_str(),(long long)us);
++        fprintf(stderr,"%s %s %s utc_us=%lld\n",current_op_name.c_str(),label,vars().c_str(),(long long)us);
+         fflush(stderr);
+     };

@@ -114,7 +114,23 @@ def submission_pairs():
     return rows("pair_ms", cases), rows("first_ms", cases[:-1])
 
 
+def gather_heads():
+    root = BENCH / "gather-heads"
+    _, timings = runpy.run_path(str(root / "verify.py"))["verify"](root)
+    dual, wider = [], []
+    for (_, keys, width, skew), (off1, on1, on2, off2) in timings.items():
+        if width == 1 or keys < 32768:
+            continue
+        rows = dual if width == 2 else wider
+        label = f"{width} {'uneven' if skew else 'equal'} · {keys:,} rows"
+        rows.append([label, round((off1 + off2) / 2, 3), round((on1 + on2) / 2, 3)])
+    if (len(dual), len(wider)) != (4, 6):
+        raise ValueError("Incomplete four-head scoring comparison")
+    return dual, wider
+
+
 def charts():
+    dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
     with (BENCH / "timings.csv").open(encoding="utf-8") as src:
         times = list(csv.DictReader(src))
@@ -191,6 +207,8 @@ def charts():
         "kv-reads": dict(title="Attention over 32,768 cells", unit="µs", labels=["Control", "Direct"], rows=reads),
         "submit-pair": dict(title="Time for two graphs", unit="ms", labels=["Off", "On"], rows=transitions),
         "submit-first": dict(title="First graph in the pair", unit="ms", labels=["Off", "On"], rows=narrow),
+        "gather-two": dict(title="Two queries in one graph", unit="µs", labels=["Separate heads", "Shared key"], rows=dual),
+        "gather-wide": dict(title="Three or four queries", unit="µs", labels=["Separate heads", "Shared key"], rows=wider),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

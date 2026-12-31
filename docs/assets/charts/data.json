@@ -554,6 +554,76 @@
       ]
     ]
   },
+  "gather-two": {
+    "title": "Two queries in one graph",
+    "unit": "µs",
+    "labels": [
+      "Separate heads",
+      "Shared key"
+    ],
+    "rows": [
+      [
+        "2 equal · 250,112 rows",
+        460.525,
+        463.585
+      ],
+      [
+        "2 uneven · 250,432 rows",
+        461.615,
+        468.965
+      ],
+      [
+        "2 uneven · 312,512 rows",
+        519.47,
+        525.795
+      ],
+      [
+        "2 equal · 500,032 rows",
+        791.075,
+        789.375
+      ]
+    ]
+  },
+  "gather-wide": {
+    "title": "Three or four queries",
+    "unit": "µs",
+    "labels": [
+      "Separate heads",
+      "Shared key"
+    ],
+    "rows": [
+      [
+        "3 equal · 250,112 rows",
+        646.58,
+        593.685
+      ],
+      [
+        "4 equal · 250,112 rows",
+        759.245,
+        708.785
+      ],
+      [
+        "4 uneven · 251,072 rows",
+        760.615,
+        708.565
+      ],
+      [
+        "4 uneven · 500,864 rows",
+        1376.775,
+        1265.955
+      ],
+      [
+        "3 equal · 750,016 rows",
+        1640.09,
+        1483.52
+      ],
+      [
+        "4 equal · 1,000,064 rows",
+        2559.245,
+        2357.83
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",

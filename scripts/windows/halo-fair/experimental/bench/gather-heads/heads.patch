@@ -1,0 +1,80 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5128,4 +5128,10 @@
+             lightning_indexer_gather_len, lightning_indexer_gather_data, "main", 5,
+             sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++        const char * heads = getenv("GGML_VK_GATHER_HEADS");
++        if (heads && strcmp(heads, "1") == 0) {
++            ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_heads, "lightning_indexer_heads",
++                lightning_indexer_heads_len, lightning_indexer_heads_data, "main", 5,
++                sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++        }
+     }
+ 
+@@ -14649,8 +14655,21 @@
+     }
+     vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
++    const bool heads = ctx->device->pipeline_lightning_indexer_heads &&
++                       pc.n_tokens >= 2 && pc.n_tokens <= 4 && pc.n_keys >= 32768 && pc.n_keys <= 262208;
++    if (heads) {
++        pipe = ctx->device->pipeline_lightning_indexer_heads;
++    }
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe,
+         {ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k, true), ggml_vk_tensor_subbuffer(ctx, ids, true),
+          ggml_vk_tensor_subbuffer(ctx, m), ggml_vk_tensor_subbuffer(ctx, dst)}, pc, { CEIL_DIV(pc.n_keys, 64), 1, 1 });
++    if (trace) {
++        static thread_local uint32_t prev_keys = 0, prev_tokens = 0;
++        if (prev_keys != pc.n_keys || prev_tokens != pc.n_tokens) {
++            GGML_LOG_INFO("ggml_vulkan: gather_route keys=%u tokens=%u heads=%u\n", pc.n_keys, pc.n_tokens, unsigned(heads));
++            prev_keys = pc.n_keys;
++            prev_tokens = pc.n_tokens;
++        }
++    }
+ }
+ 
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1172,4 +1172,5 @@
+     vk_pipeline pipeline_lightning_indexer_small[3];
+     vk_pipeline pipeline_lightning_indexer_gather;
++    vk_pipeline pipeline_lightning_indexer_heads;
+     bool indexer_small_all = false;
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+@@ -77,4 +77,20 @@
+     }
+     float score = 0.0;
++#ifdef GATHER_HEADS
++    // Share each staged key across four heads. Retain the per-head recurrence and final fold order.
++    float a0 = 0.0, a1 = 0.0, a2 = 0.0, a3 = 0.0;
++    [[unroll]] for (uint j = 0; j < 32; ++j) {
++        const f16vec4 kv = k_tile[r * 33 + j];
++        a0 += float(dot(kv, q_tile[t * 128 + 0 * 32 + j]));
++        a1 += float(dot(kv, q_tile[t * 128 + 1 * 32 + j]));
++        a2 += float(dot(kv, q_tile[t * 128 + 2 * 32 + j]));
++        a3 += float(dot(kv, q_tile[t * 128 + 3 * 32 + j]));
++    }
++    // Explicit FMA preserves the stock per-head rounding. Do not factor out the common weight.
++    score = fma(max(a0, 0.0), weight, score);
++    score = fma(max(a1, 0.0), weight, score);
++    score = fma(max(a2, 0.0), weight, score);
++    score = fma(max(a3, 0.0), weight, score);
++#else
+     for (uint h = 0; h < 4; ++h) {
+         float qk = 0.0;
+@@ -84,4 +100,5 @@
+         score += max(qk, 0.0) * weight;
+     }
++#endif
+     dst[t * d_nb1 + ik] = score + float(mask[t * m_nb1 + ik]);
+ }
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -996,4 +996,5 @@
+ 
+     string_to_spv("lightning_indexer_gather", "lightning_indexer_gather.comp", {});
++    string_to_spv("lightning_indexer_heads", "lightning_indexer_gather.comp", {{"GATHER_HEADS", "1"}});
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+ 

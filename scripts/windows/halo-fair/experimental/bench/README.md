@@ -67,6 +67,7 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 | Start from | Change to test | Result for two queries at 262,144 keys |
 | --- | --- | --- |
 | Packed Q5_1 rows | [Gather and score directly](gather/README.md) | 1,750.650 → 267.965 µs for the graph |
+| Three or four queries | [Reuse a key across four scoring heads](gather-heads/README.md) | 6.45% to 9.88% less graph time across both orders. Check two queries separately. |
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |
 
 The two rows time different work. Compare each candidate only with its own control. The patch sets are alternatives on top of the four base patches. Each directory has a standalone `verify.py`, a build recipe, raw data and telemetry.

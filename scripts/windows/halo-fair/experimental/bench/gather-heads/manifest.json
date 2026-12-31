@@ -1,0 +1,223 @@
+{
+  "source": {
+    "bounded": {
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "616ffb2f061d0d047fffefa55cdb71b8385c7635bccf1b82bf83a2bda03b89e3",
+      "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "98326148ee2ef5ccd0b33187b3cb597afe1d434c108bae946469005128595956",
+      "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "f515d759daf558443d5c5ae52fcf1d3d549621a75d137ed45fb670001fb4531a",
+      "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "12706e5e14743a38d3d44b1e696f0e1800ddd69706bab7a7c78aceb8a5711019",
+      "tests/test-backend-ops/fusion.cpp": "b870d9116b478b58cc75026559a2299c3f31221f0ac15358be56b7ff56d90067",
+      "tests/test-backend-ops/common.cpp": "8d4aac3c55f28b21af64f63ae453372a907d5db28e10e4884e7a758df4ff096e"
+    },
+    "wide": {
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "2036e3fb0e00f7501da3050d40e05d33c4406edec134ef2efa931f2994084f45",
+      "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "98326148ee2ef5ccd0b33187b3cb597afe1d434c108bae946469005128595956",
+      "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "f515d759daf558443d5c5ae52fcf1d3d549621a75d137ed45fb670001fb4531a",
+      "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "12706e5e14743a38d3d44b1e696f0e1800ddd69706bab7a7c78aceb8a5711019",
+      "tests/test-backend-ops/fusion.cpp": "cc81126612dffe33593d04557f2b3c778560f4d43059294ff53d0015111e2835",
+      "tests/test-backend-ops/common.cpp": "8d4aac3c55f28b21af64f63ae453372a907d5db28e10e4884e7a758df4ff096e"
+    }
+  },
+  "sensors": {
+    "driver": "32.0.32031.5009",
+    "interval_s": 2,
+    "memory_start_delay_s": 0.49,
+    "collector": {
+      "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+      "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+      "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+    }
+  },
+  "runs": [
+    {
+      "run": "rejected-scores-off",
+      "snapshot_adlx": 4,
+      "total_adlx": 4,
+      "total_windows": 4,
+      "start": 1798724631.9897656,
+      "end": 1798724635.0610733,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "rejected-scores-on",
+      "snapshot_adlx": null,
+      "total_adlx": 4,
+      "total_windows": 3,
+      "start": 1798724664.6713681,
+      "end": 1798724667.6227388,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-scores-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798725419.7153223,
+      "end": 1798725423.0786538,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-scores-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798725452.859872,
+      "end": 1798725456.1617212,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-graph-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798725588.605723,
+      "end": 1798725591.8159597,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-graph-on",
+      "snapshot_adlx": 4,
+      "total_adlx": 4,
+      "total_windows": 3,
+      "start": 1798725630.9764001,
+      "end": 1798725633.7157223,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-timing1-off",
+      "snapshot_adlx": 25,
+      "total_adlx": 25,
+      "total_windows": 23,
+      "start": 1798726053.1415277,
+      "end": 1798726099.9073672,
+      "adlx": 23,
+      "windows": 22
+    },
+    {
+      "run": "bounded-timing2-on",
+      "snapshot_adlx": 25,
+      "total_adlx": 25,
+      "total_windows": 23,
+      "start": 1798726125.4855835,
+      "end": 1798726172.17452,
+      "adlx": 23,
+      "windows": 22
+    },
+    {
+      "run": "bounded-timing3-on",
+      "snapshot_adlx": 25,
+      "total_adlx": 25,
+      "total_windows": 23,
+      "start": 1798726197.5658815,
+      "end": 1798726244.265597,
+      "adlx": 23,
+      "windows": 22
+    },
+    {
+      "run": "bounded-timing4-off",
+      "snapshot_adlx": 25,
+      "total_adlx": 25,
+      "total_windows": 24,
+      "start": 1798726269.578418,
+      "end": 1798726316.3252342,
+      "adlx": 23,
+      "windows": 22
+    },
+    {
+      "run": "wide-scores-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 6,
+      "total_windows": 4,
+      "start": 1798726621.1607397,
+      "end": 1798726626.2648892,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "wide-scores-on",
+      "snapshot_adlx": 6,
+      "total_adlx": 6,
+      "total_windows": 4,
+      "start": 1798726653.5507805,
+      "end": 1798726658.9713619,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "wide-graph-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798726686.0642452,
+      "end": 1798726690.7568827,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "wide-graph-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798726718.0303245,
+      "end": 1798726722.0503662,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "wide-timing1-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798726908.0182455,
+      "end": 1798726948.684355,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "wide-timing2-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798726974.2995176,
+      "end": 1798727014.9306026,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "wide-timing3-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798727040.648237,
+      "end": 1798727081.3242934,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "wide-timing4-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798727106.4775817,
+      "end": 1798727147.0666864,
+      "adlx": 20,
+      "windows": 19
+    }
+  ],
+  "sha256": {
+    "heads.patch": "1eb7ec6f22a9475a630ac8d06af8919a1eddba251c4b084c490deaeb9adfd6c0",
+    "fixture.patch": "2cf2c3939841575da58f2ed2675c56f3a7f6fb477ee8556eb0c689c842268d74",
+    "wide.patch": "22094c3fe14d13ee03db9bbc312375aa4d52f8b71d03f9823189cec780352b5c",
+    "sensors.py": "6c4827e175334097f6593df71f0d500de0434f0e8c99fa758bc8dad3da78873a",
+    "rounding.py": "96cdfaf0c9d1543df627d89ddcea0192269b660f91f17b761fc9c68a242da1e0",
+    "adlx.csv": "94b248471a151bd0fbf136cadec3d9ba9c335c57a1006a99bbdce70237060bfd",
+    "memory.csv": "3ef892229506da837b6f7c2ededb7b921d5ba0af19cf477fbfcba8a15e4f1564",
+    "checks.csv": "85b957d72a5d65c7d37bb6b2bce08924f84304f4fcfa338160d0de7ccc1274d3",
+    "timings.csv": "987359771ed39b1adaac048226d7042f5773dd299070f3f4525ac79128d97596"
+  }
+}

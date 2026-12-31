@@ -112,6 +112,7 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/topk-masked/verify.py
           python scripts/windows/halo-fair/experimental/bench/topk-register/verify.py --bench scripts/windows/halo-fair/experimental/bench
           python -IB scripts/windows/halo-fair/experimental/bench/submit-transitions/packet.py
+          python -IB scripts/windows/halo-fair/experimental/bench/gather-heads/verify.py
           python scripts/windows/halo-fair/experimental/bench/pooled-decode/verify.py
 
   powershell:

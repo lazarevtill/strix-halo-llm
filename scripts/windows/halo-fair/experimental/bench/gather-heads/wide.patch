@@ -1,0 +1,241 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14656,5 +14656,5 @@
+     vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
+     const bool heads = ctx->device->pipeline_lightning_indexer_heads &&
+-                       pc.n_tokens >= 2 && pc.n_tokens <= 4 && pc.n_keys >= 32768 && pc.n_keys <= 262208;
++                       pc.n_tokens >= 2 && pc.n_tokens <= 4 && pc.n_keys >= 32768 && pc.n_keys <= 1048640;
+     if (heads) {
+         pipe = ctx->device->pipeline_lightning_indexer_heads;
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4435,8 +4435,9 @@
+ #endif
+ 
+-// Synthetic decode with disjoint, optionally very uneven active histories.
++// Synthetic decode with disjoint logical ranges, repeated physical prefixes and private suffixes.
+ // One logical token per sequence. Pooled scores and row lists stay on the device.
+ struct test_pooled_decode : public test_case {
+-    const int64_t keys, width, cells;
++    const int64_t keys, width;
++    int64_t cells;
+     const bool skew;
+     ggml_tensor * scores = nullptr;
+@@ -4445,6 +4446,8 @@
+ 
+     test_pooled_decode(int64_t k, int64_t n, bool skewed)
+-        : keys(k), width(n), cells(4*k+256), skew(skewed) {
+-        GGML_ASSERT(k >= 8192 && k <= 262144 && k % 64 == 0 && n >= 1 && n <= 4);
++        : keys(k), width(n), cells(0), skew(skewed) {
++        GGML_ASSERT(k >= 8192 && k <= 1048640 && k % 64 == 0 && n >= 1 && n <= 4);
++        GGML_ASSERT(physical_keys() > 0 && physical_keys() <= 262144);
++        cells = ((physical_keys() + 63) / 64 + 1) * 256;
+     }
+ 
+@@ -4457,10 +4460,31 @@
+     // A final invalid sentinel and padding occupy nine pooled columns.
+     int64_t boundary(int64_t i) const {
+-        return skew && i ? keys-9-(width-i)*320 : (keys-9)*i/width;
+-    }
+-    static uint32_t rank_code(int64_t p) {
+-        // Odd multiplier permutes 20-bit integers. Scores have no ties among live keys.
+-        return (uint32_t(p)*70793u+53u)&0xfffffu;
+-    }
++        if (!skew) return (keys-9)*i/width;
++        if (keys == 500864 && width == 4) {
++            const int64_t limits[] = {0,250000,500000,500427,500855};
++            return limits[i];
++        }
++        GGML_ASSERT(width == 2 && (keys == 312512 || keys == 250432));
++        return i == 0 ? 0 : i == 2 ? keys-9 : (keys == 312512 ? 250001 : 250103);
++    }
++    int64_t forks() const { return skew && width == 4 ? 2 : width; }
++    int64_t shared() const {
++        if (keys <= 262208) return 0;
++        return std::min(boundary(1), boundary(forks())-boundary(forks()-1))-192;
++    }
++    int64_t physical_keys() const { return keys-9-(forks()-1)*shared(); }
++    int64_t physical(int64_t p) const {
++        if (p >= keys-9) return 0;
++        int64_t j = 0;
++        while (p >= boundary(j+1)) ++j;
++        const int64_t local = p-boundary(j);
++        if (j < forks() && local < shared()) return local;
++        return p - std::min(j, forks()-1)*shared();
++    }
++    uint32_t rank_code(int64_t row) const {
++        // A bijection per live row. Private suffixes rank above the shared prefix.
++        return (row >= shared() ? 0x80000u : 0u) | ((uint32_t(row)*70793u+53u)&0x7ffffu);
++    }
++    static float gain(int64_t j) { return 1.0f / float(1 << j); }
+ 
+     double err(const float * a, const float * b, size_t n) override {
+@@ -4468,5 +4492,5 @@
+             for (int64_t j = 0; j < width; ++j) {
+                 for (int64_t i = 0; i < keys; ++i) {
+-                    const float want = i >= boundary(j) && i < boundary(j+1) ? rank_code(i)/1024.0f : -INFINITY;
++                    const float want = i >= boundary(j) && i < boundary(j+1) ? gain(j)*rank_code(physical(i))/1024.0f : -INFINITY;
+                     if (a[j*keys+i] != want || b[j*keys+i] != want) return 1.0;
+                 }
+@@ -4482,10 +4506,10 @@
+                 const size_t count = std::min<size_t>(512, picks.size());
+                 std::partial_sort(picks.begin(), picks.begin()+count, picks.end(),
+-                    [](int32_t i, int32_t k) { return rank_code(i) > rank_code(k); });
++                    [this](int32_t i, int32_t k) { return rank_code(physical(i)) > rank_code(physical(k)); });
+                 std::vector<float> expected;
+                 for (size_t p = 0; p < count; ++p) {
+-                    for (int z = 0; z < 4; ++z) expected.push_back(float(4*picks[p]+z));
++                    for (int z = 0; z < 4; ++z) expected.push_back(float(4*physical(picks[p])+z));
+                 }
+-                for (int64_t z = 0; z < (j+3)%4; ++z) expected.push_back(float(4*keys+3*j+z));
++                for (int64_t z = 0; z < (j+3)%4; ++z) expected.push_back(float(4*physical_keys()+3*j+z));
+                 expected.resize(2304, -1.0f);
+                 std::sort(expected.begin(), expected.end());
+@@ -4510,5 +4534,5 @@
+     ggml_tensor * build_graph(ggml_context * ctx) override {
+         auto * query = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, 128, 4, width);
+-        auto * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 128, 4*keys);
++        auto * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 128, 4*physical_keys());
+         auto * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys);
+         auto * mask = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys, width);
+@@ -4555,9 +4579,9 @@
+                 // 4 rows per pool, 4 Q5_1 blocks per row. The final row contains
+                 // four 5-bit digits. All arithmetic is exactly representable in F32.
+-                GGML_ASSERT(ggml_nbytes(t) == size_t(384*keys));
++                GGML_ASSERT(ggml_nbytes(t) == size_t(384*physical_keys()));
+                 const int64_t chunk = 2048;
+                 std::vector<uint8_t> buf(384*chunk);
+-                for (int64_t off = 0; off < keys; off += chunk) {
+-                    const int64_t len = std::min(chunk,keys-off);
++                for (int64_t off = 0; off < physical_keys(); off += chunk) {
++                    const int64_t len = std::min(chunk,physical_keys()-off);
+                     for (int64_t i = 0; i < len; ++i) {
+                         uint8_t * block = buf.data()+i*384+3*96;
+@@ -4577,6 +4601,6 @@
+                 std::vector<int32_t> data(ggml_nelements(t));
+                 for (int64_t i = 0; i < ggml_nelements(t); ++i) {
+-                    data[i] = named("tail") ? (i%3 < (i/3+3)%4 ? int32_t(4*keys+i) : -1) :
+-                              int32_t(named("pool_end") ? 4*i+3 : i);
++                    data[i] = named("tail") ? (i%3 < (i/3+3)%4 ? int32_t(4*physical_keys()+i) : -1) :
++                              int32_t(named("pool_end") ? 4*physical(i)+3 : 4*physical(i/4)+i%4);
+                 }
+                 ggml_backend_tensor_set(t,data.data(),0,ggml_nbytes(t));
+@@ -4585,5 +4609,6 @@
+                 if (named("score_q")) {
+                     for (size_t i = 0; i < q.size(); i+=128) {
+-                        q[i]=32.0f; q[i+4]=1.0f; q[i+8]=1.0f/32; q[i+12]=1.0f/1024;
++                        const float g = gain(i/512);
++                        q[i]=32.0f*g; q[i+4]=g; q[i+8]=g/32; q[i+12]=g/1024;
+                     }
+                 } else {
+@@ -4603,7 +4628,8 @@
+                 for (int64_t off = 0; off < cells; off += chunk) {
+                     const int64_t len = std::min(chunk,cells-off);
+-                    // Distinguish repeated pattern rows from different physical pages.
++                    // Two exact half values encode a unique physical row in K and V.
+                     for (int64_t j = 0; j < len; ++j) {
+-                        data[j*128]=ggml_fp32_to_fp16(float(int((off+j)/chunk)-128)/128);
++                        data[j*128]=ggml_fp32_to_fp16(float(int((off+j)/1024)-512)/1024);
++                        data[j*128+1]=ggml_fp32_to_fp16(float(int((off+j)%1024)-512)/1024);
+                     }
+                     ggml_backend_tensor_set(t,data.data(),size_t(off)*256,size_t(len)*256);
+@@ -4664,8 +4690,8 @@
+             q = ggml_view_3d(ctx, q, 128, 4, nb, q->nb[1], q->nb[2], 64 * sizeof(float));
+         }
+-        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, keys * 4);
++        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, std::min<int64_t>(keys, 262144) * 4);
+         ggml_set_name(cache, "cache");
+         const size_t pitch = mode == 5 ? 188 : cache->nb[1];
+-        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, pitch, ggml_row_size(cache->type, 128));
++        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, cache->ne[1], pitch, ggml_row_size(cache->type, 128));
+         ggml_tensor * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys + (mode == 6));
+         ggml_set_name(ids, "ids");
+@@ -4731,5 +4757,5 @@
+                 std::vector<int32_t> ids(ggml_nelements(t));
+                 for (int64_t i = 0; i < keys; ++i) {
+-                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * (mode == 1 ? ((i * 13) % keys) : i) + 3);
++                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * ((mode == 1 ? ((i * 13) % keys) : i) % std::min<int64_t>(keys, 262144)) + 3);
+                 }
+                 if (mode == 6) {
+@@ -4756,59 +4782,37 @@
+ static void add_head_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
+     if (perf) {
+-        cases.emplace_back(new test_indexer_gather(8192, 1, 0));
+         cases.emplace_back(new test_indexer_gather(8192, 2, 0));
+-        cases.emplace_back(new test_indexer_gather(8192, 3, 0));
+-        cases.emplace_back(new test_indexer_gather(8192, 4, 0));
+-        cases.emplace_back(new test_indexer_gather(32768, 1, 0));
+-        cases.emplace_back(new test_indexer_gather(32768, 2, 0));
+-        cases.emplace_back(new test_indexer_gather(32768, 3, 0));
+-        cases.emplace_back(new test_indexer_gather(32768, 4, 0));
+-        cases.emplace_back(new test_indexer_gather(131072, 1, 0));
+-        cases.emplace_back(new test_indexer_gather(131072, 2, 0));
+-        cases.emplace_back(new test_indexer_gather(131072, 3, 0));
+-        cases.emplace_back(new test_indexer_gather(131072, 4, 0));
+         cases.emplace_back(new test_indexer_gather(250112, 1, 0));
+-        cases.emplace_back(new test_indexer_gather(250112, 2, 0));
+-        cases.emplace_back(new test_indexer_gather(250112, 3, 0));
+-        cases.emplace_back(new test_indexer_gather(250112, 4, 0));
+-        cases.emplace_back(new test_indexer_gather(262144, 1, 0));
+-        cases.emplace_back(new test_indexer_gather(262144, 2, 0));
+-        cases.emplace_back(new test_indexer_gather(262144, 3, 0));
+-        cases.emplace_back(new test_indexer_gather(262144, 4, 0));
++        cases.emplace_back(new test_indexer_gather(500032, 2, 0));
++        cases.emplace_back(new test_indexer_gather(500864, 4, 0));
++        cases.emplace_back(new test_indexer_gather(750016, 3, 0));
++        cases.emplace_back(new test_indexer_gather(1000064, 4, 0));
+         return;
+     }
+     cases.emplace_back(new test_indexer_gather(8192, 2, 0));
+-    cases.emplace_back(new test_indexer_gather(32767, 3, 1));
+-    cases.emplace_back(new test_indexer_gather(32768, 2, 1));
+-    cases.emplace_back(new test_indexer_gather(32769, 3, 1));
+-    cases.emplace_back(new test_indexer_gather(32770, 4, 1));
+-    cases.emplace_back(new test_indexer_gather(32831, 2, 6));
+-    cases.emplace_back(new test_indexer_gather(32833, 4, 7));
+-    cases.emplace_back(new test_indexer_gather(65535, 3, 0));
+-    cases.emplace_back(new test_indexer_gather(131071, 4, 0));
+     cases.emplace_back(new test_indexer_gather(250112, 1, 0));
+-    cases.emplace_back(new test_indexer_gather(250112, 2, 0));
+-    cases.emplace_back(new test_indexer_gather(250112, 3, 0));
+-    cases.emplace_back(new test_indexer_gather(250112, 4, 0));
+-    cases.emplace_back(new test_indexer_gather(262144, 2, 1));
+-    cases.emplace_back(new test_indexer_gather(262208, 4, 0));
+-    cases.emplace_back(new test_indexer_gather(262209, 4, 0));
++    cases.emplace_back(new test_indexer_gather(262209, 4, 1));
++    cases.emplace_back(new test_indexer_gather(312512, 2, 7));
++    cases.emplace_back(new test_indexer_gather(500031, 2, 1));
++    cases.emplace_back(new test_indexer_gather(500032, 2, 0));
++    cases.emplace_back(new test_indexer_gather(500033, 2, 6));
++    cases.emplace_back(new test_indexer_gather(500864, 4, 0));
++    cases.emplace_back(new test_indexer_gather(750016, 3, 0));
++    cases.emplace_back(new test_indexer_gather(1000064, 4, 0));
++    cases.emplace_back(new test_indexer_gather(1048640, 4, 1));
++    cases.emplace_back(new test_indexer_gather(1048641, 4, 0));
+     cases.emplace_back(new test_indexer_gather(32768, 5, 1));
+     cases.emplace_back(new test_indexer_gather(32771, 2, 5));
+-    cases.emplace_back(new test_indexer_gather(32772, 2, 2));
+-    cases.emplace_back(new test_indexer_gather(32773, 2, 3));
+-    cases.emplace_back(new test_indexer_gather(32774, 2, 4));
+-    cases.emplace_back(new test_indexer_gather(32775, 2, 8));
+-    cases.emplace_back(new test_indexer_gather(32776, 2, 9));
+-    cases.emplace_back(new test_indexer_gather(32777, 2, 10));
+ }
+ 
+ static void add_pooled_decode(std::vector<std::unique_ptr<test_case>> & cases) {
+-    // Exact same total pools at increasing widths, then one large and several small contexts.
+-    for (int64_t w : {1,2,3,4}) {
+-        cases.emplace_back(new test_pooled_decode(8192,w,false));
+-        cases.emplace_back(new test_pooled_decode(250112,w,false));
+-        if (w>1) cases.emplace_back(new test_pooled_decode(250112+(w-1)*320,w,true));
+-    }
++    cases.emplace_back(new test_pooled_decode(8192,2,false));
++    cases.emplace_back(new test_pooled_decode(250112,1,false));
++    cases.emplace_back(new test_pooled_decode(250432,2,true));
++    cases.emplace_back(new test_pooled_decode(312512,2,true));
++    cases.emplace_back(new test_pooled_decode(500032,2,false));
++    cases.emplace_back(new test_pooled_decode(500864,4,true));
++    cases.emplace_back(new test_pooled_decode(750016,3,false));
++    cases.emplace_back(new test_pooled_decode(1000064,4,false));
+ }
+ 

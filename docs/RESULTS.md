@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -22,6 +22,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
+| Adding a third or fourth query | [Four scoring heads](#when-four-scoring-heads-benefit) with shared and separate histories | Two-query slowdowns and exact score bytes |
 | Running a lookup beside a long history | [Pooled decode](#one-long-history-alongside-short-requests) in microseconds | Total visible cells and wait for the shorter job |
 | Choosing top scores | [Masked top-k selection](#selecting-scores-with-independent-histories) in microseconds | Dense, separate or interleaved visibility |
 | Selecting a single row | [Per-lane top-512](#when-faster-selection-changes-the-whole-graph) in microseconds | Connected graph and unchanged controls |
@@ -256,6 +257,30 @@ The GPU picks 512 scores, then uses the winning indices to read values. The expe
 **Read both controls.** The short graph varied more than the long graph improved. The two-query graph never used the new path. Each row compares two orders on one adapter and driver. The selector and graph use different inputs, so subtracting their times would give a misleading breakdown.
 
 The [patch, 14 runs, correctness checks and sensor readings](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/topk-register) include masked rows, ties and tails. Only this separate source experiment recognizes `GGML_VK_TOPK_REGISTER=1`. Test longer single-query work first and measure the complete request before adopting it.
+
+## When four scoring heads benefit
+
+**Keep the original route for two queries.** In three long two-query layouts, sharing each key across the four scoring heads increased graph time in both run orders. The fourth layout changed direction. All six layouts with three or four queries took less time in both orders. This is an optional source experiment on Radeon 8060S.
+
+Each head scores the same key against a different query vector. The shader reads the staged key once and updates four accumulators before moving to the next key. Four heads describe work inside a query. The chart labels count queries scheduled together. Each bar is the mean of two process timings. The table gives the range across the two matched comparisons.
+
+![Two-query graphs. Three layouts took longer with the change. The 500,032-row result changed direction between trials.](assets/charts/gather-two.svg)
+
+![Three and four queries. All six layouts took less time with a shared key. At 1,000,064 rows the graph took about 2.36 ms versus 2.56 ms.](assets/charts/gather-wide.svg)
+
+| Queries | Pooled rows | Time with shared key | What to try |
+| --- | ---: | ---: | --- |
+| 2 | 250,112 to 500,032 | 0.59% less to 2.26% more | Keep the original loop |
+| 3 | 250,112 and 750,016 | 7.92% to 9.88% less | Check this width on the target driver |
+| 4 | 250,112 to 1,000,064 | 6.45% to 8.51% less | Include a mix of short and long histories |
+
+The count is the total logical rows in one graph. The smaller fixture uses separate histories. The wide fixture maps common prefixes to the same physical rows and keeps suffixes separate. Its largest case uses at most 262,144 physical keys. The graph includes scoring, selection, attention and synchronization. It excludes the rest of the decoder and the API. Use a timed request to measure tokens per second.
+
+### Check the rounding order
+
+The first shader multiplied the sum of four values by one shared weight. That changed 433,833 scores across seven arrays, even though the largest absolute difference was only about 0.00000003. A score change near a tie can change which rows enter the next step.
+
+The corrected shader applies a fused multiply-add to each head in order. All 24 bounded and 14 wide score arrays then matched the original bytes. The [patches, paired runs, telemetry and verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-heads) include the rejected control. The measured patch enables widths two through four with `GGML_VK_GATHER_HEADS=1`. Leave it off for a mixed workload until you test the widths you actually serve.
 
 ## CPU work per cache step
 

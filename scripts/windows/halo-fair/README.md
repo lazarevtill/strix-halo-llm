@@ -80,6 +80,8 @@ On the serving build, `GGML_KPOOL_COMPACT=1` uses a limit of 16 new pooled rows.
 
 These experiments require separate builds. Try [multi-prompt scheduling](experimental/bench/scheduler/multi/README.md) if two large inputs pause a streaming helper. The [top-512 shader](experimental/bench/topk-register/README.md) targets a single eligible row. The [Vulkan submission comparison](experimental/bench/submit-transitions/README.md) tests what happens when the next graph is much wider. Each guide specifies its starting source tree and an off switch. The release archive and standard builds omit these patches.
 
+The [four-head shader](experimental/bench/gather-heads/README.md) reuses a key across four accumulators. Test two queries separately. Several long two-query cases slowed down. The packet includes the failed rounding experiment and a byte comparison for the corrected version.
+
 ## Verify the behavior
 
 - **Mixed scheduling.** Check for `mixed batch cap = 512, extra decode steps = 0` at startup. Pure prompt work retains the 1,024-token logical batch. The physical microbatch is 256. Compare [staggered arrivals](https://strix.lazarev.cloud/SCHEDULING.html) with the cap set to zero in a separate test profile.
