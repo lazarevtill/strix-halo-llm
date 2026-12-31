@@ -2,7 +2,9 @@
 
 The backend sizes submissions using the last **recorded** graph's estimated work. A narrow graph can leave a small budget for a wide one. This experiment tests a different estimate on a Radeon 8060S with unified memory. Inspired by [halo-box/strix-llama.cpp #356](https://github.com/halo-box/strix-llama.cpp/pull/356).
 
-[Growth](growth.patch) uses the current estimate when previous work was known and at least one billion operations, the first node with positive estimated work is a matrix multiply of width at least 64 and estimated work has grown at least eightfold. An overflow retains the prior estimate. Use `GGML_VK_GROW_SUBMIT`.\n\n[Current](current.patch) re-estimates every recording, including the return to the narrower graph. Use `GGML_VK_CURRENT_SUBMIT`. The experiment defaults off and requires AMD, an RDNA3 backend classification and UMA. Replay bypasses budget selection.
+[Growth](growth.patch) uses the current estimate when previous work was known and at least one billion operations, the first node with positive estimated work is a matrix multiply of width at least 64 and estimated work has grown at least eightfold. An overflow retains the prior estimate. Use `GGML_VK_GROW_SUBMIT`.
+
+[Current](current.patch) re-estimates every recording, including the return to the narrower graph. Use `GGML_VK_CURRENT_SUBMIT`. The experiment defaults off and requires AMD, an RDNA3 backend classification and UMA. Replay bypasses budget selection.
 
 ## Measured pair time
 

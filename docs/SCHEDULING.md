@@ -90,11 +90,12 @@ With a positive step count, a zero backlog removes the restriction on extra turn
 
 With two prompts still loading, the single-prompt rule above stops granting extra decode turns. If a helper has already started answering, watch how many tokens arrive during the next few seconds. A quick first word can hide a long pause.
 
-The [optional multi-prompt patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/multi) adds `LLAMA_HALO_MULTI_STEPS` to a separate build. It defaults to zero. A qualifying mixed batch must advance a prompt first. The scheduler then lets compatible decoders run for a bounded number of turns. A changed task, cancellation, short tail or shared prefix dependency cancels the allowance.
+The [optional multi-prompt patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/multi) adds `LLAMA_HALO_MULTI_STEPS` to a separate build. From a fresh Windows build folder, run `build.cmd multi prepare` to verify the source and `build.cmd multi` to compile. The scheduler test runs 823 checks. The extra turn allowance defaults to zero. A qualifying mixed batch must advance a prompt first. The scheduler then lets compatible decoders run for a bounded number of turns. A changed task, cancellation, short tail or shared prefix dependency cancels the allowance.
 
 1. Use three or four slots. Start two independent long inputs. Submit one or two short tasks after both long inputs show progress.
 2. Keep the mixed cap, rotation, single-prompt allowance and backlog fixed. Compare zero, two and four multi-prompt turns on the same binary, then reverse the order.
 3. Check all answers. Record time to visible text, time until **both** helpers reach the same output count and time to the last long answer. Repeat with the slot order reversed and a cancellation. Reject settings that starve a long input or break your completion budget.
+4. Include a lone request on the original build and on the new build with the setting at zero. Match the slot, warmup, fresh input count, cached prefix and output length. Compare steady decode separately from prompt loading. This catches build regressions even when helpers finish sooner.
 
 The source checks exercise decisions and invalid settings without a GPU. Use [monitored runs](GPU-MONITORING.md) for elapsed time. Leave speculation off for this experiment.
 

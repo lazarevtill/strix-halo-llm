@@ -33,7 +33,7 @@ Confirm the log reports `rotate prefill`, `short prefill burst`, `short hold ena
 
 A separate CPU switch, `GGML_KPOOL_COMPACT`, accepts `1` for the earlier 16-mark behavior and `80` to try an enlarged inline limit. The string `16` does **not** activate the smaller limit. Unset the switch for the dense control. Leave this and all Vulkan switches fixed during scheduler comparisons.
 
-If two large prompts keep a helper from streaming, the [additional multi-prompt patch](multi/README.md) tests bounded extra turns. It requires another source build. Keep it off for the comparisons above.
+If two large prompts keep a helper from streaming, the [additional multi-prompt patch](multi/README.md) tests bounded extra turns. Run `build.cmd multi` in a separate, fresh build folder. Keep it off for the comparisons above.
 
 ## Read the result
 

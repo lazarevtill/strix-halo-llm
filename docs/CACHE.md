@@ -4,7 +4,7 @@ order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
 description: "Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots."
-keywords: "advance_snapshot file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
+keywords: "advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
@@ -13,10 +13,11 @@ Start with a follow-up that uses a tool result. If it stalls before the first to
 
 ## Run a three-turn comparison
 
-1. Send a stable system instruction, a fixed tool list and a disposable source file. Ask for the name of a function. Save the formatted input size, newly processed tokens and time to first output.
-2. Repeat the exact request on the same worker. If supported, use `cache_prompt: true` in the request body. Compare the server's `timings.cache_n` or the gateway's `usage.prompt_tokens_details.cached_tokens`. Record a missing field as unknown.
-3. Append the previous assistant message, the real tool result and a follow-up about the same function. Check the answer and newly processed tokens.
-4. Repeat with a new timestamp inserted near the beginning. A large drop in reuse points to prefix instability. Remove the timestamp and repeat the control.
+1. Create a disposable `sample.py` containing `def add_one(n): return n + 1`. Give the client a fixed system instruction and one read-only tool restricted to that file. Ask it to read `sample.py` exactly once and report the function name. Keep the file contents out of the request. Check the tool name and path. A direct answer, duplicate read or different path fails the tool test. Save the input size, newly processed tokens and time to first output.
+2. Repeat the same initial request on the same worker. If supported, use `cache_prompt: true` for both requests. Validate the second call independently. Compare the server's `timings.cache_n` or the gateway's `usage.prompt_tokens_details.cached_tokens`. Record missing fields as unknown.
+3. Continue the second request. Append its original assistant tool call, then the file contents in the tool result with the **same call ID**. Ask what `add_one(7)` returns without reading again. Keep the tool schema. Require the name `add_one`, the result `8` and no additional read. Record new tokens and elapsed time.
+
+For a control, repeat the sequence with a changing timestamp near the start of the prompt. Restore the stable version and repeat. A drop followed by recovery points to an unstable prefix.
 
 Read [how a short request can displace a long idle history](BUILD.md#when-the-scheduler-preserves-a-long-history) and [why a shared prefix could stall](RESULTS.md#why-a-shared-prefix-could-stall). The scheduler patch changes slot selection and handoff. It adds no persistent storage.
 
@@ -51,12 +52,20 @@ Send one result per call ID in the original sequence. Use the same schema and to
 
 ## Share unchanged files across different agent tasks
 
+Choose the layout that matches what you know at dispatch time. Run these examples from the repository root.
+
+| Available inputs | Helper | What it keeps together |
+| --- | --- | --- |
+| Several workers with overlapping files | [`group_related=True`](#group-related-workers-in-one-project) | Identical records within each subgroup |
+| Exactly two versions known in advance | [`align_pair=True`](#put-the-later-edit-first) | The longest matching start of the changed records |
+| One new revision at a time | [`advance_snapshot`](#carry-file-order-across-edits) | Unchanged files in their previous relative order |
+
 Two workers can review different versions of a project. For example, a test writer and a reviewer can share six headers while each sees a different `limits.h`. If that header comes first, the first changed token can end reuse for the rest of the prompt.
 
-The [snapshot helper](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/shared_context.py) separates identical files from the rest. It sorts only an unordered file mapping and emits one JSON pair per line. Run this example from `scripts` in a dispatcher that already holds the authorized snapshots.
+The [snapshot helper](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/shared_context.py) separates identical files from the rest. It sorts only an unordered file mapping and emits one JSON pair per line. Use it in a dispatcher that already holds the authorized snapshots.
 
 ```python
-from shared_context import split_snapshots
+from scripts.shared_context import split_snapshots
 
 shared, tails = split_snapshots([
     {"limits.h": "const int cap = 8;", "api.h": "void run();"},
@@ -77,9 +86,11 @@ The helper runs locally with Python 3 and has no network or storage dependencies
 
 ### Group related workers in one project
 
-Four workers may have no file common to all of them. Suppose the first and third share one version of a library, and the second and fourth share another. Start each pair with its version of the library, then append the worker's own edits. Only do this for an **unordered set of files** inside one authorization boundary.
+Use `group_related=True` when different groups of workers share different files. Suppose the first and third share one version of a library, and the second and fourth share another. Start each pair with its version of the library, then append the worker's own edits. Only do this for an **unordered set of files** inside one authorization boundary.
 
 ```python
+from scripts.shared_context import split_snapshots
+
 files = [
     {"a.h": str(i), "lib.h": str(i % 2) * 8192}
     for i in range(4)
@@ -99,9 +110,7 @@ See [the four-worker comparison](RESULTS.md#four-workers-with-different-files), 
 
 ### Put the later edit first
 
-Two versions of a project can start with the same lines even when **every file changed**. If both snapshots are already available and file order carries no meaning, put the later change first.
-
-Run this example from the repository root.
+Use `align_pair=True` to put the two most closely matching records right after the identical files. The helper compares the start of each record. Even if every file changed, the versions can share a long initial sequence. This requires both snapshots in advance and assumes that file order carries no meaning.
 
 ```python
 from scripts.shared_context import split_snapshots
@@ -121,7 +130,7 @@ An existing cached message keeps its original order. To measure a new layout, ru
 
 ### Carry file order across edits
 
-When a coding client rebuilds the same unordered file set, one edit near the front can make every following file miss the prefix cache. Keep unchanged files in their previous order. Move edited files after them and append new names in sorted order. Each request still carries the complete current snapshot.
+Use `advance_snapshot` to keep unchanged files in their previous order across coding turns. For an unordered file set, moving edited files to the end can preserve a longer prefix. New names follow in sorted order. Each request still carries the complete current snapshot.
 
 ```python
 from scripts.shared_context import advance_snapshot

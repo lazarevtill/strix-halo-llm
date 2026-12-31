@@ -6,9 +6,12 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Choose a format
 
-- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Thirteen comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
+- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Measured comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
 - [Group related workers](https://strix.lazarev.cloud/CACHE.html#group-related-workers-in-one-project) - Reuse exact file prefixes within one project.
+- [Two known revisions](https://strix.lazarev.cloud/CACHE.html#put-the-later-edit-first) - Use align_pair for a pair of modified snapshots.
+- [Successive edits](https://strix.lazarev.cloud/CACHE.html#carry-file-order-across-edits) - Use advance_snapshot when the next revision is unknown.
+- [Tool calls and cache hits](https://strix.lazarev.cloud/CACHE.html#run-a-three-turn-comparison) - Check the file, tool arguments and call ID before comparing token counts.
 
 - [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Why use Halo Fair](https://strix.lazarev.cloud/BUILD.html#why-use-halo-fair) - Compare stock and custom scheduling, platform requirements and trade-offs.

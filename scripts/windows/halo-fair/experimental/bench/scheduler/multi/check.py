@@ -83,6 +83,11 @@ if __name__ == "__main__":
     source = Path(sys.argv[1]) / "tools/server/server-context.cpp"
     code = generate(source.read_text(encoding="utf-8"), (HERE.parent / "policy.cpp.in").read_text(encoding="utf-8"))
     if len(sys.argv) == 3:
-        with Path(sys.argv[2]).open("xb") as out:
-            out.write(code.encode())
+        output = Path(sys.argv[2])
+        if output.exists():
+            if output.read_bytes() != code.encode():
+                raise SystemExit("Output already exists with different contents")
+        else:
+            with output.open("xb") as out:
+                out.write(code.encode())
     print("Verified the optional patch, control, scheduler and CPU test source")

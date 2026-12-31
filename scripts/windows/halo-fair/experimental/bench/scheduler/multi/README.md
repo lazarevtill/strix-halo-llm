@@ -4,35 +4,26 @@ Use this optional patch when at least two long prompts are still loading and ano
 
 ## Apply and verify
 
-Use a fresh copy of `scripts/windows/halo-fair` and the [build prerequisites](https://strix.lazarev.cloud/BUILD.html). Run these commands from that directory in a Developer PowerShell with a C++17 compiler and Python 3.10 or newer. Preparing the source fetches the pinned upstream revision when needed. The CPU test itself needs no GPU, weights or network.
+From a fresh copy of `scripts/windows/halo-fair`, use the [Windows build prerequisites](https://strix.lazarev.cloud/BUILD.html). Preparing the source fetches the pinned upstream revision. Python 3.10 or newer and a C++17 compiler run the scheduler test without weights or GPU access.
 
 ```powershell
-.\build.cmd serve prepare
-if ($LASTEXITCODE) { throw 'Could not prepare the eight-patch source' }
-$multi = 'experimental/bench/scheduler/multi'
-git -C src apply --index --whitespace=error-all "../$multi/multi-prefill.patch"
-if ($LASTEXITCODE) { throw 'Optional patch failed' }
-$tree = git -C src write-tree
-if ($LASTEXITCODE -or $tree -ne '95410dafbdc026f8f97eb388a56e08ab583d867b') { throw 'Unexpected patched tree' }
-git -C src diff --quiet
-if ($LASTEXITCODE) { throw 'Working files differ from the index' }
-python -B "$multi/check.py" src multi-check.cpp
+.\build.cmd multi prepare
+if ($LASTEXITCODE) { throw 'Could not verify the nine-patch source' }
+.\build.cmd multi
+if ($LASTEXITCODE) { throw 'Build or scheduler checks failed' }
+```
+
+The target verifies source tree `95410dafbdc026f8f97eb388a56e08ab583d867b` for upstream build 13733. It includes the eight serving patches and [the extra scheduling change](multi-prefill.patch). Expect 823 scheduler checks and a server in `build\bin`. Use a separate folder for `build.cmd serve`. Both targets reject a checkout prepared for the other.
+
+To check just the scheduler from a Developer PowerShell after preparation, use the commands below. The generator verifies the original control in memory and accepts an existing output only when it is identical.
+
+```powershell
+python -B experimental/bench/scheduler/multi/check.py src multi-check.cpp
 if ($LASTEXITCODE) { throw 'Source verification failed' }
 cl /nologo /std:c++17 /EHsc /O2 /utf-8 multi-check.cpp /Femulti-check.exe
 if ($LASTEXITCODE) { throw 'CPU test compilation failed' }
 .\multi-check.exe
 if ($LASTEXITCODE) { throw 'Scheduler checks failed' }
-```
-
-The expected total is 823 checks. The generator creates a new file and refuses to overwrite it. Omit the output argument to verify an already patched source without writing anything. The full tree check applies to upstream build 13733 with eight base patches plus [this patch](multi-prefill.patch). On a forward port, verify that checkout independently. The generator only pins the relevant source regions and the test code.
-
-For an optional server build, use the same patched checkout and a separate build directory. The original `build.cmd serve` command enforces the base tree and will reject this additional patch.
-
-```powershell
-cmake -S src -B build-multi -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DLLAMA_BUILD_NUMBER=13733 -DLLAMA_BUILD_COMMIT=fa786e7e-halo-multi
-if ($LASTEXITCODE) { throw 'Configuration failed' }
-cmake --build build-multi --target llama-server
-if ($LASTEXITCODE) { throw 'Build failed' }
 ```
 
 ## Choose a control
