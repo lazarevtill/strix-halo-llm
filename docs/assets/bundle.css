@@ -1,0 +1,134 @@
+/* ============================================================
+   LAZAREV CLOUD — component stylesheet
+   Loaded after tokens.css. Holds only what tokens.json cannot
+   declare: the coarse-pointer lifts, the two values that are not
+   plain tokens, the page's horizontal clip, the global focus /
+   reduced-motion rules and the scrollbars. Every value below is
+   the source's own, unchanged.
+   ============================================================ */
+
+:root {
+  /* transient only: an object while it is dragged; removed on drop */
+  --shadow-lift: var(--shadow-md);
+  --scrollbar-track: transparent;
+}
+
+/* Touch and pen: nothing interactive is smaller than --tap-min. */
+@media (pointer: coarse) {
+  :root {
+    --control-sm: 44px;
+    --control-md: 44px;
+    --control-lg: 48px;
+    --target-min: 44px;
+    /* larger hit areas; the visible handle stays the same size */
+    --selection-handle-hit: 44px;
+    --selection-edge-hit:   16px;
+  }
+}
+
+/* The page never scrolls sideways. `clip`, not `hidden`: it makes no
+   scroll container, so sticky headers keep working. */
+html, body {
+  overflow-x: clip;
+}
+
+/* ---- Accessibility defaults ----
+   Keyboard focus. Pointer clicks stay ring-free; keyboard users
+   always get a 2px red ring, offset so it reads on any surface.
+   Text-entry controls override this by swapping their own 2px
+   border to --focus-ring (see Input, Textarea, Select …). */
+:focus-visible {
+  outline: var(--border-w-2) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Red and black fills: a red ring next to a red button measures 1:1
+   and disappears. Controls with a red (--accent-fill) or black fill
+   carry the class `lz-on-accent` and get a two-tone ring instead:
+   a 2px white halo on the control's edge, a 2px black ring outside it. */
+.lz-on-accent:focus-visible {
+  outline: var(--border-w-2) solid var(--focus-ring-contrast);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-halo);
+}
+
+/* Checkbox, Radio, Switch and Slider keep the native input invisible
+   (opacity 0) over the face they draw, so the input's own ring would
+   be invisible too. The input carries `lz-native`; the face that
+   follows it carries `lz-native-face` and takes the ring. A face with
+   a red or black fill adds `lz-on-accent` for the two-tone ring. */
+.lz-native:focus-visible ~ .lz-native-face {
+  outline: var(--border-w-2) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lz-native:focus-visible ~ .lz-native-face.lz-on-accent {
+  outline-color: var(--focus-ring-contrast);
+  box-shadow: 0 0 0 2px var(--focus-ring-halo);
+}
+
+/* Canvas objects: the selection outline (2px, black) sits on the
+   object's edge, so the keyboard ring moves one step further out. */
+.lz-canvas-object:focus-visible {
+  outline-offset: calc(var(--selection-outline-w, 2px) + 2px);
+}
+
+/* Respect the OS "reduce motion" setting everywhere, including
+   the inline transitions components declare in JS. Transitions get 0s,
+   not a tiny duration: an element without its own transition has
+   transition-property: all, so any non-zero duration would turn every
+   style change into a one-frame transition and make layout read in the
+   same task (auto-fit text, floating-surface placement) see old values. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Scrollbars ----
+   Thin, neutral, no arrow buttons, no pill. Standard properties first,
+   a ::-webkit-scrollbar fallback only where they are missing.
+   Layout rule: ONE scroll region per panel. */
+@supports (scrollbar-width: auto) {
+  :root {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  * {
+    scrollbar-width: thin;
+  }
+  *:hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;   /* inset: 4px visible thumb, 8px grab area */
+    border-radius: var(--radius-xs);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-corner {
+    display: none;
+    background: transparent;
+  }
+}
+
+/* The one scroll region of a panel. No scrollbar lane is reserved: rows,
+   separators and sticky headers run to the panel's edge, and only narrow
+   while the region actually scrolls. */
+.lz-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}

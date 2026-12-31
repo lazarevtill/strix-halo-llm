@@ -1,9 +1,27 @@
 "use strict";
+const menu = document.getElementById("menu");
+const primary = document.getElementById("primary");
+function closeMenu() {
+  menu.setAttribute("aria-expanded", "false");
+}
+menu.hidden = false;
+menu.addEventListener("click", () => {
+  menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
+});
+primary.addEventListener("click", closeMenu);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menu.focus();
+  }
+});
+
 const search = document.getElementById("search");
 document.addEventListener("keydown", event => {
   if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey ||
       event.target.closest("input,select,textarea,[contenteditable]")) return;
   event.preventDefault();
+  closeMenu();
   if (search) search.focus();
   else location.href = "/#search";
 });
@@ -22,7 +40,7 @@ if (search) {
 
   function updateSpeed() {
     if (measurements.some(field => !field.validity.valid)) {
-      for (const rate of rates) rate.textContent = "—";
+      for (const rate of rates) rate.textContent = "N/A";
       replyTime.textContent = "Enter all three values to calculate TPS.";
       return;
     }
@@ -49,7 +67,7 @@ if (search) {
     field.addEventListener("input", updateSpeed);
     field.addEventListener("blur", () => {
       if (!field.validity.valid) {
-        replyTime.textContent = field.labels[0].textContent.trim() + " — " + field.validationMessage;
+        replyTime.textContent = field.labels[0].textContent.trim() + ". " + field.validationMessage;
       }
     });
   }
@@ -118,4 +136,12 @@ if (toc) {
     link.textContent = heading.textContent;
     toc.append(link);
   }
+  function markSection() {
+    for (const link of toc.children) {
+      if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  window.addEventListener("hashchange", markSection);
+  markSection();
 }

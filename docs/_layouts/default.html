@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% assign canonical = page.url | replace: 'index.html', '' | prepend: site.url %}
-  {% assign title = page.title | append: ' · ' | append: site.title %}
+  {% assign title = page.title | append: ' | ' | append: site.title %}
   {% assign raw = 'https://raw.githubusercontent.com/' | append: site.repository | append: '/main/' %}
   {% if page.layout == 'guide' or page.layout == 'library' %}
     {% assign markdown = raw | append: 'docs/' | append: page.path %}
@@ -13,7 +13,7 @@
   {% endif %}
   <title>{{ title | escape }}</title>
   <meta name="description" content="{{ page.description | escape }}">
-  <meta name="theme-color" content="#183db9">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="{{ canonical }}">
   <meta property="og:url" content="{{ canonical }}">
@@ -58,6 +58,11 @@
     ]
   }
   </script>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/poppins-500.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/spline-sans-mono-300.woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/bundle.css">
   <link rel="stylesheet" href="/assets/guide.css">
   <script src="/assets/guide.js" defer></script>
 </head>
@@ -65,24 +70,26 @@
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="/"><img src="/assets/mark.svg" width="34" height="34" alt="">Strix Halo LLM</a>
-      <nav aria-label="Primary">
+      <a class="brand" href="/" aria-label="Strix Halo LLM home, Lazarev Cloud"><span aria-hidden="true"></span>LAZAREV CLOUD</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="primary" hidden>Menu</button>
+      <nav id="primary" aria-label="Primary">
+        <a href="/#recipes">Field guide</a>
         <a href="/#search">Search</a>
         <a href="/#planner">Calculator</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://github.com/lazarevtill/strix-halo-llm">GitHub ↗</a>
+        <a href="https://github.com/lazarevtill/strix-halo-llm">GitHub</a>
       </nav>
     </div>
   </header>
   <main id="main" class="wrap">{{ content }}</main>
   <footer class="wrap">
-    <span>Strix Halo LLM · MIT</span>
+    <span>Strix Halo LLM (MIT)</span>
     <a href="/README.html">Index</a>
     <a href="{{ markdown }}">Raw Markdown</a>
     <a href="/llms-full.txt">All guides</a>
     <a href="/PUBLISHING.html">Privacy</a>
     <a href="/search.json">Search data</a>
-    <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+    <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/CONTRIBUTING.md">Contribute</a>
   </footer>
 </body>
 </html>

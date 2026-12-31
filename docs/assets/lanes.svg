@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 246" width="1040" height="246" role="img" aria-labelledby="title desc">
   <title id="title">Four independent request budgets</title>
-  <desc id="desc">Four requests at 1,048,576 tokens each require 4,194,304 cache positions. Each window includes input and output.</desc>
+  <desc id="desc">Four requests at 1,048,576 tokens each require 4,194,304 cache positions. Each window includes input and 32,768 tokens reserved for output.</desc>
   <defs>
-    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".14"/></pattern>
-    <pattern id="cells" width="16" height="18" patternUnits="userSpaceOnUse"><path fill="#c4dcff" d="M0 0h13v18H0z"/></pattern>
-    <g id="row"><path fill="url(#cells)" d="M112 0h496v18H112z"/><path fill="#ffcf65" d="M608 0h13v18h-13z"/></g>
+    <g id="row">
+      <path fill="#ffffff" d="M112 0h496v16H112z"/>
+      <path fill="#f81a2c" d="M608 0h16v16h-16z"/>
+    </g>
   </defs>
-  <rect width="1040" height="246" rx="12" fill="#183cb7"/>
-  <rect width="1040" height="246" fill="url(#grid)"/>
-  <g fill="white" font-family="Consolas,monospace" font-size="18">
-    <text x="36" y="40" font-family="Segoe UI,Arial,sans-serif" font-weight="bold" font-size="24">1,048,576 tokens per request</text>
-    <text x="38" y="81">01</text><use href="#row" y="65"/>
-    <text x="38" y="115">02</text><use href="#row" y="99"/>
-    <text x="38" y="149">03</text><use href="#row" y="133"/>
-    <text x="38" y="183">04</text><use href="#row" y="167"/>
-    <path d="M646 74h18q12 0 12 12v78q0 12-12 12h-18m0-68h30m-30 34h30m0-17h40m-8-8 8 8-8 8" fill="none" stroke="#c4dcff" stroke-width="2"/>
-    <text x="740" y="85" font-family="Segoe UI,Arial,sans-serif" font-size="20">Shared KV cache</text>
-    <text x="736" y="141" font-size="46" font-weight="bold" letter-spacing="-2">4,194,304</text>
+  <rect width="1040" height="246" rx="4" fill="#000000"/>
+  <g fill="#ffffff" font-family="Spline Sans Mono,Consolas,monospace" font-weight="300" font-size="18">
+    <text x="36" y="40" font-family="Poppins,Segoe UI,Arial,sans-serif" font-weight="500" font-size="24">1,048,576 tokens per request</text>
+    <text x="38" y="80">01</text><use href="#row" y="65"/>
+    <text x="38" y="114">02</text><use href="#row" y="99"/>
+    <text x="38" y="148">03</text><use href="#row" y="133"/>
+    <text x="38" y="182">04</text><use href="#row" y="167"/>
+    <path d="M648 73h32v102h-32m0-68h32m-32 34h32m0-17h32" fill="none" stroke="#b6b6bd" stroke-width="2"/>
+    <text x="740" y="85" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="20" font-weight="500">Shared KV cache</text>
+    <text x="736" y="141" font-size="46" font-weight="500">4,194,304</text>
     <text x="740" y="174">positions</text>
-    <path fill="#c4dcff" d="M112 212h13v13h-13z"/><text x="137" y="225">Input + tools</text>
-    <path fill="#ffcf65" d="M329 212h13v13h-13z"/><text x="354" y="225">32,768 reserved for output</text>
+    <path fill="#ffffff" d="M112 212h12v12h-12z"/><text x="136" y="224">Input + tools</text>
+    <path fill="#f81a2c" d="M328 212h12v12h-12z"/><text x="352" y="224">32,768 reserved for output</text>
   </g>
 </svg>

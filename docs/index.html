@@ -6,40 +6,43 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
 {% assign guides = site.pages | where: "layout", "guide" | sort: "order" %}
 <div class="hero">
   <div class="intro">
-    <div class="kicker">Windows / Vulkan / gfx1151</div>
     <h1>llama.cpp on<br>Strix Halo</h1>
-    <p>Run a coding server on the Radeon 8060S. Compare stock llama.cpp and Halo Fair when one agent is writing a patch and a second sends a large file.</p>
-    <div class="actions"><a class="start" href="/INSTALL.html">Start a local server <span>→</span></a>
-    <a href="/BUILD.html#why-use-halo-fair">Why use Halo Fair? →</a>
-    <a href="/RESULTS.html#experimental-prefix-and-vulkan-results">Prefix sharing and Vulkan benchmarks →</a></div>
+    <p>Run a coding server on the AMD Radeon 8060S with Vulkan on Windows. Compare stock llama.cpp and Halo Fair when one agent writes a patch and another sends a large file.</p>
+    <div class="actions">
+      <a class="start lz-on-accent" href="/INSTALL.html">Start a local server</a>
+      <a class="compare" href="/BUILD.html#why-use-halo-fair">Why use Halo Fair?</a>
+      <a class="bench" href="/RESULTS.html#experimental-prefix-and-vulkan-results">Prefix sharing and Vulkan benchmarks</a>
+    </div>
   </div>
   <section id="planner" aria-labelledby="calc-label">
-    <div class="planhead">
-      <h2 id="calc-label">Context planner</h2>
-      <span class="unit">tokens</span>
-    </div>
-    <div class="inputs">
-      <label>Active slots
-        <select id="slots"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
-      </label>
-      <label>Window per slot
-        <select id="window"><option value="8192">8,192</option><option value="32768">32,768</option><option value="131072">131,072</option><option value="262144">262,144</option><option value="524288">524,288</option><option value="1048576" selected>1,048,576</option></select>
-      </label>
-      <label>Reply reserve
-        <select id="reserve"><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768" selected>32,768</option></select>
-      </label>
-    </div>
-    <div id="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="totals capacity" aria-live="polite">
-      <span>Input per request <b id="room">1,015,808</b></span>
-      <span>Total KV positions <b id="pool">4,194,304</b></span>
+    <div class="context">
+      <div class="planhead">
+        <h2 id="calc-label">Context planner</h2>
+        <span class="unit">tokens</span>
+      </div>
+      <div class="inputs">
+        <label>Active slots
+          <select id="slots"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+        </label>
+        <label>Window per slot
+          <select id="window"><option value="8192">8,192</option><option value="32768">32,768</option><option value="131072">131,072</option><option value="262144">262,144</option><option value="524288">524,288</option><option value="1048576" selected>1,048,576</option></select>
+        </label>
+        <label>Reply reserve
+          <select id="reserve"><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768" selected>32,768</option></select>
+        </label>
+      </div>
+      <div id="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="totals capacity" aria-live="polite">
+        <span>Input per request <b id="room">1,015,808</b></span>
+        <span>Total KV positions <b id="pool">4,194,304</b></span>
+      </div>
     </div>
     <section id="speed" aria-labelledby="speed-label">
       <div class="planhead">
         <h2 id="speed-label">Tokens per second</h2>
         <span class="unit">TPS</span>
       </div>
-      <p id="speed-help">Enter measurements for these slots and this window. Wall TPS includes the first-token wait.</p>
+      <p id="speed-help">Use totals from one run at these settings. Wall TPS includes the wait for the first token.</p>
       <div class="timings" role="group" aria-describedby="speed-help" aria-label="Run measurements">
         <label>Output tokens
           <input id="generated" type="number" inputmode="numeric" required min="1" max="9007199254740991" autocomplete="off">
@@ -53,14 +56,14 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div class="totals rates">
-          <span>TPS per slot<b id="slot-rate">—</b></span>
-          <span>Total TPS<b id="total-rate">—</b></span>
-          <span>Wall TPS<b id="wall-rate">—</b></span>
+          <span>TPS per slot<b id="slot-rate">N/A</b></span>
+          <span>Total TPS<b id="total-rate">N/A</b></span>
+          <span>Wall TPS<b id="wall-rate">N/A</b></span>
         </div>
         <p id="reply-time">Enter all three values to calculate TPS.</p>
       </div>
     </section>
-    <p class="planner-links"><a href="/BENCHMARKS.html#calculate-tps">How to measure TPS ↗</a> <a href="/MULTI-USER.html">Check memory and recall ↗</a></p>
+    <p class="planner-links"><a href="/BENCHMARKS.html#calculate-tps">How to measure TPS</a> <a href="/MULTI-USER.html">Check memory and recall</a></p>
     <noscript>Enable JavaScript to calculate throughput.</noscript>
   </section>
 </div>
@@ -86,7 +89,6 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
           <a class="entry" href="{{ item.url }}" data-terms="{{ item.keywords | escape }}">
             <span class="number">{% if item.order < 10 %}0{% endif %}{{ item.order }}</span>
             <span><strong>{{ item.title }}</strong><small>{{ item.description }}</small></span>
-            <span class="arrow" aria-hidden="true">↗</span>
           </a>
         {% endif %}
       {% endfor %}
