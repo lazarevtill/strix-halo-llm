@@ -6,6 +6,9 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Choose a format
 
+- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Four comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
+- [Group related workers](https://strix.lazarev.cloud/CACHE.html#group-related-workers-in-one-project) - Reuse exact file prefixes within one project.
+
 - [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Why use Halo Fair](https://strix.lazarev.cloud/BUILD.html#why-use-halo-fair) - Compare stock and custom scheduling, platform requirements and trade-offs.
 - [Experimental prefix scheduling and Vulkan results](https://strix.lazarev.cloud/RESULTS.html#experimental-prefix-and-vulkan-results) - Check paired row selection and direct cache reads separately from server throughput.

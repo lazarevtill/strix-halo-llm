@@ -72,6 +72,16 @@ Verify session markers, the requested tool and its arguments, the returned file 
 
 Keep raw outputs in private directories. In Windows PowerShell 5.1, verify JSON collection shape, BOMs and text encoding before parsing. See [experiment decisions](RESULTS.md) for interpretation.
 
+### Check one tool call per worker
+
+To compare file orders, use four workers in a single authorized project. Give workers 1 and 3 the same set of headers, and workers 2 and 4 another set. Include a different local limit in each worker's snapshot. Ask for one tool call containing a member name from a real header and the worker's own limit. Capture the tool arguments without executing them.
+
+1. Run the same snapshots in filename order and [grouped order](CACHE.md#group-related-workers-in-one-project). Fix the expected values, questions, tool schema and sampling settings. Give each batch an independent cache namespace or a fresh, equal-length marker before the files.
+2. Test simultaneous arrivals and then a 150 ms gap between submissions. Reverse the run order on the next pass. Keep first runs and cache hits separate.
+3. Assemble streamed arguments by call index. Require exactly one call, the requested function, valid JSON, both expected values and the expected finish reason. A second call fails even if the first was correct. Record wrong values and cross-worker matches separately.
+4. If the endpoint supports it, repeat with `parallel_tool_calls=false` only for tasks that require one call. Keep the same four concurrent requests. A per-response limit cannot verify the argument values.
+5. Record the latest first event, total wall time, fresh tokens, actual copy events and task pass count per batch. Exclude traffic overlaps from clean speed comparisons and retain the failed runs in the audit. A tool proposal alone does not test execution or the follow-up turn.
+
 ## Check the experimental overlay
 
 Start with the [experimental build](BUILD.md#build-the-experimental-overlay) in its own directory. Preserve the release for comparison. Run only on an isolated endpoint you control, with a fresh output directory and [ADLX plus Windows monitoring](GPU-MONITORING.md) across warm-up and measurement.

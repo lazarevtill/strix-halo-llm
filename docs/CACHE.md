@@ -59,6 +59,26 @@ Each request still contains the complete files for its worker. A removed file st
 
 The helper runs locally with Python 3 and has no network or storage dependencies. Run `python scripts/test_shared_context.py` from the repository root. It does not alter client applications or enable persistent prompt caching.
 
+### Group related workers in one project
+
+Four workers may have no file common to all of them. Suppose the first and third share one version of a library, and the second and fourth share another. Start each pair with its version of the library, then append the worker's own edits. Only do this for an **unordered set of files** inside one authorization boundary.
+
+```python
+files = [
+    {"a.h": str(i), "lib.h": str(i % 2) * 8192}
+    for i in range(4)
+]
+common, tails = split_snapshots(files, group_related=True)
+assert common == ""
+assert len(set(tails)) == 4
+```
+
+The helper counts exact filename and content pairs. It tries the most widely shared files first, breaking ties by filename. It keeps the new order only when it reduces the estimated bytes in the tree of complete file records. This avoids splitting a large shared prefix just to move a small popular file forward. Omit `group_related` to keep the original filename order.
+
+Every worker still receives its full current snapshot. A shared prefix can avoid repeated processing on a compatible server. It cannot reduce upload size. Similar wording alone is insufficient. Preserve the order of tool calls, chat history, ranked evidence and anything else where sequence carries meaning.
+
+See [the four-worker comparison](RESULTS.md#four-workers-with-different-files), including the case where a popular note makes the first attempt worse. For background, compare [how vLLM links cache blocks](https://docs.vllm.ai/en/latest/design/prefix_caching/) with [SGLang's prefix-aware scheduling](https://arxiv.org/html/2312.07104v2). These are separate implementations. Check token counts and actual cache hits on your own server.
+
 ### Check what the server actually sees
 
 For a local llama.cpp server with the template endpoints enabled, send a synthetic chat body to `POST /apply-template`. Pass its `prompt` string to `POST /tokenize` as `content`, with `parse_special` true and `add_special` false. Compare the returned token IDs from the beginning and stop at the first difference. Keep all prompts and token IDs private.

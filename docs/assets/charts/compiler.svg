@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="250" viewBox="0 0 448 250" role="img" aria-labelledby="t d">
+<title id="t">First-use work in the test (ms)</title>
+<desc id="d">Control versus Reuse. Shader compiler 1,678.7 vs 681.3. Pipeline creation 7.2 vs 6.1.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">First-use work in the test</text>
+<text x="432" y="27" text-anchor="end">ms</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Control</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Reuse</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">Shader compiler</text>
+<text x="432" y="92" text-anchor="end">59.4% less</text>
+<rect x="16" y="102" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">1,678.70</text>
+<rect x="16" y="123" width="121.755" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">681.30</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">Pipeline creation</text>
+<text x="432" y="176" text-anchor="end">15.3% less</text>
+<rect x="16" y="186" width="1.287" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">7.20</text>
+<rect x="16" y="207" width="1.090" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">6.10</text>
+</g>
+</svg>

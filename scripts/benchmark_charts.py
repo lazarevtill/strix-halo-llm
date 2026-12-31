@@ -1,0 +1,116 @@
+"""Render the model-free comparisons in docs from the same inputs used by the checks."""
+import argparse
+import csv
+from decimal import Decimal
+from html import escape
+import json
+from pathlib import Path
+
+from shared_context import prefix_bytes, split_snapshots
+
+SCRIPTS = Path(__file__).resolve().parent
+BENCH = SCRIPTS / "windows/halo-fair/experimental/bench"
+OUT = SCRIPTS.parent / "docs/assets/charts"
+
+
+def file_cases():
+    """Compare file-level prefix trees. A worker always receives its full input."""
+    pairs = [{"a.h": str(i), "lib.h": str(i % 2) * 8192} for i in range(4)]
+    overlap = [{"api.h": str(i % 2) * 8192, "edit": str(i)} for i in range(4)]
+    for worker in overlap[:3]:
+        worker["note"] = "x"
+    for label, snapshots in [
+        ("Two pairs", pairs),
+        ("Three plus one", [{**f, "lib.h": str(int(i == 3)) * 8192}
+                            for i, f in enumerate(pairs)]),
+        ("Overlapping sets", overlap),
+        ("All different", [{"a.h": str(i), "lib.h": str(i) * 8192} for i in range(4)]),
+    ]:
+        costs = []
+        for order in (False, True):
+            common, tails = split_snapshots(snapshots, group_related=order)
+            blocks = [common + tail for tail in tails]
+            for source, block in zip(snapshots, blocks, strict=True):
+                if dict(map(json.loads, block.split("\n")[:-1])) != source:
+                    raise ValueError("Snapshot changed")
+            costs.append(prefix_bytes(blocks))
+        if costs[1] > costs[0]:
+            raise ValueError("File order increased the estimated work")
+        yield [label, *costs]
+
+
+def charts():
+    with (BENCH / "timings.csv").open(encoding="utf-8") as src:
+        times = list(csv.DictReader(src))
+
+    def total(run, cells, queries, group="", slices=""):
+        matches = [r for r in times if r["run"] == run and int(r["cells"]) == cells
+                   and int(r["nb"]) == queries and r["group"] == group and r["slices"] == slices]
+        if sorted(r["type"] for r in matches) != (["f16", "i32"] if group else ["q5_1"]):
+            raise ValueError(f"Missing or duplicate shape for {run} at {cells}")
+        return float(sum(Decimal(r["us"]) for r in matches))
+
+    pairs = [[f"{n:,} cells", total("pair-control", n, 16, "2"), total("pair-staged", n, 16, "2")]
+             for n in (32768, 131072, 1048576)]
+    reads = [[f"{s} slices", total("fa-control", 32768, 2, slices=s), total("fa-staged", 32768, 2, slices=s)]
+             for s in ("32", "64", "128")]
+    runs = json.loads((BENCH / "codegen/runs.json").read_text(encoding="utf-8"))["runs"]
+    compile_ms = [["Shader compiler", runs["control-perf"]["shader_ms"], runs["reuse-perf"]["shader_ms"]],
+                  ["Pipeline creation", runs["control-perf"]["pipeline_ms"], runs["reuse-perf"]["pipeline_ms"]]]
+    return {
+        "row-selection": dict(title="List and mask for 16 queries", unit="µs", labels=["Scan", "Paired"], rows=pairs),
+        "kv-reads": dict(title="Attention over 32,768 cells", unit="µs", labels=["Control", "Direct"], rows=reads),
+        "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
+        "file-prefixes": dict(title="Distinct file prefixes", unit="bytes", labels=["By name", "Grouped"], rows=list(file_cases())),
+    }
+
+
+def svg(title, unit, labels, rows):
+    # Both series start at zero. One scale per figure, including unchanged cases.
+    height = 82 + 84 * len(rows)
+    limit = max(max(a, b) for _, a, b in rows)
+    colors = ["#232327", "#d9132a"]
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="448" height="{height}" viewBox="0 0 448 {height}" role="img" aria-labelledby="t d">',
+             f'<title id="t">{escape(title)} ({escape(unit)})</title>',
+             f'<desc id="d">{escape(labels[0])} versus {escape(labels[1])}. ' +
+             ". ".join(f"{escape(key)} {a:,} vs {b:,}" for key, a, b in rows) + ".</desc>",
+             '<rect width="100%" height="100%" fill="#f6f6f7"/>',
+             '<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">',
+             f'<text x="16" y="27" font-weight="600" font-size="18">{escape(title)}</text>',
+             f'<text x="432" y="27" text-anchor="end">{escape(unit)}</text>']
+    for i, label in enumerate(labels):
+        x = 16 + i * 142
+        parts += [f'<rect x="{x}" y="44" width="15" height="10" fill="{colors[i]}"/>',
+                  f'<text x="{x + 22}" y="55">{escape(label)}</text>']
+    for i, (key, a, b) in enumerate(rows):
+        y = 92 + 84 * i
+        change = (b / a - 1) * 100
+        delta = "Unchanged" if a == b else f"{abs(change):.1f}% " + ("less" if b < a else "more")
+        parts += [f'<path d="M16 {y - 22}H432" stroke="#d9d9de"/>',
+                  f'<text x="16" y="{y}" font-weight="600">{escape(key)}</text>',
+                  f'<text x="432" y="{y}" text-anchor="end">{delta}</text>']
+        for j, val in enumerate((a, b)):
+            top = y + 10 + j * 21
+            value = f"{val:,}" if unit == "bytes" else f"{val:,.2f}"
+            parts += [f'<rect x="16" y="{top}" width="{300 * val / limit:.3f}" height="11" fill="{colors[j]}"/>',
+                      f'<text x="432" y="{top + 11}" text-anchor="end">{value}</text>']
+    return "\n".join(parts + ["</g>", "</svg>", ""])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check generated files without writing")
+    args = parser.parse_args()
+    data = charts()
+    assets = {key + ".svg": svg(**chart) for key, chart in data.items()}
+    assets["data.json"] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    if not args.check:
+        OUT.mkdir(parents=True, exist_ok=True)
+    for name, content in assets.items():
+        path = OUT / name
+        if args.check:
+            if path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"Stale chart {name}. Run python scripts/benchmark_charts.py")
+        else:
+            path.write_text(content, encoding="utf-8", newline="\n")
+    print("Checked" if args.check else "Wrote", len(data), "charts and data.json")

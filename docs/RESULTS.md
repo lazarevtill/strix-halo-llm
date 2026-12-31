@@ -4,12 +4,42 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
 
 The [Halo Fair build](BUILD.md#why-use-halo-fair) targets two different delays. The scheduler decides when a streaming client gets another turn. The Vulkan backend decides how fast the GPU can process a particular operation.
+
+## Read the benchmark charts
+
+Each chart uses one scale starting at zero. Shorter bars mean less time or fewer distinct bytes. The tables and [chart data](assets/charts/data.json) give the exact values. None of these charts predicts tokens per second.
+
+| What you want to improve | Measurement | What to check next |
+| --- | --- | --- |
+| Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
+| Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
+| Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
+| Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
+
+Run `python scripts/benchmark_charts.py --check` to compare the charts with the saved inputs and repeat the offline four-worker test. The [raw Vulkan records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) include the slower prototypes and monitoring data.
+
+## Four workers with different files
+
+**In the two-pair fixture, grouping reduced distinct file-prefix bytes by 49.9%.** All four workers still receive exactly the same files as before. This offline test counts the UTF-8 bytes of each complete serialized record once for each distinct preceding path. It measures the opportunity for reuse. Actual cache hits also depend on tokenization, slot state and timing.
+
+![Grouped file order saves nearly half of distinct record bytes for two pairs and for three workers sharing one file. The other cases tie.](assets/charts/file-prefixes.svg)
+
+| Four-worker input | Filename order, bytes | Guarded order, bytes |
+| --- | ---: | ---: |
+| Two pairs, one library version per pair | 32,876 | 16,464 |
+| Three share one version, one differs | 32,876 | 16,464 |
+| Two pairs with a note shared by three workers | 16,510 | 16,510 |
+| Every version differs | 32,876 | 32,876 |
+
+In the overlap case, moving the note first raised the count to **24,688 bytes**. The helper retained filename order. The guard compares two orders and can miss a better third option. No inference server runs during this test.
+
+[Try the helper](CACHE.md#group-related-workers-in-one-project) with an unordered snapshot from one authorized project. Then [grade streamed tool arguments](BENCHMARKS.md#check-one-tool-call-per-worker) for all four requests.
 
 ## Staggered coding requests
 
@@ -73,6 +103,8 @@ The separate [four-slot check](BENCHMARKS.md#check-the-experimental-overlay) ver
 
 ### Paired row selection
 
+![For 16 queries, paired list and mask work stays under 28 microseconds while the scan reaches 1,031.71 microseconds.](assets/charts/row-selection.svg)
+
 The ordinary grouped path marks candidates and scans the pool. With `GGML_VK_ROWS_PAIR_MIN=8191`, eligible pairs instead sort and compact two lists of 512 selections in shared memory. As the pool grew, the work on those lists stayed nearly constant.
 
 Each cell below gives **microseconds per operation** for `nb=9` and `nb=16`, in that order. The synthetic operation was `ggml_internal_top_k_rows` with `n_group=2`. The two output types use separate rows.
@@ -89,6 +121,8 @@ Each cell below gives **microseconds per operation** for `nb=9` and `nb=16`, in 
 At 1,048,576 cells the operation took **97.2% to 97.6% less time** across the four matched cases. The cell count sets the size of a synthetic tensor. It says nothing about recall or tokens per second in a million-token conversation.
 
 ### Direct reads from the KV cache
+
+![Direct cache reads reduce attention time by 54.8, 41.8 and 29.4 percent at 32, 64 and 128 slices.](assets/charts/kv-reads.svg)
 
 Masked padding can make a short row list look expensive enough to justify expanding an entire quantized cache. `GGML_VK_ROWS_DIRECT=1` lets eligible attention operations read the selected rows directly. These `FLASH_ATTN_EXT` cases used Q5_1 keys and values, 32,768 cells, two queries, head size 256, two KV heads, a grouping ratio of eight and a row list of length 4,608.
 
@@ -115,6 +149,8 @@ The snapshot spans **162 synthetic timings in 15 runs**, including slower protot
 For a deployment decision, [repeat the checks with one change at a time](BENCHMARKS.md#check-the-experimental-overlay). A shorter operation only helps when real requests spend enough time in that operation.
 
 ## Reuse shader compiler output
+
+![Shader compilation falls from 1,678.7 to 681.3 milliseconds. Pipeline creation takes 7.2 and 6.1 milliseconds.](assets/charts/compiler.svg)
 
 A [separate source experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/codegen) ran the same 56 matrix and epilogue cases with three settings. For identical shader inputs, a small RAM cache handled **24 of 44** generated variants. Summed compiler time in the performance passes fell from **1,678.7 to 681.3 ms**. Driver pipeline creation is a separate cost. These measurements cover compiler work. A separate application test is needed to establish any change to token rate.
 

@@ -20,6 +20,8 @@ Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform dr
 
 The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). The helper and its tests run offline.
 
+[Generate the benchmark charts](benchmark_charts.py) with `python scripts/benchmark_charts.py`. This rewrites four SVGs and one JSON file in `docs/assets/charts`. Use `--check` for a read-only comparison. Both modes run offline.
+
 ## Preview a Windows command
 
 ```powershell

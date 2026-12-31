@@ -1,9 +1,26 @@
 """Render an unordered, authorized snapshot before each worker's complete changed files."""
+from collections import Counter
 import json
 
 
-def split_snapshots(snapshots):
-    """Return a shared file block and a complete task-specific block for each snapshot."""
+def prefix_bytes(blocks):
+    """Count UTF-8 bytes once per distinct prefix of complete JSON file records."""
+    root = {}
+    size = 0
+    for block in blocks:
+        node = root
+        for line in block.split("\n"):
+            if not line:
+                continue
+            if line not in node:
+                node[line] = {}
+                size += len(line.encode("utf-8")) + 1
+            node = node[line]
+    return size
+
+
+def split_snapshots(snapshots, *, group_related=False):
+    """Optionally put files shared by a subset of workers before unique edits."""
     if not snapshots:
         raise ValueError("At least one file snapshot is required")
     for files in snapshots:
@@ -13,15 +30,17 @@ def split_snapshots(snapshots):
         ):
             raise ValueError("Expected a mapping of nonempty file names to text")
 
-    first = snapshots[0]
-    same = {name for name in first if all(
-        name in files and files[name] == first[name] for files in snapshots[1:]
-    )}
+    counts = Counter(item for files in snapshots for item in files.items())
+    same = {name for (name, _), count in counts.items() if count == len(snapshots)}
 
-    def block(files, names):
-        return "".join(
-            json.dumps([name, files[name]], ensure_ascii=False) + "\n"
-            for name in sorted(names)
-        )
-
-    return block(first, same), [block(files, files.keys() - same) for files in snapshots]
+    encoded = {item: json.dumps(item, ensure_ascii=False) + "\n" for item in counts}
+    shared = "".join(encoded[name, snapshots[0][name]] for name in sorted(same))
+    paths = [[(name, files[name]) for name in sorted(files.keys() - same)] for files in snapshots]
+    tails = ["".join(map(encoded.get, path)) for path in paths]
+    if group_related and any(1 < count < len(snapshots) for count in counts.values()):
+        # Stable ties keep filename order. A small popular file can split two larger prefixes.
+        grouped = ["".join(encoded[item] for item in sorted(path, key=counts.get, reverse=True))
+                   for path in paths]
+        if prefix_bytes(grouped) < prefix_bytes(tails):
+            tails = grouped
+    return shared, tails

@@ -1,0 +1,102 @@
+{
+  "row-selection": {
+    "title": "List and mask for 16 queries",
+    "unit": "µs",
+    "labels": [
+      "Scan",
+      "Paired"
+    ],
+    "rows": [
+      [
+        "32,768 cells",
+        54.83,
+        26.26
+      ],
+      [
+        "131,072 cells",
+        198.87,
+        26.82
+      ],
+      [
+        "1,048,576 cells",
+        1031.71,
+        27.39
+      ]
+    ]
+  },
+  "kv-reads": {
+    "title": "Attention over 32,768 cells",
+    "unit": "µs",
+    "labels": [
+      "Control",
+      "Direct"
+    ],
+    "rows": [
+      [
+        "32 slices",
+        1074.09,
+        485.82
+      ],
+      [
+        "64 slices",
+        1664.97,
+        968.81
+      ],
+      [
+        "128 slices",
+        2814.7,
+        1988.03
+      ]
+    ]
+  },
+  "compiler": {
+    "title": "First-use work in the test",
+    "unit": "ms",
+    "labels": [
+      "Control",
+      "Reuse"
+    ],
+    "rows": [
+      [
+        "Shader compiler",
+        1678.7,
+        681.3
+      ],
+      [
+        "Pipeline creation",
+        7.2,
+        6.1
+      ]
+    ]
+  },
+  "file-prefixes": {
+    "title": "Distinct file prefixes",
+    "unit": "bytes",
+    "labels": [
+      "By name",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Two pairs",
+        32876,
+        16464
+      ],
+      [
+        "Three plus one",
+        32876,
+        16464
+      ],
+      [
+        "Overlapping sets",
+        16510,
+        16510
+      ],
+      [
+        "All different",
+        32876,
+        32876
+      ]
+    ]
+  }
+}

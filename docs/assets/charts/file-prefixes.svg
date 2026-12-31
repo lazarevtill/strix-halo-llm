@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="418" viewBox="0 0 448 418" role="img" aria-labelledby="t d">
+<title id="t">Distinct file prefixes (bytes)</title>
+<desc id="d">By name versus Grouped. Two pairs 32,876 vs 16,464. Three plus one 32,876 vs 16,464. Overlapping sets 16,510 vs 16,510. All different 32,876 vs 32,876.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Distinct file prefixes</text>
+<text x="432" y="27" text-anchor="end">bytes</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">By name</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Grouped</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">Two pairs</text>
+<text x="432" y="92" text-anchor="end">49.9% less</text>
+<rect x="16" y="102" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">32,876</text>
+<rect x="16" y="123" width="150.237" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">16,464</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">Three plus one</text>
+<text x="432" y="176" text-anchor="end">49.9% less</text>
+<rect x="16" y="186" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">32,876</text>
+<rect x="16" y="207" width="150.237" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">16,464</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">Overlapping sets</text>
+<text x="432" y="260" text-anchor="end">Unchanged</text>
+<rect x="16" y="270" width="150.657" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">16,510</text>
+<rect x="16" y="291" width="150.657" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">16,510</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">All different</text>
+<text x="432" y="344" text-anchor="end">Unchanged</text>
+<rect x="16" y="354" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">32,876</text>
+<rect x="16" y="375" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">32,876</text>
+</g>
+</svg>

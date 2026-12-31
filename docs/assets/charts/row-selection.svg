@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="334" viewBox="0 0 448 334" role="img" aria-labelledby="t d">
+<title id="t">List and mask for 16 queries (µs)</title>
+<desc id="d">Scan versus Paired. 32,768 cells 54.83 vs 26.26. 131,072 cells 198.87 vs 26.82. 1,048,576 cells 1,031.71 vs 27.39.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">List and mask for 16 queries</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Scan</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Paired</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">32,768 cells</text>
+<text x="432" y="92" text-anchor="end">52.1% less</text>
+<rect x="16" y="102" width="15.943" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">54.83</text>
+<rect x="16" y="123" width="7.636" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">26.26</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">131,072 cells</text>
+<text x="432" y="176" text-anchor="end">86.5% less</text>
+<rect x="16" y="186" width="57.827" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">198.87</text>
+<rect x="16" y="207" width="7.799" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">26.82</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">1,048,576 cells</text>
+<text x="432" y="260" text-anchor="end">97.3% less</text>
+<rect x="16" y="270" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">1,031.71</text>
+<rect x="16" y="291" width="7.964" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">27.39</text>
+</g>
+</svg>
