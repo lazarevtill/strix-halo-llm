@@ -4,7 +4,7 @@ order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
 description: "Keep stable prefixes intact, check token reuse and separate KV memory from host snapshots."
-keywords: "cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor TurboQuant Hadamard FP8"
+keywords: "cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
@@ -32,6 +32,32 @@ For performance measurements, collect [telemetry](GPU-MONITORING.md) for all pha
 | Reuse disappears after competing work | Test two sessions with distinct markers and no slot pinning | Check evictions, routing and checkpoint restoration |
 
 For Bifrost installations that require explicit passthrough, the tested provider used the header `x-bf-passthrough-extra-params: true`. Confirm gateway policy first. In OpenCode v1, model options carry extra settings. In v2, the model body carries them. Only forward fields supported by the intended route.
+
+## Share unchanged files across different agent tasks
+
+Two workers can review different versions of a project. For example, a test writer and a reviewer can share six headers while each sees a different `limits.h`. If that header comes first, the first changed token can end reuse for the rest of the prompt.
+
+The [snapshot helper](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/shared_context.py) separates identical files from the rest. It sorts only an unordered file mapping and emits one JSON pair per line. Run this example from `scripts` in a dispatcher that already holds the authorized snapshots.
+
+```python
+from shared_context import split_snapshots
+
+shared, tails = split_snapshots([
+    {"limits.h": "const int cap = 8;", "api.h": "void run();"},
+    {"api.h": "void run();", "limits.h": "const int cap = 12;"},
+])
+tasks = ["Test the cap.", "Review the new cap."]
+prompts = [shared + tail + task for tail, task in zip(tails, tasks)]
+```
+
+Each request still contains the complete files for its worker. A removed file stays absent, and each changed file appears once with its current content. Unchanged files form a common prefix even when their input order differs. This helps only if enough earlier tokens, the template and the underlying worker match. A recurrent cache may also need a checkpoint before the split.
+
+- Use a single authorized project and trust boundary. Never give a worker files outside its own permissions.
+- Keep system instructions and compatible tool schemas stable. Preserve ordered chat history, tool IDs and tool results. Never reorder a transcript to force a hit.
+- Put the role-specific question after the files when the task allows it. Send the full prompt on each request. The runtime determines which exact tokens it can reuse.
+- Test two and four overlapping requests. Move one changed file from the front to the middle and then to the end. Compare fresh tokens, elapsed time, copy events and exact answers against an uncached run. A response containing another worker's value fails the check.
+
+The helper runs locally with Python 3 and has no network or storage dependencies. Run `python scripts/test_shared_context.py` from the repository root. It does not alter client applications or enable persistent prompt caching.
 
 ## Measure reuse without hiding misses
 

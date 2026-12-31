@@ -18,6 +18,8 @@ Run commands from the repository root. For an offline documentation check, run `
 
 Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform drafts. The older launchers contain machine-specific assumptions. Inspect the printed arguments locally and use the [direct server recipe](../docs/INSTALL.md) for a loopback-only first launch.
 
+The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). The helper and its tests run offline.
+
 ## Preview a Windows command
 
 ```powershell

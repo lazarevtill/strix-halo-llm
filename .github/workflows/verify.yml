@@ -95,6 +95,7 @@ jobs:
         run: python evals/test-rescore.py
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
+          python scripts/test_shared_context.py
           python scripts/windows/halo-fair/test_offline.py
           python scripts/windows/halo-fair/experimental/bench/verify.py
 
