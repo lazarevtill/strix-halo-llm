@@ -2,6 +2,8 @@
 
 Keep one Pi RPC process alive for a developer working in one project with one set of permissions. Give independent tickets fresh sessions. Keep related follow-ups in their existing session. Use separate processes and profiles for parallel work or different users.
 
+For two to four fresh tickets with unordered files, [prepare a batch of snapshots](SNAPSHOTS.md) and bind one worker per ticket.
+
 ## Try the checks offline
 
 From the repository root, run `node scripts/pi/pi-jobs.test.mjs`. The tests use a fake client. They exercise session resets, changed files, ordered tool results, overlapping jobs, retries, timeouts and incomplete answers. No Pi installation or connection is needed.

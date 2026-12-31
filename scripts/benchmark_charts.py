@@ -161,6 +161,21 @@ def reused_rows():
     return rows
 
 
+def full_table_rows():
+    verify = runpy.run_path(str(BENCH / "gather-full-table/verify.py"))["verify"]
+    _, pairs = verify()
+    rows = []
+    for group, baseline, keys, width, mode, layout, before, after, *times in pairs:
+        if group == "larger":
+            if baseline != before or before != "tiled" or after != "reuse":
+                raise ValueError("Mismatched full-table paths")
+            label = "shared" if layout == "shared" else "separate"
+            rows.append([f"{width} {label} · {keys:,} keys", 100, round(100 - float(times[6]), 2)])
+    if len(pairs) != 45 or len(rows) != 6:
+        raise ValueError("Incomplete full-table comparison")
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -245,6 +260,8 @@ def charts():
                                labels=["Original", "Guarded"], rows=guarded_gather()),
         "gather-reuse": dict(title="Repeated rows in a graph", unit="% of baseline",
                              labels=["Baseline", "Probe"], rows=reused_rows()),
+        "gather-full-table": dict(title="4,194,304 backing rows", unit="% of tiled",
+                                  labels=["Tiled", "Check IDs"], rows=full_table_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

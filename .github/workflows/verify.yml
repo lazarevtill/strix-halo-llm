@@ -99,7 +99,9 @@ jobs:
       - name: rescore self-test
         run: python evals/test-rescore.py
       - name: Verify Pi session boundaries offline
-        run: node scripts/pi/pi-jobs.test.mjs
+        run: |
+          node scripts/pi/pi-jobs.test.mjs
+          node scripts/pi/pi-snapshots.test.mjs "$(python -c 'import sys; print(sys.executable)')"
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
           python scripts/test_shared_context.py
@@ -123,6 +125,7 @@ jobs:
           python -IB scripts/windows/halo-fair/experimental/bench/gather-heads/verify.py
           python -IB scripts/windows/halo-fair/experimental/bench/gather-heads-34/verify.py
           python -IB scripts/windows/halo-fair/experimental/bench/gather-reuse/verify.py --coverage
+          python -IB scripts/windows/halo-fair/experimental/bench/gather-full-table/verify.py --coverage
           python scripts/windows/halo-fair/experimental/bench/pooled-decode/verify.py
 
   powershell:

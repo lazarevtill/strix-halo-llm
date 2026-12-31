@@ -356,7 +356,7 @@ Each setting passed 29 graph checks. All 42 score arrays matched byte for byte. 
 
 ### When can agents share a score?
 
-**Check the packed table size first.** Both [row reuse experiments](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-reuse) need more than `floor(rows / 4) + 64` pooled keys. The shader accepts at most 1,048,640. At 4,194,304 backing rows those limits meet, so neither experiment can use the shortcut. Count the rows in the full tensor view, even when a request uses only a fraction of them.
+**Check the packed table size first.** The two earlier [row reuse experiments](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-reuse) need more than `floor(rows / 4) + 64` pooled keys. The shader accepts at most 1,048,640. At 4,194,304 backing rows those limits meet, so neither experiment can use the shortcut. Count the rows in the full tensor view, even when a request uses only a fraction of them. For that capacity see [the full-table comparison](#sharing-rows-in-a-full-table).
 
 On smaller tables, two agents can have different suffixes and still refer to the same physical rows in a shared prefix. The probe checks the live row IDs before reusing a score and applies each destination's own mask. Similar wording alone cannot establish that two rows are identical.
 
@@ -365,6 +365,28 @@ On smaller tables, two agents can have different suffixes and still refer to the
 The chart averages the two run orders. At four equal queries and 1,000,064 keys, graph time fell from 2.39 ms to 1.93 ms in the first pair and from 2.33 ms to 1.96 ms in the reverse pair. The short and uneven two-query cases kept their original routes. The small changes there show run variation.
 
 Separate histories can cost more. In the direct scoring test, four disjoint queries took **2.82% and 4.31% longer** with the probe. The two-query result changed direction between runs. For a mixed workload, check both layouts and measure reply time separately. The [paired data](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/gather-reuse/summary.csv) cover 32 synthetic comparisons. The [reproduction steps](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-reuse#reproduce-each-variant) include patches, replay checks and sensor records.
+
+### Sharing rows in a full table
+
+A [new experimental patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-full-table) checks physical row IDs even with **4,194,304 backing rows**. It can reuse a matching score and still apply each query’s own mask. It checks the current IDs again on replay. A similar question, a common topic or a different file with the same name gives no such guarantee.
+
+![At 135,168 cells per query, matching rows improved three and four shared queries. Two shared queries varied by run order. All separate layouts averaged more time.](assets/charts/gather-full-table.svg)
+
+The chart compares the same tiled kernel with and without row reuse. Each query has a nominal 135,168 cells. Shared histories still have private endings. Separate histories use 64 more active pools in total. Compare the two bars **within each row**. The chart reports graph time, including selection and attention. A key is a logical column, including padding. These counts do not describe a context window.
+
+| Queries | Shared, first order | Shared, reverse order | Separate, first order | Separate, reverse order |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 11.74% slower | 1.22% faster | 0.68% slower | 8.34% slower |
+| 3 | 9.55% faster | 6.30% faster | 1.42% slower | 0.50% faster |
+| 4 | 9.52% faster | 7.67% faster | 0.12% faster | 4.28% slower |
+
+**Start with three or four simultaneous queries that share many physical rows.** In a larger case with four queries and 1,000,064 pooled keys, graph time fell by 15.73% and 16.35%. For two queries or separate histories, keep the original path until a matched test shows a gain.
+
+Against the original kernel, **tiling and row reuse together** cut the four-query graph by 24.17% and 23.21% at 1,000,064 keys. An uneven pair at 250,432 keys took 5.73% and 3.11% longer. Across all 45 comparisons, 24 improved twice, five regressed twice and 16 tied or changed direction. Some shapes repeat.
+
+The [45 comparisons](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/gather-full-table/summary.csv) include standalone scorer tests. These compare tiling **and** row reuse against the original kernel. With four disjoint queries at 1,000,063 keys, time fell by 12.66% and 9.64%. Turning command replay off still saved 13.82% and 8.74%. Disjoint rows cannot share scores, so that result cannot be attributed to row matching.
+
+Run the [verification and rebuild steps](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-full-table#verify-and-rebuild-on-windows) before adapting the patch. The fixtures use synthetic data. Measure answer quality, first-token latency and total completion time separately before changing a server.
 
 ## CPU work per cache step
 

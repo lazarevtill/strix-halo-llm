@@ -714,6 +714,46 @@
       ]
     ]
   },
+  "gather-full-table": {
+    "title": "4,194,304 backing rows",
+    "unit": "% of tiled",
+    "labels": [
+      "Tiled",
+      "Check IDs"
+    ],
+    "rows": [
+      [
+        "2 shared · 67,648 keys",
+        100,
+        105.26
+      ],
+      [
+        "2 separate · 67,712 keys",
+        100,
+        104.51
+      ],
+      [
+        "3 shared · 101,440 keys",
+        100,
+        92.08
+      ],
+      [
+        "3 separate · 101,504 keys",
+        100,
+        100.46
+      ],
+      [
+        "4 shared · 135,232 keys",
+        100,
+        91.4
+      ],
+      [
+        "4 separate · 135,296 keys",
+        100,
+        102.08
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",

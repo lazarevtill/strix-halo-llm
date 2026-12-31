@@ -69,6 +69,7 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 | Packed Q5_1 rows | [Gather and score directly](gather/README.md) | 1,750.650 → 267.965 µs for the graph |
 | Three or four queries | [Reuse a key across four scoring heads](gather-heads/README.md) | 6.45% to 9.88% less graph time across both orders. Check two queries separately. |
 | Mixed query counts | [Keep the original loop for two queries](gather-heads-34/README.md) | All eight eligible layouts improved in both orders. Six controls kept the same route. |
+| Full table with shared and separate histories | [Check 4,194,304 backing rows](gather-full-table/README.md) | Includes 45 comparisons. At 135,168 cells per lane, three and four shared queries improved in both orders. Two shared queries varied. |
 | Shared physical rows | [Check row IDs on every replay](gather-reuse/README.md) | Three balanced graphs saved 10.77% to 17.59% on smaller tables. Both guards exclude 4,194,304 backing rows. |
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |
 

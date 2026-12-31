@@ -1,0 +1,370 @@
+{
+  "tree": "08b7996bf08dd9c0659f13f6bd2cb6e2636df612",
+  "base": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+  "before": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "c97904d68a1a6c2ddb4af09f14737755c7e3cbc260d1c3d8d9110a503be6ee6e",
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "d24711cec511c412e119f146614dfac5b3d80a92049469cbd315493331cdacce",
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "044742f251ab3aa9f44e6ee87ccdae7d49245a34b94f93d3cc2b0184c031d52b",
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "379ea0bd33a808ca711022c9db07d50cab45ee871472828d7c69ec1b1c52afb5",
+    "tests/test-backend-ops/fusion.cpp": "02755f353ebe81cdbd1b33f074d320e64cd51196fb5fa4abfe383945b4fb23f3",
+    "tests/test-backend-ops/common.cpp": "aaa78a3d01de48b857e5c8bc5f4515b32ff43123dbf5708c718ac71d86af8a8a"
+  },
+  "source": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "69d3f5355366747895c51effac987f5a53ab8a4d62022c04934760fe39047ec9",
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "d24711cec511c412e119f146614dfac5b3d80a92049469cbd315493331cdacce",
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "92c546aa50da278345c36980e4e99544b1d113da6092da0aceab500ce7a9895d",
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "379ea0bd33a808ca711022c9db07d50cab45ee871472828d7c69ec1b1c52afb5",
+    "tests/test-backend-ops/fusion.cpp": "0f2321198fe7659e7745c19ff66458084ded7f7391a9e26b63aa59ca290dc9e5",
+    "tests/test-backend-ops/common.cpp": "aaa78a3d01de48b857e5c8bc5f4515b32ff43123dbf5708c718ac71d86af8a8a"
+  },
+  "tool_sha256": {
+    "glslc.exe": "93898530ea4f2e809733ea8a839d09d4b947bd6e853c84670923ac4414f41eb3",
+    "spirv-val.exe": "556f42595acb5c144f94eb6c15f8e5b75b412bac7b326f828725b3368767afa7",
+    "spirv-dis.exe": "1848582c22f378a22c330cd8e4d9c97aeca1bd79c2b15a3a5e2eeb89dfa93d64",
+    "spirv-opt.exe": "ba03c9c7762a32155fd3800fef1a6cd8ca75b49e68f73e48bc96e1e911768f47",
+    "test-ops.exe": "e4152a5e4bd9c8022d62460c20d905ec1c7ece1a632bc4666f44df41fc68dd27",
+    "ggml-vulkan.dll": "6934e444f6ac7f6efbb50245d2c7e2d1619084d7c2c5c5adf2be49968ab44ade",
+    "stock.spv": "0989d1a0b04d881e16a5f90743bb85d9bb841568954200a2892656c6dc850569",
+    "heads.spv": "c10320ff97a6c808dc7560bae2383f6b29ad5d486818f40800aca546a937e211",
+    "mirror.spv": "73a0ba78fecd1d22d768ce730c95b09760041c0df775680bb0ab025d94b42d5c"
+  },
+  "rows": 4194304,
+  "series": [
+    "priority",
+    "compact",
+    "larger",
+    "picks",
+    "uncached",
+    "stress"
+  ],
+  "runs": [
+    {
+      "run": "scores-tiled",
+      "snapshot_adlx": 11,
+      "total_adlx": 11,
+      "total_windows": 9,
+      "start": 1798738588.203949,
+      "end": 1798738603.626265,
+      "adlx": 8,
+      "windows": 8
+    },
+    {
+      "run": "scores-reuse",
+      "snapshot_adlx": 10,
+      "total_adlx": 11,
+      "total_windows": 9,
+      "start": 1798738631.0282984,
+      "end": 1798738646.1886468,
+      "adlx": 8,
+      "windows": 7
+    },
+    {
+      "run": "graph-tiled",
+      "snapshot_adlx": 9,
+      "total_adlx": 9,
+      "total_windows": 8,
+      "start": 1798738673.5373065,
+      "end": 1798738685.4792194,
+      "adlx": 6,
+      "windows": 6
+    },
+    {
+      "run": "graph-reuse",
+      "snapshot_adlx": 9,
+      "total_adlx": 9,
+      "total_windows": 7,
+      "start": 1798738712.6819782,
+      "end": 1798738723.952148,
+      "adlx": 6,
+      "windows": 6
+    },
+    {
+      "run": "scores-base",
+      "snapshot_adlx": 11,
+      "total_adlx": 11,
+      "total_windows": 9,
+      "start": 1798738751.2804427,
+      "end": 1798738766.5143158,
+      "adlx": 8,
+      "windows": 7
+    },
+    {
+      "run": "graph-base",
+      "snapshot_adlx": 8,
+      "total_adlx": 8,
+      "total_windows": 7,
+      "start": 1798738793.7616243,
+      "end": 1798738804.095027,
+      "adlx": 6,
+      "windows": 5
+    },
+    {
+      "run": "priority1-tiled",
+      "snapshot_adlx": 23,
+      "total_adlx": 23,
+      "total_windows": 21,
+      "start": 1798738919.9992213,
+      "end": 1798738960.8432925,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "priority2-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798738986.71929,
+      "end": 1798739027.5461187,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "priority3-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739053.0693421,
+      "end": 1798739093.8491747,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "priority4-tiled",
+      "snapshot_adlx": 25,
+      "total_adlx": 25,
+      "total_windows": 21,
+      "start": 1798739125.4228578,
+      "end": 1798739166.2387333,
+      "adlx": 21,
+      "windows": 19
+    },
+    {
+      "run": "compact1-tiled",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739500.1472254,
+      "end": 1798739540.4386852,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "compact2-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739565.9014683,
+      "end": 1798739606.0771601,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "compact3-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739631.5159383,
+      "end": 1798739671.7591913,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "compact4-tiled",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739697.3787053,
+      "end": 1798739737.5765815,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "larger1-tiled",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739773.1540217,
+      "end": 1798739813.5403473,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "larger2-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739839.1255813,
+      "end": 1798739879.5915093,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "larger3-reuse",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739905.380768,
+      "end": 1798739946.0150814,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "larger4-tiled",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798739971.6992736,
+      "end": 1798740012.1279228,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "picks1-base",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742257.8328128,
+      "end": 1798742325.936213,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "picks2-reuse",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742352.3161104,
+      "end": 1798742420.0791504,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "picks3-reuse",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742446.0474107,
+      "end": 1798742513.5192091,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "picks4-base",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742539.156754,
+      "end": 1798742606.746588,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "uncached1-base",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742661.065558,
+      "end": 1798742728.3827863,
+      "adlx": 33,
+      "windows": 31
+    },
+    {
+      "run": "uncached2-reuse",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742754.2123847,
+      "end": 1798742821.9363804,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "uncached3-reuse",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 31,
+      "start": 1798742847.9175546,
+      "end": 1798742915.5912151,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "uncached4-base",
+      "snapshot_adlx": 36,
+      "total_adlx": 36,
+      "total_windows": 32,
+      "start": 1798742941.9444017,
+      "end": 1798743009.5123749,
+      "adlx": 33,
+      "windows": 30
+    },
+    {
+      "run": "stress1-base",
+      "snapshot_adlx": 26,
+      "total_adlx": 26,
+      "total_windows": 24,
+      "start": 1798743118.6896307,
+      "end": 1798743167.074554,
+      "adlx": 24,
+      "windows": 23
+    },
+    {
+      "run": "stress2-reuse",
+      "snapshot_adlx": 26,
+      "total_adlx": 26,
+      "total_windows": 24,
+      "start": 1798743193.7821295,
+      "end": 1798743242.3368938,
+      "adlx": 24,
+      "windows": 22
+    },
+    {
+      "run": "stress3-reuse",
+      "snapshot_adlx": 26,
+      "total_adlx": 26,
+      "total_windows": 24,
+      "start": 1798743268.0629435,
+      "end": 1798743316.7543175,
+      "adlx": 24,
+      "windows": 22
+    },
+    {
+      "run": "stress4-base",
+      "snapshot_adlx": 26,
+      "total_adlx": 26,
+      "total_windows": 24,
+      "start": 1798743343.1593046,
+      "end": 1798743391.822926,
+      "adlx": 24,
+      "windows": 22
+    }
+  ],
+  "sensors": {
+    "driver": "32.0.32031.5009",
+    "interval_s": 2,
+    "memory_start_delay_s": 0.49,
+    "collector": {
+      "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+      "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+      "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+    }
+  },
+  "continuity": {
+    "priority": true,
+    "compact": true,
+    "larger": true,
+    "picks": true,
+    "uncached": true,
+    "stress": true
+  },
+  "sha256": {
+    "adlx.csv": "9e3cdd7a151bdd58887319a6f8d203ae76a17283f0086a8b16149b0ccf4108ff",
+    "memory.csv": "c2ca9a0318ec024cefbfba7afdce855c8210f4fc557b9849e4b78ddd55acd755",
+    "checks.csv": "aa5547b475fd26fb402ebcfd8f31413c6d56d7e1f887de64d1be08b7c0d2653f",
+    "timings.csv": "0b49bc1f09ab662a5727b289568e866b460ba980cd71baf1f76669ebe51e5366",
+    "summary.csv": "87da76e871d628d04e96830d71b190f88cfe88d9e458fb16fd998084f5291ca0",
+    "README.md": "6178b65a474ba442a317e7bd5c721b8823d2b6067644d339cbb49ed3bad474a5",
+    "full-table.patch": "e9afdad09ce039900d911168dd371124b493be63ac1062999134de55fc75435c",
+    ".gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9"
+  }
+}

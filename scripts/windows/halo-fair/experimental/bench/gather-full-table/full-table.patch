@@ -1,0 +1,225 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14662,9 +14662,8 @@
+     vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
+     const bool heads = ctx->device->pipeline_lightning_indexer_heads &&
+                        pc.n_tokens >= 2 && pc.n_tokens <= 4 && pc.n_keys >= 32768 && pc.n_keys <= 1048640;
+-    // A dimensional screen only. Every reuse decision checks the live row IDs in the shader.
+-    const bool mirror = heads && ctx->device->pipeline_lightning_indexer_mirror && pc.n_keys > pc.n_rows/4 + 64 &&
+-                        (pc.n_tokens != 2 || uint64_t(pc.n_keys) * 8 >= uint64_t(pc.n_rows) * 3);
++    // Capacity is not an overlap hint. All decisions use live ID bytes.
++    const bool mirror = heads && ctx->device->pipeline_lightning_indexer_mirror;
+     if (heads) {
+         pipe = mirror ? ctx->device->pipeline_lightning_indexer_mirror : ctx->device->pipeline_lightning_indexer_heads;
+     }
+@@ -14675,7 +14674,7 @@
+     if (trace) {
+         static thread_local uint32_t prev_keys = 0, prev_tokens = 0;
+         if (prev_keys != pc.n_keys || prev_tokens != pc.n_tokens) {
+-            GGML_LOG_INFO("ggml_vulkan: gather_route keys=%u tokens=%u heads=%u mirror=%u\n", pc.n_keys, pc.n_tokens, unsigned(heads), unsigned(mirror));
++            GGML_LOG_INFO("ggml_vulkan: gather_route keys=%u tokens=%u heads=%u mirror=%u rows=%u\n", pc.n_keys, pc.n_tokens, unsigned(heads), unsigned(mirror), pc.n_rows);
+             prev_keys = pc.n_keys;
+             prev_tokens = pc.n_tokens;
+         }
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+@@ -30,10 +30,7 @@
+ shared f16vec4 q_tile[4 * 4 * 32];
+ #ifdef GATHER_MIRROR
+ // Uniform, bounded predictor. Only the per-column ID comparisons below authorize reuse.
+-uint mirror_probe(uint target, uint radius, uint first, uint shift) {
+-    const uint pos = target + radius - 3u;
+-    if (pos >= n_keys) return n_keys;
+-    const uint id = rows[id_offset + pos];
++uint mirror_probe(uint pos, uint id, uint radius, uint first, uint shift) {
+     if (id >= n_rows || id < first) return n_keys;
+     const uint delta = id - first;
+     const uint back = delta >> shift;
+@@ -45,20 +42,32 @@
+     return start;
+ }
+ 
++uint mirror_side(uint target, uint first, uint shift) {
++    const uint pos = target + 125u;
++    if (pos >= n_keys) return n_keys;
++    return mirror_probe(pos, rows[id_offset + pos], 128u, first, shift);
++}
++
+ uvec3 mirror_starts() {
++    // Check one anchor first. The centre probe also covers a skewed pair plus two short tails.
++    // An anchor miss simply scores every column. Shared memory still meets the same barrier.
++    const uint radius = n_tokens == 4u ? 512u : 128u;
++    const uint pos = n_keys / (n_tokens == 3u ? 3u : 2u) + radius - 3u;
++    if (pos >= n_keys) return uvec3(n_keys);
+     const uint first = rows[id_offset];
++    const uint id = rows[id_offset + pos];
++    if (first >= n_rows || id >= n_rows || id < first || id - first > 4u * (2u * radius - 3u)) {
++        return uvec3(n_keys);
++    }
+     const uint next_id = rows[id_offset + 1u];
+-    if (first >= n_rows || next_id >= n_rows || next_id <= first) return uvec3(n_keys);
++    if (next_id >= n_rows || next_id <= first) return uvec3(n_keys);
+     const uint spacing = next_id - first;
+     if (spacing != 1u && spacing != 4u) return uvec3(n_keys);
+     const uint shift = spacing == 4u ? 2u : 0u;
+-    if (n_tokens == 2u) {
+-        return uvec3(mirror_probe(n_keys / 2u, 128u, first, shift), n_keys, n_keys);
+-    }
+-    const uint x = mirror_probe(n_tokens == 3u ? n_keys / 3u : n_keys / 4u, 128u, first, shift);
+-    const uint y = n_tokens == 3u ? mirror_probe(2u * n_keys / 3u, 128u, first, shift)
+-                                  : mirror_probe(n_keys / 2u, 512u, first, shift);
+-    const uint z = n_tokens == 4u ? mirror_probe(3u * n_keys / 4u, 128u, first, shift) : n_keys;
++    const uint x = mirror_probe(pos, id, radius, first, shift);
++    if (x == n_keys || n_tokens == 2u) return uvec3(x, n_keys, n_keys);
++    const uint y = mirror_side(n_tokens == 3u ? 2u * n_keys / 3u : n_keys / 4u, first, shift);
++    const uint z = n_tokens == 4u ? mirror_side(3u * n_keys / 4u, first, shift) : n_keys;
+     const uint a = min(x, y);
+     const uint b = max(x, y);
+     const uint c = min(b, z);
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4457,24 +4457,28 @@
+     std::vector<ggml_tensor *> fusion_test_nodes() override { return {scores, rows, answer}; }
+     double max_err(ggml_backend_t) override { return 5e-4; }
+ 
+-    // A final invalid sentinel and padding occupy nine pooled columns.
++    // Paired shapes have aligned active pool counts and a full sentinel block.
++    bool paired() const { return keys >= 32832 && keys <= 135296; }
++    int64_t live() const { return keys - (paired() ? 64 : 9); }
+     int64_t boundary(int64_t i) const {
+-        if (!skew) return (keys-9)*i/width;
++        if (paired() || keys == 250176) return live()*i/width + (skew && i == 1 ? 1 : 0);
++        if (!skew) return (live())*i/width;
+         if (keys == 500864 && width == 4) {
+             const int64_t limits[] = {0,250000,500000,500427,500855};
+             return limits[i];
+         }
+         GGML_ASSERT(width == 2 && (keys == 312512 || keys == 250432));
+-        return i == 0 ? 0 : i == 2 ? keys-9 : (keys == 312512 ? 250001 : 250103);
+-    }
+-    int64_t forks() const { return skew && width == 4 ? 2 : width; }
++        return i == 0 ? 0 : i == 2 ? live() : (keys == 312512 ? 250001 : 250103);
++    }
++    int64_t forks() const { return keys == 500864 ? 2 : width; }
+     int64_t shared() const {
++        if (paired() && !skew) return boundary(1)-192;
+         if (keys <= 262208) return 0;
+         return std::min(boundary(1), boundary(forks())-boundary(forks()-1))-192;
+     }
+-    int64_t physical_keys() const { return keys-9-(forks()-1)*shared(); }
++    int64_t physical_keys() const { return live()-(forks()-1)*shared(); }
+     int64_t physical(int64_t p) const {
+-        if (p >= keys-9) return 0;
++        if (p >= live()) return 0;
+         int64_t j = 0;
+         while (p >= boundary(j+1)) ++j;
+         const int64_t local = p-boundary(j);
+@@ -4533,14 +4537,15 @@
+ 
+     ggml_tensor * build_graph(ggml_context * ctx) override {
+         auto * query = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, 128, 4, width);
+-        auto * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 128, 4*physical_keys());
++        auto * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, 4194304);
++        auto * view_k = ggml_view_2d(ctx, cache, 128, cache->ne[1], cache->nb[1], ggml_row_size(cache->type, 128));
+         auto * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys);
+         auto * mask = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys, width);
+         ggml_set_name(query,"score_q");
+         ggml_set_name(cache,"pool_k");
+         ggml_set_name(ids,"pool_end");
+         ggml_set_name(mask,"visible");
+-        auto * gathered = ggml_get_rows(ctx,cache,ids);
++        auto * gathered = ggml_get_rows(ctx,view_k,ids);
+         auto * packed = ggml_reshape_3d(ctx,gathered,128,1,keys);
+         auto * weight = ggml_fill(ctx,ggml_new_tensor_2d(ctx,GGML_TYPE_F32,4,width),0.25f);
+         scores = ggml_lightning_indexer(ctx,query,packed,weight,mask);
+@@ -4576,15 +4581,15 @@
+             if (t->view_src || t->op != GGML_OP_NONE) continue;
+             auto named = [&](const char * s) { return std::strcmp(t->name,s)==0; };
+             if (named("pool_k")) {
+-                // 4 rows per pool, 4 Q5_1 blocks per row. The final row contains
++                // 4 rows per pool, 8 Q5_1 blocks per row. The second half of row 4 contains
+                 // four 5-bit digits. All arithmetic is exactly representable in F32.
+-                GGML_ASSERT(ggml_nbytes(t) == size_t(384*physical_keys()));
++                GGML_ASSERT(ggml_nbytes(t) == size_t(768*int64_t(1048576)));
+                 const int64_t chunk = 2048;
+-                std::vector<uint8_t> buf(384*chunk);
+-                for (int64_t off = 0; off < physical_keys(); off += chunk) {
+-                    const int64_t len = std::min(chunk,physical_keys()-off);
++                std::vector<uint8_t> buf(768*chunk);
++                for (int64_t off = 0; off < int64_t(1048576); off += chunk) {
++                    const int64_t len = std::min(chunk,int64_t(1048576)-off);
+                     for (int64_t i = 0; i < len; ++i) {
+-                        uint8_t * block = buf.data()+i*384+3*96;
++                        uint8_t * block = buf.data()+i*768+7*96;
+                         const ggml_fp16_t scale = ggml_fp32_to_fp16(1.0f);
+                         std::memcpy(block,&scale,sizeof(scale));
+                         // One nonzero product per half-precision vec4 dot, then F32 reduction.
+@@ -4595,7 +4600,7 @@
+                             block[8+4*j] = uint8_t(digit&15);
+                         }
+                     }
+-                    ggml_backend_tensor_set(t,buf.data(),size_t(off)*384,size_t(len)*384);
++                    ggml_backend_tensor_set(t,buf.data(),size_t(off)*768,size_t(len)*768);
+                 }
+             } else if (named("pool_end") || named("pool_cells") || named("tail")) {
+                 std::vector<int32_t> data(ggml_nelements(t));
+@@ -4695,7 +4700,7 @@
+         if (mode == 1) {
+             q = ggml_view_3d(ctx, q, 128, 4, nb, q->nb[1], q->nb[2], 64 * sizeof(float));
+         }
+-        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, mode >= 11 ? keys : std::min<int64_t>(keys, 262144) * 4);
++        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, 4194304);
+         ggml_set_name(cache, "cache");
+         const size_t pitch = mode == 5 ? 188 : cache->nb[1];
+         ggml_tensor * k = ggml_view_2d(ctx, cache, 128, cache->ne[1], pitch, ggml_row_size(cache->type, 128));
+@@ -4751,6 +4756,12 @@
+                 }
+                 const size_t chunk = data.size() * sizeof(uint32_t);
+                 for (size_t offset = 0; offset < ggml_nbytes(t); offset += chunk) {
++                    // Each selected half-row has a unique packed word across the full table.
++                    if (mode != 5) {
++                        for (size_t j = 0; j < data.size(); j += 48) {
++                            data[j + 26] = uint32_t(offset / 192 + j / 48) * 0x9e3779b1u;
++                        }
++                    }
+                     ggml_backend_tensor_set(t, data.data(), offset, std::min(chunk, ggml_nbytes(t) - offset));
+                 }
+             } else if (strcmp(t->name, "query") == 0) {
+@@ -4762,7 +4773,7 @@
+             } else if (strcmp(t->name, "ids") == 0) {
+                 std::vector<int32_t> ids(ggml_nelements(t));
+                 for (int64_t i = 0; i < keys; ++i) {
+-                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * ((mode == 1 ? ((i * 13) % keys) : i) % std::min<int64_t>(keys, 262144)) + 3);
++                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * ((mode == 1 ? ((i * 13) % keys) : i) % std::min<int64_t>(keys, 1048576)) + 3);
+                 }
+                 if (mode == 6) {
+                     ids[0] = 1;
+@@ -4797,7 +4808,7 @@
+                 const int64_t r = i - start(j);
+                 const bool hit = phase == 0 || phase == 4 ||
+                                  (phase == 2 && r+192 < start(1) && r%5 != 1) || (phase == 3 && r == 0);
+-                ids[i] = int32_t(hit ? r : i);
++                ids[i] = mode == 12 ? int32_t(4194304 - keys + i) : int32_t(hit ? r : i);
+                 for (int64_t q = 0; q < nb; ++q) {
+                     const bool dead = (phase == 4 && q == 1) || ((i + 7*q + phase) % 19 == 0);
+                     const float bias = (i+q)%3 == 0 ? -0.0f : float((i + 17*q + phase)%31 - 15)/256.0f;
+@@ -4873,6 +4884,19 @@
+     cases.emplace_back(new test_pooled_decode(500864,4,true));
+     cases.emplace_back(new test_pooled_decode(750016,3,false));
+     cases.emplace_back(new test_pooled_decode(1000064,4,false));
++    cases.emplace_back(new test_pooled_decode(32832,2,false));
++    cases.emplace_back(new test_pooled_decode(32896,2,true));
++    cases.emplace_back(new test_pooled_decode(49216,3,false));
++    cases.emplace_back(new test_pooled_decode(49280,3,true));
++    cases.emplace_back(new test_pooled_decode(65600,4,false));
++    cases.emplace_back(new test_pooled_decode(65664,4,true));
++    cases.emplace_back(new test_pooled_decode(67648,2,false));
++    cases.emplace_back(new test_pooled_decode(67712,2,true));
++    cases.emplace_back(new test_pooled_decode(101440,3,false));
++    cases.emplace_back(new test_pooled_decode(101504,3,true));
++    cases.emplace_back(new test_pooled_decode(135232,4,false));
++    cases.emplace_back(new test_pooled_decode(135296,4,true));
++    cases.emplace_back(new test_pooled_decode(250176,4,true));
+ }
+ 
+ void add_eval_cases_fusion(std::vector<std::unique_ptr<test_case>> & test_cases) {
