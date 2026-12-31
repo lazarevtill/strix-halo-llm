@@ -67,9 +67,26 @@ def charts():
                  if op == "cross" and q == 2]
     host = runpy.run_path(str(BENCH / "compact/verify.py"))["verify"]()
     prefill = runpy.run_path(str(BENCH / "prefill/verify.py"))["results"]()
+    selection = runpy.run_path(str(BENCH / "topk-masked/verify.py"))["results"]()
+    pooled = runpy.run_path(str(BENCH / "pooled-decode/verify.py"))["results"]()
+    long_graph, short_graph = [], []
+    for (keys, n, skew), values in sorted(pooled.items()):
+        label = "One query" if n == 1 else f"{n} equal shares"
+        if skew:
+            label = f"One long + {n - 1} short"
+        rows = short_graph if keys == 8192 else long_graph
+        rows.append([label, *(float(round(t, 2)) for t in values)])
+    masked = [[f"{n} rows, {label}", *(float(round(t, 2)) for t in selection[262144, n, pattern])]
+              for n in (2, 4) for pattern, label in ((0, "dense"), (1, "separate"), (5, "interleaved"))]
     compact = [[f"{n} active slot" + ("s" if n > 1 else ""), *host[4194304, 1, n, 131073, 131073, 4]]
                for n in (1, 2, 4)]
     return {
+        "pooled-long": dict(title="One million cache cells", unit="µs",
+                            labels=["Control", "Gather build"], rows=long_graph),
+        "pooled-short": dict(title="About 33K cache cells", unit="µs",
+                             labels=["Control", "Gather build"], rows=short_graph),
+        "masked-selection": dict(title="Select 512 of 262,144 scores", unit="µs",
+                                 labels=["Original", "Mask check"], rows=masked),
         **{f"prefill-{keys}": dict(title=f"Prompt scoring at {keys:,} keys", unit="µs",
                                     labels=["Separate", "Tile of 8"],
                                     rows=[[f"{q} queries", float(round(a, 2)), float(round(b, 2))]

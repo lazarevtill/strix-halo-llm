@@ -1,0 +1,80 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1124,2 +1124,3 @@
+     vk_pipeline pipeline_topk_f32[num_topk_pipelines];
++    vk_pipeline pipeline_topk_masked_f32;
+     vk_pipeline pipeline_topk_radix_f32;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4936,2 +4936,11 @@
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_nary_search_f32_len, topk_nary_search_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2}, 1, true, true, device->subgroup_size);
++                if (BLOCK_SIZE == 1024 && device->subgroup_size == 64 && device->uma && device->architecture == AMD_RDNA3) {
++                    const char * option = getenv("GGML_VK_TOPK_MASKED");
++                    if (option && strcmp(option, "1") == 0) {
++                        ggml_vk_create_pipeline2(device, device->pipeline_topk_masked_f32, "topk_nary_masked_1024",
++                            topk_nary_masked_f32_len, topk_nary_masked_f32_data, "main", 2, sizeof(vk_op_topk_push_constants),
++                            {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2},
++                            1, true, true, device->subgroup_size);
++                    }
++                }
+             } else if (2 * sizeof(int) * BLOCK_SIZE <= device->properties.limits.maxComputeSharedMemorySize) {
+@@ -15990,2 +15999,14 @@
+ 
++        if (k == 512 && nrows >= 2 && nrows <= 4 && ncols > 8192u*nrows &&
++            pipeline->wg_denoms[0] == 1024 && ctx->device->pipeline_topk_masked_f32) {
++            pipeline = ctx->device->pipeline_topk_masked_f32;
++        }
++        if (!done_one_iter && k == 512 && nrows >= 1 && nrows <= 5 && ncols > 8192u*nrows) {
++            static const bool trace = getenv("GGML_VK_TOPK_MASKED_TRACE") != nullptr;
++            static thread_local bool seen[6] = {};
++            if (trace && !seen[nrows]) {
++                seen[nrows] = true;
++                GGML_LOG_INFO("ggml_vulkan: topk route=%s rows=%u cols=%u\n", pipeline->name.c_str(), nrows, ncols);
++            }
++        }
+         vk_op_topk_push_constants pc2 = pc;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -912,2 +912,3 @@
+     string_to_spv("topk_nary_search_f32", "topk_nary_search.comp", {{"A_TYPE", "float"}});
++    string_to_spv("topk_nary_masked_f32", "topk_nary_search.comp", {{"A_TYPE", "float"}, {"DETECT_MASKED_TILE", "1"}});
+     string_to_spv("topk_radix_select_f32", "topk_radix_select.comp", {{"A_TYPE", "float"}});
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+@@ -76,2 +76,15 @@
+     }
++#ifdef DETECT_MASKED_TILE
++    // Reuse histogram storage before its first clear. Never count padding.
++    const bool probe = p.k == 512u && p.nrows >= 2u && p.nrows <= 4u &&
++                       p.orig_ncols > 8192u * p.nrows && BLOCK_SIZE == 1024 &&
++                       SUBGROUP_SIZE == 64 && gl_SubgroupSize == 64u && gl_NumSubgroups == 16u &&
++                       gl_WorkGroupID.x < p.ncols_input / uint(BLOCK_SIZE);
++    if (probe) {
++        const int above = subgroupAdd(int(uint(dst_row[tid].y) != 0xff800000u));
++        if (gl_SubgroupInvocationID == 0u) {
++            counts[gl_SubgroupID] = above;
++        }
++    }
++#endif
+     barrier();
+@@ -114,2 +127,16 @@
+ 
++#ifdef DETECT_MASKED_TILE
++        if (probe) {
++            // Every full subgroup sees all 16 counts and the same sum.
++            const int n = gl_SubgroupInvocationID < gl_NumSubgroups ? counts[gl_SubgroupInvocationID] : 0;
++            const uint above = uint(subgroupAdd(n));
++            if (above < p.k) {
++                // The kth value must be -inf. Keep the original handling of
++                // the values above the threshold and the ties at the end.
++                range_min = f2ui(uintBitsToFloat(0xff800000u));
++                total = above;
++                mask = 0;
++            }
++        }
++#endif
+         while (mask != 0) {

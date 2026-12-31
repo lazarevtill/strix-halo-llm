@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -21,6 +21,8 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
+| Running a lookup beside a long history | [Pooled decode](#one-long-history-alongside-short-requests) in microseconds | Total visible cells and wait for the shorter job |
+| Choosing top scores | [Masked top-k selection](#selecting-scores-with-independent-histories) in microseconds | Dense, separate or interleaved visibility |
 | Loading a large prompt | [Wide query batches](#prompt-scoring-at-larger-batch-sizes) in microseconds | Batch width, key count and cost at 256 queries |
 | CPU time preparing each cache step | [Compact bookkeeping](#cpu-work-per-cache-step) in microseconds | Active slots, resident rows and time spent outside the GPU |
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
@@ -171,6 +173,20 @@ The [direct gather records](https://github.com/lazarevtill/strix-halo-llm/tree/m
 
 **Use the [layout guard](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-guard) when building the server.** A row pitch or starting offset that splits a 24-byte block can change which bytes the shader reads. The guard keeps these layouts on the original path. All ten extra cases matched across three libraries and the guarded build matched the original 23 fingerprints. A separate three-way replay isolated the 188-byte pitch. Only the previous library fused it. The guarded library correctly kept the standard gather. The timing table predates the guard.
 
+## One long history alongside short requests
+
+**With one long history and one short neighbor, the gather build cut GPU time from 1,847 to 460 µs.** With three short neighbors it took 764 µs, down from 2,038 µs. These are synthetic graph times. They cover row gathering, scoring, selection, packing, indexed attention and synchronization. They exclude other layers, prompt processing and time in the server queue.
+
+![At roughly one million cache cells, elapsed time fell by 80% for one query and 63% for one long query with three short neighbors.](assets/charts/pooled-long.svg)
+
+The long query can see 1,000,415 cache cells. Each additional short query can see about 1,280 of its own cells. The equal-share cases split about one million cells across the whole group. Four queries here do not represent four million cells.
+
+![At roughly 33,000 cells in total, the gather build saved 14.5% to 19.5% across one to four queries.](assets/charts/pooled-short.svg)
+
+The same optimization helped less with shorter histories. To check whether it helps your application, replay a real file review alongside a short lookup and measure [first output and stalls](BENCHMARKS.md#check-whether-a-short-request-can-get-through).
+
+Both builds matched CPU scores and selected rows for all 11 layouts. Attention outputs passed the numerical tolerance check. Each bar averages two processes. We ran the control first and last, with the two candidate runs between them. This compares builds. The [test patch and 44 timings](../scripts/windows/halo-fair/experimental/bench/pooled-decode/README.md) include per-layout monitoring and reproduction steps.
+
 ## When a smaller tile loses
 
 ![At two queries a smaller tile cut time by 30% at 32,768 keys but cost 14% at both larger sizes.](assets/charts/short-indexer.svg)
@@ -187,13 +203,23 @@ The three GPU charts above use two passes per setting on a Windows Radeon 8060S.
 
 ## Prompt scoring at larger batch sizes
 
-At 262,144 pooled keys, a tile of eight cut scoring time by **65.4% for eight queries** and **34.1% for 64**. At 256 queries the saving fell to 2.6%. With 32,768 keys, the same 256-query operation took **57.7% longer**. Leave the wide path off unless a replay of your batch sizes shows an improvement.
+At 262,144 pooled keys, a tile of eight cut scoring time by **65.4% for eight queries** and **34.1% for 64**. At 256 queries the saving fell to 2.6%. With 32,768 keys, the same 256-query operation took **57.7% longer**. Leave `GGML_VK_INDEXER_PREFILL` unset unless a replay of your batch sizes shows an improvement.
 
 ![With 32,768 keys an eight-query tile saved time through 64 queries. At 256 it cost 57.7% more.](assets/charts/prefill-32768.svg)
 
 ![With 262,144 keys the time saving fell from 65.4% at eight queries to 2.6% at 256.](assets/charts/prefill-262144.svg)
 
 Each bar averages two runs of one graph. All three paths matched on 29 shapes. The [fixture and full table](../scripts/windows/halo-fair/experimental/bench/prefill/README.md) cover the 16-query tile, a four-query control, 131,072 keys and the sensor records. The results measure the gather and scoring operations. Check end-to-end prompt latency separately.
+
+## Selecting scores with independent histories
+
+Two queries can see the same rows of a cache or entirely different rows. When a 1,024-value tile has fewer than 512 eligible scores, the cutoff for its top 512 entries is already known. The shader skips the histogram rounds and keeps the original ordering for ties. Counting eligible values still takes time.
+
+![With separate spans of 262,144 scores, the extra test saved 45% at two rows and 64% at four. With dense rows it cost about 11%.](assets/charts/masked-selection.svg)
+
+A separate span is one contiguous visible range per query. Two interleaved rows keep exactly half the values per tile, so the shortcut misses. Four interleaved rows keep one quarter and benefit. The number of clients alone cannot predict the outcome.
+
+The [masked top-k experiment](../scripts/windows/halo-fair/experimental/bench/topk-masked/README.md) includes all 56 timings and 80 CPU comparisons. Each bar is the mean of two processes per setting. The original order matched on the 37 cases checked for it. Keep `GGML_VK_TOPK_MASKED` unset until a representative request replay shows a benefit.
 
 ## CPU work per cache step
 

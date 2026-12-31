@@ -66,6 +66,21 @@ Use actual token counts. A request can finish early, and a shorter answer can ch
 3. Start a long prompt after a second stream emits visible text. Repeat in reverse order, then add two independent streams. Change the expected value in each task and verify every answer. Check how long the arriving job waits and whether the active stream stalls.
 4. Compare request IDs, slot occupancy and completed request counts with the planned workload. Mark the run as shared if another request overlaps, even when the client's own trace looks clean. Keep that result as a load observation and repeat the controlled comparison on a quiet server.
 
+### Check whether a short request can get through
+
+Keep one answer streaming. Start a large file review and a small lookup close together. Record which slot each request received and when both prompts first made progress. Repeat with the slots reversed. A queue that always starts at the lowest slot can make either task look fast by accident.
+
+| Question | What to compare |
+| --- | --- |
+| Does the lookup wait behind the review? | First useful output for each slot order |
+| Does the running answer freeze? | Longest gap between visible fragments during the overlap |
+| Can repeated lookups starve the review? | Completed prompt tokens over time as new lookups arrive |
+| Did the group finish sooner? | Time from first submission to last correct answer |
+
+Run the same cases with the original policy and the candidate. Reverse the test order on the next pass. Show the first run after startup separately. A limit on the number of times a short request goes first can protect the long request. It does not bound seconds spent on each batch.
+
+The [llama.cpp stall report](https://github.com/ggml-org/llama.cpp/issues/29175) describes one implementation. [Sarathi-Serve](https://arxiv.org/abs/2403.02310) and [research on fairness in chunked prefill](https://arxiv.org/abs/2606.09061) describe scheduling trade-offs. Measure them on your own runtime before choosing a batch size.
+
 ## Calculate TPS
 
 Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. The fields start blank. Enter one measured run for each combination of slot count and window size. The calculator runs in your browser and sends no requests to an inference server.

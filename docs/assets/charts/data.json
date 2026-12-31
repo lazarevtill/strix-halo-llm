@@ -1,4 +1,119 @@
 {
+  "pooled-long": {
+    "title": "One million cache cells",
+    "unit": "µs",
+    "labels": [
+      "Control",
+      "Gather build"
+    ],
+    "rows": [
+      [
+        "One query",
+        1729.58,
+        338.76
+      ],
+      [
+        "2 equal shares",
+        1852.46,
+        459.81
+      ],
+      [
+        "3 equal shares",
+        1915.64,
+        643.81
+      ],
+      [
+        "4 equal shares",
+        2019.72,
+        758.16
+      ],
+      [
+        "One long + 1 short",
+        1846.98,
+        459.56
+      ],
+      [
+        "One long + 2 short",
+        1980.18,
+        649.8
+      ],
+      [
+        "One long + 3 short",
+        2038.28,
+        763.58
+      ]
+    ]
+  },
+  "pooled-short": {
+    "title": "About 33K cache cells",
+    "unit": "µs",
+    "labels": [
+      "Control",
+      "Gather build"
+    ],
+    "rows": [
+      [
+        "One query",
+        115.94,
+        95.03
+      ],
+      [
+        "2 equal shares",
+        132.92,
+        106.99
+      ],
+      [
+        "3 equal shares",
+        138.79,
+        116.48
+      ],
+      [
+        "4 equal shares",
+        139.13,
+        118.94
+      ]
+    ]
+  },
+  "masked-selection": {
+    "title": "Select 512 of 262,144 scores",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Mask check"
+    ],
+    "rows": [
+      [
+        "2 rows, dense",
+        99.06,
+        110.14
+      ],
+      [
+        "2 rows, separate",
+        156.74,
+        86.3
+      ],
+      [
+        "2 rows, interleaved",
+        83.78,
+        92.6
+      ],
+      [
+        "4 rows, dense",
+        164.16,
+        182.1
+      ],
+      [
+        "4 rows, separate",
+        330.88,
+        120.14
+      ],
+      [
+        "4 rows, interleaved",
+        237.9,
+        130.8
+      ]
+    ]
+  },
   "prefill-32768": {
     "title": "Prompt scoring at 32,768 keys",
     "unit": "µs",

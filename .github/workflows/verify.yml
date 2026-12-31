@@ -105,6 +105,8 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/gather-guard/verify.py --base scripts/windows/halo-fair
           python scripts/windows/halo-fair/experimental/bench/compact/verify.py
           python scripts/windows/halo-fair/experimental/bench/prefill/verify.py
+          python scripts/windows/halo-fair/experimental/bench/topk-masked/verify.py
+          python scripts/windows/halo-fair/experimental/bench/pooled-decode/verify.py
 
   powershell:
     name: PowerShell 5.1 parse

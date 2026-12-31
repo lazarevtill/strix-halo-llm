@@ -1,0 +1,109 @@
+diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
+--- a/tests/test-backend-ops/other.cpp
++++ b/tests/test-backend-ops/other.cpp
+@@ -3,2 +3,4 @@
+ #include <algorithm>
++#include <cmath>
++#include <cstdio>
+ #include <cstdlib>
+@@ -3952,3 +3954,93 @@
+ 
++// Long pooled rows with contiguous per-sequence visibility and masked controls.
++struct test_top_k_masked_tiles : public test_top_k {
++    const int pattern;
++
++    test_top_k_masked_tiles(int64_t cols, int64_t rows, int pattern)
++        : test_top_k(GGML_TYPE_F32, {cols, rows, 1, 1}, 512, true), pattern(pattern) {}
++
++    std::string op_desc(ggml_tensor *) override { return "TOP_K_MASKED_TILES"; }
++
++    std::string vars() override {
++        return "cols=" + std::to_string(ne[0]) + ",rows=" + std::to_string(ne[1]) + ",pattern=" + std::to_string(pattern);
++    }
++
++    void initialize_tensors(ggml_context * ctx) override {
++        for (ggml_tensor * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx, t)) {
++            if (t != input) {
++                ggml_backend_tensor_memset(t, 0, 0, ggml_nbytes(t));
++                continue;
++            }
++            for (int64_t r = 0; r < ne[1]; ++r) {
++                std::vector<float> row(ne[0], -INFINITY);
++                const int64_t begin = ne[0] * r / ne[1], end = ne[0] * (r + 1) / ne[1];
++                for (int64_t i = 0; i < ne[0]; ++i) {
++                    bool live = false;
++                    switch (pattern) {
++                        case 0: live = true; break;
++                        case 1: live = i >= begin && i < end; break;
++                        case 2: break;
++                        case 3: live = i % 1024 == (r * 341) % 1024; break;
++                        case 4: live = i >= begin && i < begin + 511; break;
++                        case 5: live = i % ne[1] == r; break;
++                        case 6: live = i >= begin && i < end && i % 3; break;
++                        case 7: live = i >= begin && i < begin + 512; break;
++                        case 8: live = i >= begin && i < begin + 513; break;
++                    }
++                    if (live) {
++                        const uint32_t v = uint32_t(i * 1103515245u + r * 12345u);
++                        row[i] = pattern == 6 ? ((v & 1u) ? -0.0f : 0.0f) : float(v % 8191u) / 64.0f;
++                    }
++                }
++                ggml_backend_tensor_set(t, row.data(), r * t->nb[1], row.size() * sizeof(float));
++            }
++        }
++    }
++
++    double err(const float * a, const float * b, size_t n) override {
++        GGML_ASSERT(n == (size_t) (ne[1] * k));
++        uint64_t tag = 14695981039346656037ull;
++        for (size_t i = 0; i < n; ++i) {
++            GGML_ASSERT(a[i] >= 0 && a[i] < ne[0] && b[i] >= 0 && b[i] < ne[0]);
++            tag = (tag ^ uint32_t(a[i])) * 1099511628211ull;
++        }
++        fprintf(stderr, "TOP_K_MASKED_TILES %s ordered=%016llx\n", vars().c_str(), (unsigned long long) tag);
++        // Upstream compares selected score multisets and rejects duplicate indices.
++        return test_top_k::err(a, b, n);
++    }
++};
++
++static void add_masked_tiles(std::vector<std::unique_ptr<test_case>> & out, bool perf) {
++    auto add = [&](int64_t cols, int64_t rows, int pattern) {
++        out.emplace_back(new test_top_k_masked_tiles(cols, rows, pattern));
++    };
++    if (perf) {
++        for (int rows : {1, 2, 4}) {
++            for (int pattern : {0, 1, 2, 5}) {
++                add(262144, rows, pattern);
++            }
++        }
++        add(524288, 2, 1);
++        add(1048576, 4, 1);
++        return;
++    }
++    for (int rows : {2, 3, 4}) {
++        for (int pattern = 0; pattern <= 8; ++pattern) {
++            add(65599, rows, pattern);
++        }
++        add(8192 * rows, rows, 1);     // radix when the sparse switch is enabled
++        add(8192 * rows + 1, rows, 1); // first n-ary width above the crossover
++        add(262144, rows, 1);
++    }
++    add(262144, 1, 1); // outside the row-count guard
++    add(262144, 5, 1);
++    add(524288, 2, 1);
++    add(1048576, 4, 1);
++}
++
+ void add_eval_cases_other(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_TOPK_MASKED_PROBES")) {
++        add_masked_tiles(test_cases, false);
++        return;
++    }
+ 
+@@ -5037,2 +5129,6 @@
+ void add_perf_cases_other(std::vector<std::unique_ptr<test_case>> & test_cases) {
++    if (std::getenv("HALO_TOPK_MASKED_PROBES")) {
++        add_masked_tiles(test_cases, true);
++        return;
++    }
+ 

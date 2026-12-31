@@ -1,0 +1,242 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "interval_s": 2,
+  "source": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "server": "132a0a38913ba48eb3ab6b3dc48cf7610e7eb40e",
+    "fixture": "8d85c3ec4cc8ae9edf8b687ca3427ba9af2b0640",
+    "patches": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660",
+      "experimental/bench/gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+      "experimental/bench/compact/compact.patch": "669db149ff1525f19648fc17ffa55a8ff9043acfe0ac436239f71d1689e24bdb",
+      "experimental/bench/gather-guard/gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+      "masked-topk.patch": "d07593a6da826925583b20f7cba435297873a5d860d5f974d5362b62613d4a2a",
+      "experimental/bench/gather/fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8",
+      "experimental/bench/gather-guard/gather-guard-fixture.patch": "719039a7125117950ad4b4fa1304f770fb4ca243a9c9b825dc4532ab63bd171d",
+      "masked-topk-fixture.patch": "63ed6485a1b0813366ef87391415ddb21d3a9009a57985d18103c76438e922b2"
+    }
+  },
+  "binaries": {
+    "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+    "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+    "ggml-vulkan.dll": "25ab97e08b5f2f43d96fbca24f689ba896205267bcfbde515996fc6011960991",
+    "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+    "test-ops.exe": "eacff487903366dffa81fb22741b22433f485554e87f6573623dd8fae7858c99"
+  },
+  "modules": {
+    "stock": {
+      "digest": "1820a70077c1a031d2375dde3896d00624d8c712f623f345bf4319e3e2d8ef42",
+      "barriers": 9,
+      "atomics": 1,
+      "sums": 0
+    },
+    "default": {
+      "digest": "1820a70077c1a031d2375dde3896d00624d8c712f623f345bf4319e3e2d8ef42",
+      "barriers": 9,
+      "atomics": 1,
+      "sums": 0
+    },
+    "masked": {
+      "digest": "a291c7f5e9a90b81aba1da2ee5b2993c39d1b0d222c87e57f86df5c4705b94ca",
+      "barriers": 9,
+      "atomics": 1,
+      "sums": 2
+    },
+    "default-1024": {
+      "digest": "e7845bdb01fc77821a48af0ab2f2649f9b5dc7b1851c307318eeeb57917d10a2",
+      "barriers": 9,
+      "atomics": 1,
+      "sums": 0
+    },
+    "masked-1024": {
+      "digest": "fc6fc9710763926585742650a7a1830176163500f13185f80403c45fb77e0640",
+      "barriers": 9,
+      "atomics": 1,
+      "sums": 2
+    }
+  },
+  "runs": {
+    "test-01-off": {
+      "start": 1798699966.8793917,
+      "end": 1798699968.2107894,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "off",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_TOPK_MASKED_TRACE": "1"
+      },
+      "dispatch": {
+        "1": "topk_f32_10",
+        "2": "topk_f32_10",
+        "3": "topk_f32_10",
+        "4": "topk_f32_10",
+        "5": "topk_f32_10"
+      }
+    },
+    "test-02-on": {
+      "start": 1798699989.735983,
+      "end": 1798699990.7127166,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "on",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_TOPK_MASKED_TRACE": "1",
+        "GGML_VK_TOPK_MASKED": "1"
+      },
+      "dispatch": {
+        "1": "topk_f32_10",
+        "2": "topk_nary_masked_1024",
+        "3": "topk_nary_masked_1024",
+        "4": "topk_nary_masked_1024",
+        "5": "topk_f32_10"
+      }
+    },
+    "perf-03-off": {
+      "start": 1798700021.575673,
+      "end": 1798700046.5367663,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 15,
+      "adlx_in_window": 12,
+      "memory": 13,
+      "memory_in_window": 12,
+      "mode": "perf",
+      "arm": "off",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1"
+      },
+      "dispatch": {}
+    },
+    "perf-04-on": {
+      "start": 1798700068.5390565,
+      "end": 1798700088.2282789,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 9,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "on",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_TOPK_MASKED": "1"
+      },
+      "dispatch": {}
+    },
+    "perf-05-on": {
+      "start": 1798700109.8333426,
+      "end": 1798700129.4685996,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 9,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "on",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_TOPK_MASKED": "1"
+      },
+      "dispatch": {}
+    },
+    "perf-06-off": {
+      "start": 1798700151.0325127,
+      "end": 1798700176.021818,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 15,
+      "adlx_in_window": 12,
+      "memory": 13,
+      "memory_in_window": 12,
+      "mode": "perf",
+      "arm": "off",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_TOPK_MASKED_PROBES": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_INDEXER_GATHER": "1"
+      },
+      "dispatch": {}
+    }
+  },
+  "sha256": {
+    "timings.csv": "e4ae9649a6fa30d495d9b4081b275830203527088e341ee5598a8ebc3b2b3bcc",
+    "checks.csv": "31a939d0cddeb44f6861d4fc6ce52e906ba41bc4cfdf6e8e7384b9ef26516616",
+    "adlx.csv": "505bda89095ac7a879e8b9ce4e3a8cead9fb5137ca0ad0ae566789137f8d07c9",
+    "memory.csv": "a1df083749483ded3bdb5b5857225936d2dc9e56664a45c71b371c8f977c4328"
+  },
+  "recorders": {
+    "trial": "eb4a899f059f3d410a4f7857760535461110f78fc2328f1fd89d36c3b0eb4691",
+    "monitor": "54d567e28e0e098f2957d32691bd3decd0f8814808a565953430eba4e1981024",
+    "build": "81dc49bc8615a7784301c30a7f9b0785a44381c6e6d23bedc7a5d2d4f0c94b5b"
+  },
+  "driver": "32.0.32031.5009",
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  }
+}

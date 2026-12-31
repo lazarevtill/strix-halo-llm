@@ -116,6 +116,14 @@ For tasks with the same owner, workspace and permissions, use one running job pe
 
 Test two tasks that require different file reads. A cache hit is useful only if both tasks retrieve the right file. Check that the second request contains none of the first file's private contents.
 
+To test a strict caller, put a unique ticket in each task file and ask the worker to read it. Require one line with exactly two words, the ticket and its status. Keep the expected pair in the test harness. Check each field, the exact line and any ticket that belongs to another worker separately. A correct status with an extra explanation still fails an exact parser.
+
+### Count background calls during an edit
+
+Keep automatic titles and other helpers enabled. Capture the time each request starts and ends. Compare peak outstanding API calls with the number of active server slots. A single coding job can submit several calls, and queued calls still add to the user's wait.
+
+If you tune a title limit, hold the coding settings fixed. Check the resulting file bytes, run the project test and read the title. Compare total job time and generated tokens for each client count. A faster title can coincide with a slower edit.
+
 ## Reuse a stable Codex setup
 
 For independent tasks under one user and permission set, keep the working directory, project instructions, tool definitions and [Codex home](https://developers.openai.com/codex/config-advanced/) stable. A new temporary path embedded near the start of the prompt can invalidate everything after it. Keep each user's credentials and history separate.

@@ -1,0 +1,631 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "driver": "32.0.32031.5009",
+  "interval_s": 2,
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "source": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "control": "953dfad64d8fd45d02f1f5a41f604222c2a56cb9",
+    "server": "08b7996bf08dd9c0659f13f6bd2cb6e2636df612",
+    "fixture": "1cd3fd6104356054321a79f60de145821f1e9ad0",
+    "patches": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660",
+      "experimental/bench/gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+      "experimental/bench/compact/compact.patch": "669db149ff1525f19648fc17ffa55a8ff9043acfe0ac436239f71d1689e24bdb",
+      "experimental/bench/gather-guard/gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+      "pooled-decode.patch": "1ad09db2d807303314e18a89bcbed0059faba5c170dd258d559ce4565ae309f4"
+    }
+  },
+  "binaries": {
+    "control": {
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-vulkan.dll": "77500fe829a3f653ff9372b7235747d50d91de2003012da46f866b57a9e77719",
+      "test-ops.exe": "20f0057b26e168ee7a1662ab74a27367e0fe412e343c11b87f1c9e014c3e9cde"
+    },
+    "candidate": {
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-vulkan.dll": "9a1d8143168ce507aca574a2869d891ed94beed0e8235d618b3624abd4b50cbe",
+      "test-ops.exe": "20f0057b26e168ee7a1662ab74a27367e0fe412e343c11b87f1c9e014c3e9cde"
+    }
+  },
+  "recorders": {
+    "trial": "1daa893ef0e211aea285c8d2f5bdcc57ed09b6419993fbb40adb3fe597639145",
+    "analysis": "de15bcfb73b9f9c2d0e1fa5949bdcec5da253bbac7804a2abd4db829d2e31a4d",
+    "build": "f818042eb3f87f3f318290c84f9fc521662d159936445b0de85d6d18ab33503c"
+  },
+  "layouts": {
+    "keys=8192,width=1,skew=0": {
+      "keys": 8192,
+      "width": 1,
+      "skew": false,
+      "pools_per_query": [
+        8183
+      ],
+      "visible_cells": [
+        32735
+      ],
+      "selected_cells": [
+        2051
+      ],
+      "padded_slots": [
+        253
+      ],
+      "tail_cells": [
+        3
+      ],
+      "boundaries": [
+        0,
+        8183
+      ],
+      "attn_kv_capacity_per_tensor": 33024,
+      "score_cells": 8192,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250112,width=1,skew=0": {
+      "keys": 250112,
+      "width": 1,
+      "skew": false,
+      "pools_per_query": [
+        250103
+      ],
+      "visible_cells": [
+        1000415
+      ],
+      "selected_cells": [
+        2051
+      ],
+      "padded_slots": [
+        253
+      ],
+      "tail_cells": [
+        3
+      ],
+      "boundaries": [
+        0,
+        250103
+      ],
+      "attn_kv_capacity_per_tensor": 1000704,
+      "score_cells": 250112,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=8192,width=2,skew=0": {
+      "keys": 8192,
+      "width": 2,
+      "skew": false,
+      "pools_per_query": [
+        4091,
+        4092
+      ],
+      "visible_cells": [
+        16367,
+        16368
+      ],
+      "selected_cells": [
+        2051,
+        2048
+      ],
+      "padded_slots": [
+        253,
+        256
+      ],
+      "tail_cells": [
+        3,
+        0
+      ],
+      "boundaries": [
+        0,
+        4091,
+        8183
+      ],
+      "attn_kv_capacity_per_tensor": 33024,
+      "score_cells": 16384,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250112,width=2,skew=0": {
+      "keys": 250112,
+      "width": 2,
+      "skew": false,
+      "pools_per_query": [
+        125051,
+        125052
+      ],
+      "visible_cells": [
+        500207,
+        500208
+      ],
+      "selected_cells": [
+        2051,
+        2048
+      ],
+      "padded_slots": [
+        253,
+        256
+      ],
+      "tail_cells": [
+        3,
+        0
+      ],
+      "boundaries": [
+        0,
+        125051,
+        250103
+      ],
+      "attn_kv_capacity_per_tensor": 1000704,
+      "score_cells": 500224,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250432,width=2,skew=1": {
+      "keys": 250432,
+      "width": 2,
+      "skew": true,
+      "pools_per_query": [
+        250103,
+        320
+      ],
+      "visible_cells": [
+        1000415,
+        1280
+      ],
+      "selected_cells": [
+        2051,
+        1280
+      ],
+      "padded_slots": [
+        253,
+        1024
+      ],
+      "tail_cells": [
+        3,
+        0
+      ],
+      "boundaries": [
+        0,
+        250103,
+        250423
+      ],
+      "attn_kv_capacity_per_tensor": 1001984,
+      "score_cells": 500864,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=8192,width=3,skew=0": {
+      "keys": 8192,
+      "width": 3,
+      "skew": false,
+      "pools_per_query": [
+        2727,
+        2728,
+        2728
+      ],
+      "visible_cells": [
+        10911,
+        10912,
+        10913
+      ],
+      "selected_cells": [
+        2051,
+        2048,
+        2049
+      ],
+      "padded_slots": [
+        253,
+        256,
+        255
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1
+      ],
+      "boundaries": [
+        0,
+        2727,
+        5455,
+        8183
+      ],
+      "attn_kv_capacity_per_tensor": 33024,
+      "score_cells": 24576,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250112,width=3,skew=0": {
+      "keys": 250112,
+      "width": 3,
+      "skew": false,
+      "pools_per_query": [
+        83367,
+        83368,
+        83368
+      ],
+      "visible_cells": [
+        333471,
+        333472,
+        333473
+      ],
+      "selected_cells": [
+        2051,
+        2048,
+        2049
+      ],
+      "padded_slots": [
+        253,
+        256,
+        255
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1
+      ],
+      "boundaries": [
+        0,
+        83367,
+        166735,
+        250103
+      ],
+      "attn_kv_capacity_per_tensor": 1000704,
+      "score_cells": 750336,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250752,width=3,skew=1": {
+      "keys": 250752,
+      "width": 3,
+      "skew": true,
+      "pools_per_query": [
+        250103,
+        320,
+        320
+      ],
+      "visible_cells": [
+        1000415,
+        1280,
+        1281
+      ],
+      "selected_cells": [
+        2051,
+        1280,
+        1281
+      ],
+      "padded_slots": [
+        253,
+        1024,
+        1023
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1
+      ],
+      "boundaries": [
+        0,
+        250103,
+        250423,
+        250743
+      ],
+      "attn_kv_capacity_per_tensor": 1003264,
+      "score_cells": 752256,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=8192,width=4,skew=0": {
+      "keys": 8192,
+      "width": 4,
+      "skew": false,
+      "pools_per_query": [
+        2045,
+        2046,
+        2046,
+        2046
+      ],
+      "visible_cells": [
+        8183,
+        8184,
+        8185,
+        8186
+      ],
+      "selected_cells": [
+        2051,
+        2048,
+        2049,
+        2050
+      ],
+      "padded_slots": [
+        253,
+        256,
+        255,
+        254
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "boundaries": [
+        0,
+        2045,
+        4091,
+        6137,
+        8183
+      ],
+      "attn_kv_capacity_per_tensor": 33024,
+      "score_cells": 32768,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=250112,width=4,skew=0": {
+      "keys": 250112,
+      "width": 4,
+      "skew": false,
+      "pools_per_query": [
+        62525,
+        62526,
+        62526,
+        62526
+      ],
+      "visible_cells": [
+        250103,
+        250104,
+        250105,
+        250106
+      ],
+      "selected_cells": [
+        2051,
+        2048,
+        2049,
+        2050
+      ],
+      "padded_slots": [
+        253,
+        256,
+        255,
+        254
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "boundaries": [
+        0,
+        62525,
+        125051,
+        187577,
+        250103
+      ],
+      "attn_kv_capacity_per_tensor": 1000704,
+      "score_cells": 1000448,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    },
+    "keys=251072,width=4,skew=1": {
+      "keys": 251072,
+      "width": 4,
+      "skew": true,
+      "pools_per_query": [
+        250103,
+        320,
+        320,
+        320
+      ],
+      "visible_cells": [
+        1000415,
+        1280,
+        1281,
+        1282
+      ],
+      "selected_cells": [
+        2051,
+        1280,
+        1281,
+        1282
+      ],
+      "padded_slots": [
+        253,
+        1024,
+        1023,
+        1022
+      ],
+      "tail_cells": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "boundaries": [
+        0,
+        250103,
+        250423,
+        250743,
+        251063
+      ],
+      "attn_kv_capacity_per_tensor": 1004544,
+      "score_cells": 1004288,
+      "head_dim": 128,
+      "query_heads": 4,
+      "kv_heads": 1,
+      "pool_size": 4,
+      "top_k": 512
+    }
+  },
+  "runs": {
+    "test-01-control": {
+      "start": 1798701676.3085854,
+      "end": 1798701679.7028823,
+      "mode": "test",
+      "arm": "control",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "dispatch": [],
+      "adlx": 5,
+      "adlx_in_window": 2,
+      "memory": 4,
+      "memory_in_window": 2
+    },
+    "test-02-candidate": {
+      "start": 1798701719.3162034,
+      "end": 1798701722.4797351,
+      "mode": "test",
+      "arm": "candidate",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "dispatch": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "adlx": 4,
+      "adlx_in_window": 2,
+      "memory": 4,
+      "memory_in_window": 2
+    },
+    "perf-03-control": {
+      "start": 1798701761.4065704,
+      "end": 1798701834.3425477,
+      "mode": "perf",
+      "arm": "control",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "dispatch": [],
+      "adlx": 41,
+      "adlx_in_window": 37,
+      "memory": 33,
+      "memory_in_window": 31
+    },
+    "perf-04-candidate": {
+      "start": 1798701861.4068356,
+      "end": 1798701934.1621053,
+      "mode": "perf",
+      "arm": "candidate",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1"
+      },
+      "dispatch": [],
+      "adlx": 38,
+      "adlx_in_window": 36,
+      "memory": 36,
+      "memory_in_window": 34
+    },
+    "perf-05-candidate": {
+      "start": 1798701961.197932,
+      "end": 1798702034.0347457,
+      "mode": "perf",
+      "arm": "candidate",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1"
+      },
+      "dispatch": [],
+      "adlx": 38,
+      "adlx_in_window": 36,
+      "memory": 36,
+      "memory_in_window": 34
+    },
+    "perf-06-control": {
+      "start": 1798702060.0563636,
+      "end": 1798702132.9067788,
+      "mode": "perf",
+      "arm": "control",
+      "rc": 0,
+      "stale": 0,
+      "overlap": 0,
+      "other_gpu_entries": 9,
+      "env": {
+        "HALO_POOLED_DECODE": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "dispatch": [],
+      "adlx": 38,
+      "adlx_in_window": 36,
+      "memory": 33,
+      "memory_in_window": 31
+    }
+  },
+  "sha256": {
+    "adlx.csv": "637dc54cec50992755fab3d83f557cea48a1fd1b3013fbd65b7d09c4a3e58df5",
+    "memory.csv": "e023d154c11e2db8feb19089904112b4c675d5deebb66b60b1d114f790a77971",
+    "checks.csv": "d1960afd5d3ecf36a9ba868bbbd24ea5073033c4445a4ef5dc8476eca48dcc27",
+    "timings.csv": "217d99cfcda893cb31dd3c962aa34262a4b12e1641c458a40a9a4764929e91eb"
+  }
+}
