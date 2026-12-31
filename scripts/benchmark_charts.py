@@ -20,11 +20,15 @@ def file_cases():
     overlap = [{"api.h": str(i % 2) * 8192, "edit": str(i)} for i in range(4)]
     for worker in overlap[:3]:
         worker["note"] = "x"
+    edits = [dict(f) for f in pairs]
+    for worker in edits[:3]:
+        worker["note"] = "x"
     for label, snapshots in [
         ("Two pairs", pairs),
         ("Three plus one", [{**f, "lib.h": str(int(i == 3)) * 8192}
                             for i, f in enumerate(pairs)]),
         ("Overlapping sets", overlap),
+        ("Edits before the library", edits),
         ("All different", [{"a.h": str(i), "lib.h": str(i) * 8192} for i in range(4)]),
     ]:
         costs = []

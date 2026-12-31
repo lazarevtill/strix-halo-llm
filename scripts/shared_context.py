@@ -1,5 +1,6 @@
 """Render an unordered, authorized snapshot before each worker's complete changed files."""
 from collections import Counter
+from itertools import combinations
 import json
 
 
@@ -17,6 +18,39 @@ def prefix_bytes(blocks):
                 size += len(line.encode("utf-8")) + 1
             node = node[line]
     return size
+
+
+def _related_paths(paths, encoded):
+    # At a binary split, each common record saves one more copy. Evaluate all
+    # 15 nonempty subsets for four jobs. Sort by snapshot to keep ties stable.
+    ids = sorted(range(len(paths)), key=paths.__getitem__)
+    files = [set(path) for path in paths]
+    sizes = {item: len(text.encode("utf-8")) for item, text in encoded.items()}
+    plans = {}
+    for width in range(1, len(paths) + 1):
+        for group in combinations(ids, width):
+            common = set.intersection(*(files[i] for i in group))
+            saved, children = 0, ()
+            for n in range(1, width):
+                for left in combinations(group[1:], n):
+                    right = tuple(i for i in group if i not in left)
+                    gain = plans[left][0] + plans[right][0]
+                    if not children or gain > saved:
+                        saved, children = gain, (left, right)
+            if children:
+                saved += sum(sizes[item] for item in common)
+            plans[group] = saved, common, children
+
+    ordered = [[] for _ in paths]
+    pending = [(tuple(ids), set())]
+    while pending:
+        group, prefix = pending.pop()
+        _, shared, children = plans[group]
+        added = sorted(shared - prefix)
+        for i in group:
+            ordered[i].extend(added)
+        pending.extend((child, shared) for child in children)
+    return ordered
 
 
 def split_snapshots(snapshots, *, group_related=False):
@@ -38,9 +72,10 @@ def split_snapshots(snapshots, *, group_related=False):
     paths = [[(name, files[name]) for name in sorted(files.keys() - same)] for files in snapshots]
     tails = ["".join(map(encoded.get, path)) for path in paths]
     if group_related and any(1 < count < len(snapshots) for count in counts.values()):
-        # Stable ties keep filename order. A small popular file can split two larger prefixes.
-        grouped = ["".join(encoded[item] for item in sorted(path, key=counts.get, reverse=True))
-                   for path in paths]
+        # Keep the frequency heuristic beyond four workers to bound the subset search.
+        ordered = (_related_paths(paths, encoded) if len(paths) <= 4 else
+                   [sorted(path, key=counts.get, reverse=True) for path in paths])
+        grouped = ["".join(map(encoded.get, path)) for path in ordered]
         if prefix_bytes(grouped) < prefix_bytes(tails):
             tails = grouped
     return shared, tails

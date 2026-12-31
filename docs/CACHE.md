@@ -89,11 +89,13 @@ assert common == ""
 assert len(set(tails)) == 4
 ```
 
-The helper counts exact filename and content pairs. It tries the most widely shared files first, breaking ties by filename. It keeps the new order only when it reduces the estimated bytes in the tree of complete file records. This avoids splitting a large shared prefix just to move a small popular file forward. Omit `group_related` to keep the original filename order.
+With up to four workers, the helper checks every way to group them. Each group starts with its identical filename and content pairs. Every split saves another copy of those shared records. The helper picks the grouping with the fewest distinct UTF-8 bytes across complete record prefixes. A tie with filename order keeps that order.
+
+For larger batches it tries the most widely shared records first and keeps that order only if it saves bytes. Omit `group_related` for filename order within the common prefix and each worker’s remaining files.
 
 Every worker still receives its full current snapshot. A shared prefix can avoid repeated processing on a compatible server. It cannot reduce upload size. Similar wording alone is insufficient. Preserve the order of tool calls, chat history, ranked evidence and anything else where sequence carries meaning.
 
-See [the four-worker comparison](RESULTS.md#four-workers-with-different-files), including the case where a popular note makes the first attempt worse. For background, compare [how vLLM links cache blocks](https://docs.vllm.ai/en/latest/design/prefix_caching/) with [SGLang's prefix-aware scheduling](https://arxiv.org/html/2312.07104v2). These are separate implementations. Check token counts and actual cache hits on your own server.
+See [the four-worker comparison](RESULTS.md#four-workers-with-different-files), including the case where a small shared note breaks a longer prefix. For background, compare [how vLLM links cache blocks](https://docs.vllm.ai/en/latest/design/prefix_caching/) with [SGLang's prefix-aware scheduling](https://arxiv.org/html/2312.07104v2). These are separate implementations. Check token counts and actual cache hits on your own server.
 
 ### Check what the server actually sees
 

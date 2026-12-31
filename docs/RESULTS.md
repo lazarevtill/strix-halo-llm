@@ -33,16 +33,17 @@ Run `python scripts/benchmark_charts.py --check` to compare the charts with the 
 
 **In the two-pair fixture, grouping reduced distinct file-prefix bytes by 49.9%.** All four workers still receive exactly the same files as before. This offline test counts the UTF-8 bytes of each complete serialized record once for each distinct preceding path. It measures the opportunity for reuse. Actual cache hits also depend on tokenization, slot state and timing.
 
-![Grouped file order saves nearly half of distinct record bytes for two pairs and for three workers sharing one file. The other cases tie.](assets/charts/file-prefixes.svg)
+![Grouping saves nearly half of distinct record bytes in three examples. Overlapping sets save 14 bytes. Fully distinct files tie.](assets/charts/file-prefixes.svg)
 
-| Four-worker input | Filename order, bytes | Guarded order, bytes |
+| Four-worker input | Filename order, bytes | Grouped order, bytes |
 | --- | ---: | ---: |
 | Two pairs, one library version per pair | 32,876 | 16,464 |
 | Three share one version, one differs | 32,876 | 16,464 |
-| Two pairs with a note shared by three workers | 16,510 | 16,510 |
+| Library first, then edits and a shared note | 16,510 | 16,496 |
+| Edits first, then the library and a shared note | 32,918 | 16,492 |
 | Every version differs | 32,876 | 32,876 |
 
-In the overlap case, moving the note first raised the count to **24,688 bytes**. The helper retained filename order. The guard compares two orders and can miss a better third option. No inference server runs during this test.
+A short note shared by three workers can split a pair that shares a much larger library. In the edits-first example, the [previous frequency rule](https://github.com/lazarevtill/strix-halo-llm/blob/92634c7a4d0ae64b44e556efccb27cf297d59ce5/scripts/shared_context.py) produced **24,684 bytes**. Checking every grouping brings that down to **16,492 bytes**. Both versions preserve all four inputs. No inference server runs during this test.
 
 [Try the helper](CACHE.md#group-related-workers-in-one-project) with an unordered snapshot from one authorized project. Then [grade streamed tool arguments](BENCHMARKS.md#check-one-tool-call-per-worker) for all four requests.
 

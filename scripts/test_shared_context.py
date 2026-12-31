@@ -1,4 +1,5 @@
 from shared_context import prefix_bytes, split_snapshots
+from itertools import permutations, product
 import json
 import unittest
 
@@ -44,7 +45,39 @@ class SnapshotTest(unittest.TestCase):
         files = [{"api.h": str(i % 2) * 8192, "edit": str(i)} for i in range(4)]
         for worker in files[:3]:
             worker["note"] = "x"
-        self.assertEqual(split_snapshots(files, group_related=True), split_snapshots(files))
+        _, tails = split_snapshots(files, group_related=True)
+        self.assertTrue(all(t.startswith('["api.h"') for t in tails))
+        self.assertLess(prefix_bytes(tails), prefix_bytes(split_snapshots(files)[1]))
+
+    def test_best_complete_file_prefixes(self):
+        # Filename order separates every job. Frequency alone splits a large pair.
+        files = [{"a": str(i), "lib": "本" * 64 if i % 2 else "x" * 96} for i in range(4)]
+        for f in files[:3]:
+            f["b"] = "shared"
+        for batch in (files[:3], files, [files[0], files[0], files[1], {}]):
+            possibilities = [
+                list(permutations(json.dumps(pair, ensure_ascii=False) + "\n"
+                                  for pair in sorted(f.items()))) for f in batch
+            ]
+            expected = min(prefix_bytes(map("".join, order)) for order in product(*possibilities))
+            shared, tails = split_snapshots(batch, group_related=True)
+            self.assertEqual(prefix_bytes([shared + t for t in tails]), expected)
+            for fileset, tail in zip(batch, tails):
+                records = list(map(json.loads, (shared + tail).split("\n")[:-1]))
+                self.assertEqual(len(records), len(fileset))
+                self.assertEqual(dict(records), fileset)
+            for order in permutations(range(len(batch))):
+                shuffled = [batch[i] for i in order]
+                self.assertEqual(split_snapshots(shuffled, group_related=True),
+                                 (shared, [tails[i] for i in order]))
+
+    def test_larger_batch_preserves_fallback_and_filename_ties(self):
+        batch = [{"a": str(i), "b": str(i % 2)} for i in range(5)]
+        _, tails = split_snapshots(batch, group_related=True)
+        self.assertTrue(all(t.startswith('["b"') for t in tails))
+        different = [{"a": str(i), "b": str(i + 1)} for i in range(4)]
+        self.assertEqual(split_snapshots(different, group_related=True),
+                         split_snapshots(different))
 
     def test_only_complete_prefix_records_reuse_bytes(self):
         a, b = '["a", "é\u2028"]\n', '["b", "v"]\n'
