@@ -8,6 +8,8 @@ Read the operating rules before running commands. Check the installed binary hel
 
 - [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Why use Halo Fair](https://strix.lazarev.cloud/BUILD.html#why-use-halo-fair) - Compare stock and custom scheduling, platform requirements and trade-offs.
+- [Experimental prefix scheduling and Vulkan results](https://strix.lazarev.cloud/RESULTS.html#experimental-prefix-and-vulkan-results) - Check paired row selection and direct cache reads separately from server throughput.
+- [Synthetic benchmark files](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) - Operation timings, ADLX and Windows memory samples, run provenance and offline checks.
 - [Vulkan kernel measurements](https://strix.lazarev.cloud/RESULTS.html#vulkan-kernel-comparison) - Separate operator timings from application latency.
 - [Source and releases](https://github.com/lazarevtill/strix-halo-llm) - Public code, patches, licenses and issue tracker.
 - [Operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md)

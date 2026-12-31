@@ -4,6 +4,9 @@ cd /d "%~dp0" || exit /b 1
 set "REV="
 set /p "REV="<revision.txt
 if not defined REV exit /b 1
+set "EXPECTED=a05c8ee62402d390d6ec8764a7ee9b700601031f"
+if /i "%~1"=="experimental" set "EXPECTED=953dfad64d8fd45d02f1f5a41f604222c2a56cb9"
+if not "%~1"=="" if /i not "%~1"=="prepare" if /i not "%~1"=="experimental" exit /b 2
 if exist src goto verify
 git init -q src || exit /b 1
 git -C src config core.autocrlf false || exit /b 1
@@ -13,6 +16,10 @@ git -C src checkout --detach FETCH_HEAD || exit /b 1
 git -C src apply --index --whitespace=error-all ../01-base.patch || exit /b 1
 git -C src apply --index --whitespace=error-all ../02-fair.patch || exit /b 1
 
+if /i not "%~1"=="experimental" goto verify
+git -C src apply --index --whitespace=error-all ../experimental/03-prefix.patch || exit /b 1
+git -C src apply --index --whitespace=error-all ../experimental/04-vulkan.patch || exit /b 1
+
 :verify
 if not exist src\.git goto mismatch
 set "UPSTREAM="
@@ -20,11 +27,10 @@ set "PATCHED="
 for /f %%i in ('git -C src rev-parse HEAD') do set "UPSTREAM=%%i"
 for /f %%i in ('git -C src write-tree') do set "PATCHED=%%i"
 if not "%UPSTREAM%"=="%REV%" goto mismatch
-if not "%PATCHED%"=="a05c8ee62402d390d6ec8764a7ee9b700601031f" goto mismatch
+if not "%PATCHED%"=="%EXPECTED%" goto mismatch
 git -C src -c core.longpaths=true diff --quiet || goto mismatch
 echo Verified upstream revision and patched source tree.
 if /i "%~1"=="prepare" exit /b 0
-if not "%~1"=="" exit /b 2
 
 where cl.exe >nul 2>&1
 if not errorlevel 1 goto compile
@@ -32,10 +38,12 @@ call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\B
 if errorlevel 1 exit /b 1
 :compile
 if not defined VULKAN_SDK set "VULKAN_SDK=C:\VulkanSDK\1.4.350.0"
-set "CMAKE_BUILD_PARALLEL_LEVEL=6"
+if not defined CMAKE_BUILD_PARALLEL_LEVEL set "CMAKE_BUILD_PARALLEL_LEVEL=7"
 cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_OPENSSL=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DLLAMA_BUILD_NUMBER=13733 -DLLAMA_BUILD_COMMIT=fa786e7e-halo-uma -DLLAMA_BUILD_UI=OFF
 if errorlevel 1 exit /b 1
-cmake --build build --parallel 7 --target llama-server llama-bench test-backend-ops
+cmake --build build --target llama-server llama-bench test-backend-ops
+if errorlevel 1 exit /b 1
+if /i "%~1"=="experimental" call experimental\check.cmd
 exit /b %errorlevel%
 
 :mismatch

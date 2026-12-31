@@ -7,6 +7,8 @@ permalink: /README.html
 
 # Recipe index
 
+For the Windows release candidate, start with [the build guide](BUILD.md#try-the-release-candidate) and [the measured GPU operations](RESULTS.md#experimental-prefix-and-vulkan-results).
+
 Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and the [calculator](https://strix.lazarev.cloud/#planner) for context, tokens per second and reply time. In a checkout, use `git grep -in MTP -- 'docs/*.md'` or open the [agent map](llms.txt).
 
 ## Start

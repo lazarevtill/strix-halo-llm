@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD"
+keywords: "Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -27,7 +27,7 @@ The [expert-row kernel](OPTIMIZATION.md#experimental-expert-row-dispatch) handle
 
 ### Windows Vulkan measurements
 
-We used the [published 13733.4.1 binaries](https://github.com/lazarevtill/strix-halo-llm/releases/tag/v13733.4.1) on a Radeon 8060S with driver `32.0.32031.5009`. The only switch changed between timed runs was `GGML_VK_DISABLE_MMID_ROWS`. Both sides used Halo Fair. The test ran synthetic `MUL_MAT_ID` operations with Q4_K weights, F32 activations, 256 experts and 8 selected per input row. No model or prompt was loaded by the test.
+I used the [published 13733.4.1 binaries](https://github.com/lazarevtill/strix-halo-llm/releases/tag/v13733.4.1) on a Radeon 8060S with driver `32.0.32031.5009`. The only switch changed between timed runs was `GGML_VK_DISABLE_MMID_ROWS`. Both sides used Halo Fair. The test ran synthetic `MUL_MAT_ID` operations with Q4_K weights, F32 activations, 256 experts and 8 selected per input row. No model or prompt was loaded by the test.
 
 | Input rows | Average per expert | Disabled, µs/op | Automatic, µs/op | Time saved |
 | ---: | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ We used the [published 13733.4.1 binaries](https://github.com/lazarevtill/strix-
 
 Each cell is the tool's mean time per operation after warm-up. Time saved equals one minus automatic time divided by disabled time. The final row exceeds the Q4_K dispatch ceiling. Both settings use the ordinary path there, yet the timings differed by 9.3%. Treat the modest difference at 64 rows per expert cautiously. The clearest reason to try the kernel is the sparse end of the table.
 
-**Limits.** We retained one pass per setting, disabled first. Three later passes overlapped live server requests and were excluded. The tool regenerates expert assignments between timed iterations. Both settings passed 108 of 108 separate CPU-reference cases, including partial tiles and dispatch boundaries. Those cases check numerical agreement on selected shapes.
+**Limits.** I retained one pass per setting, disabled first. Three later passes overlapped live server requests and were excluded. The tool regenerates expert assignments between timed iterations. Both settings passed 108 of 108 separate CPU-reference cases, including partial tiles and dispatch boundaries. Those cases check numerical agreement on selected shapes.
 
 **Monitoring.** Both retained passes had 41 valid ADLX samples, no stale pairs and no sensor errors. The Windows sampler captured 42 and 43 samples inside the respective intervals. A resident server, desktop and browser shared the adapter. Slot polling detected no active requests in the retained runs. The [monitoring guide](GPU-MONITORING.md) explains the limits of adapter-wide counters.
 
@@ -58,6 +58,61 @@ $shapes = 'type_a=q4_K,type_b=f32,n_mats=256,n_used=8,b=0,m=512,n=(128|256|512|2
 3. With each setting, run `.\bin\test-backend-ops.exe test @ops -p $cases`. Require the selected tests to pass. Check that `Vulkan0` is the intended adapter.
 4. Time the disabled setting first and automatic dispatch second with `.\bin\test-backend-ops.exe perf @ops -p $shapes`. Check for five rows and the row-kernel log message only in the automatic run.
 5. When a quiet window permits, reverse the order and repeat. Compare the same shapes and keep rejected runs separately. Check [end-to-end coding tasks](BENCHMARKS.md) before recommending a deployment.
+
+## Experimental prefix and Vulkan results
+
+**The slot change addresses stalled requests. The GPU changes target individual operations.** The [experimental overlay](BUILD.md#build-the-experimental-overlay) extends the pinned Halo Fair source. The results below belong to development and experimental builds. The earlier [expert-row comparison](#vulkan-kernel-comparison) used the published 13733.4.1 binaries.
+
+### Why a shared prefix could stall
+
+A slot waiting for a new prefix can still hold its previous conversation. Another request may need that old prefix. If the first slot replaces it too early, the second can wait for tokens that the new request will never produce. An exact-copy split can then prevent the first slot from advancing.
+
+The CPU scheduler regression reproduced the stall. The patch processes dependent requests in reverse assignment order, checks that the donor still owns the same task and validates the prefix before copying. Deferred requests can acquire a slot out of request-ID order. If a usable copy is gone, the receiver continues from its own state.
+
+The separate [four-slot check](BENCHMARKS.md#check-the-experimental-overlay) verified both prefix copies and matched uncached answers. Its timing allowed the old prefix to be copied before replacement. Only the CPU simulation reproduced the exact stall.
+
+### Paired row selection
+
+The ordinary grouped path marks candidates and scans the pool. With `GGML_VK_ROWS_PAIR_MIN=8191`, eligible pairs instead sort and compact two lists of 512 selections in shared memory. As the pool grew, the work on those lists stayed nearly constant.
+
+Each cell below gives **microseconds per operation** for `nb=9` and `nb=16`, in that order. The synthetic operation was `ggml_internal_top_k_rows` with `n_group=2`. The two output types use separate rows.
+
+| KV cells | Output | Control, µs | Experimental, µs |
+| ---: | --- | ---: | ---: |
+| 32,768 | I32 | 24.08 / 24.31 | 12.42 / 12.60 |
+| 32,768 | F16 | 30.05 / 30.52 | 13.51 / 13.66 |
+| 131,072 | I32 | 84.51 / 89.02 | 12.61 / 12.86 |
+| 131,072 | F16 | 107.43 / 109.85 | 13.72 / 13.96 |
+| 1,048,576 | I32 | 477.19 / 472.07 | 12.79 / 13.21 |
+| 1,048,576 | F16 | 561.49 / 559.64 | 13.73 / 14.18 |
+
+At 1,048,576 cells the operation took **97.2% to 97.6% less time** across the four matched cases. The cell count sets the size of a synthetic tensor. It says nothing about recall or tokens per second in a million-token conversation.
+
+### Direct reads from the KV cache
+
+Masked padding can make a short row list look expensive enough to justify expanding an entire quantized cache. `GGML_VK_ROWS_DIRECT=1` lets eligible attention operations read the selected rows directly. These `FLASH_ATTN_EXT` cases used Q5_1 keys and values, 32,768 cells, two queries, head size 256, two KV heads, a grouping ratio of eight and a row list of length 4,608.
+
+| Slices | Control, µs/op | Experimental, µs/op | Time saved |
+| ---: | ---: | ---: | ---: |
+| 32 | 1,074.09 | 485.82 | **54.8%** |
+| 64 | 1,664.97 | 968.81 | **41.8%** |
+| 128 | 2,814.70 | 1,988.03 | **29.4%** |
+
+The benefit narrowed as slice count rose. The experimental run also covered 131,072 cells. There is no matching control for that size.
+
+### Evidence and limits
+
+- [View the timing rows](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/timings.csv)
+- [Inspect the run settings and sensors](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench)
+- [Reproduce the checks](BENCHMARKS.md#check-the-experimental-overlay)
+
+The snapshot spans **162 synthetic timings in 15 runs**, including slower prototypes. It retains 152 ADLX and 134 Windows memory samples. Of those, 105 and 108 fell inside the timed windows respectively. These runs predate the clean release candidate rebuild. Compare using the recorded binary identifiers and rerun on your driver.
+
+- **Checks.** All 523 assertions in 84 server component tests passed. Six Vulkan test runs passed 209 checks in total, including a repeat of six boundary cases. Those checks cover numerical and component behavior. They cannot grade generated code.
+- **Method.** Each timing is a mean over the tool's iterations in a single pass, control first. I matched identical shapes from different test builds. The experimental runs enabled all four GPU switches. Traces confirmed the paired and direct paths. These data do not isolate every switch or establish a benefit for tiny tiles or radix selection.
+- **Monitoring.** On the Radeon 8060S with Windows driver `32.0.32031.5009`, the paired runs recorded 20 and 6 ADLX samples. The direct runs recorded 4 and 4. Windows recorded 20, 6, 4 and 5 samples inside the same intervals. All four timing runs had complete coverage, no stale pairs and no sensor errors. Slot polling found no overlapping requests. Desktop and browser activity shared the adapter.
+
+For a deployment decision, [repeat the checks with one change at a time](BENCHMARKS.md#check-the-experimental-overlay). A shorter operation only helps when real requests spend enough time in that operation.
 
 ## From one stream to four
 

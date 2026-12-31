@@ -25,6 +25,19 @@ For a single chat or a larger context alone, start with [stock llama.cpp](docs/I
 
 The ZIP includes the custom Vulkan kernels, mixed-batch scheduler, four-slot launcher, benchmark and backend test tools. The prebuilt binaries require AVX-512. Supply your own compatible local weights. Start with a small context and check memory before selecting four 1M windows.
 
+## Experimental prefix sharing and Vulkan kernels
+
+**[Download 13733.5.0-rc.1 for Windows x64](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.5.0-rc.1/halo-fair-13733.5.0-rc.1-win64-vulkan.zip)** · [Verify the ZIP](scripts/windows/halo-fair/experimental/SHA256SUMS) · [Build from source](docs/BUILD.md#build-the-experimental-overlay) · [Inspect all 162 measurements](scripts/windows/halo-fair/experimental/bench/README.md)
+
+Use a separate directory. The scheduler changes are active in the release candidate. GPU switches are opt-in. The 13733.4.1 ZIP stays the release baseline.
+
+| When to try it | What changes | Check the result |
+| --- | --- | --- |
+| A short task pushes a long session out of cache, or a request stalls waiting for a shared prefix | [03-prefix.patch](scripts/windows/halo-fair/experimental/03-prefix.patch) protects long idle histories on weak matches and lets a waiter continue if its source slot changes. | [Test a shared prefix and an independent request](docs/BENCHMARKS.md#check-the-experimental-overlay) |
+| A GPU profile shows time in paired row selection or quantized KV reads | [04-vulkan.patch](scripts/windows/halo-fair/experimental/04-vulkan.patch) adds four opt-in paths. Direct reads took **29–55% less time per operation** on three matched synthetic shapes. | [Compare the timings and limits](docs/RESULTS.md#experimental-prefix-and-vulkan-results) |
+
+[Build the overlay](docs/BUILD.md#build-the-experimental-overlay) · [Reproduce the operator checks](scripts/windows/halo-fair/experimental/bench/README.md) · [Measure end-to-end speed](docs/BENCHMARKS.md#read-the-timing-fields)
+
 ## Start here
 
 | What you want to do | Recipe | Check before moving on |

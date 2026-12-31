@@ -4,7 +4,7 @@ order: 10
 section: Measure
 title: "Benchmark concurrent inference"
 description: "Measure completed work, first-token delay and simultaneous decode with fixed inputs."
-keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty"
+keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty experimental overlay prefix sharing donor slot stale wait GPU Vulkan paired rows direct gather n_kv FLASH_ATTN_EXT test-backend-ops"
 ---
 
 # Benchmark concurrent inference
@@ -17,6 +17,7 @@ Start with the user action you want to improve. A streaming request, a tool call
 | --- | --- | --- |
 | [Server check](INSTALL.md) | Inspects the engine and sends one small request | Device selection, route and response shape |
 | [Concurrent probe](SCHEDULING.md) | Sends distinct prompts during active generation | Interference, actual overlap and response independence |
+| [Experimental overlay](#check-the-experimental-overlay) | Exercises a shared prefix or a synthetic Vulkan operation | Whether a slot copied the intended state or a specialized GPU path ran |
 | Client workflow | Runs a file read, answer and follow-up through the gateway | Client routing, tool exchange and session continuity |
 | [Code evaluation](https://github.com/lazarevtill/strix-halo-llm/blob/main/evals/README.md) | Runs reviewed cases in an isolated sandbox | Executable correctness for those cases |
 
@@ -48,7 +49,7 @@ Use actual token counts. A request can finish early, and a shorter answer can ch
 
 ## Calculate TPS
 
-Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. Its starting numbers are an arithmetic example. The calculator runs in your browser and sends no requests to an inference server.
+Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. The fields start blank. Enter one measured run for each combination of slot count and window size. The calculator runs in your browser and sends no requests to an inference server.
 
 1. Set **Active slots** to the number of concurrent requests. Add up the actual output tokens from all requests. Exclude prompt tokens.
 2. Enter **Decode (s)** once for the group. Measure from the first generated token in the group to the last completion. Adding individual durations would count overlapping time twice.
@@ -63,13 +64,43 @@ Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the
 
 For example, 1,200 tokens over 15 seconds give 80 total TPS. Four equal shares give 20 TPS each. With a 1.5-second initial wait, wall throughput is 72.73 TPS.
 
-Changing the slot count divides the same total rate across a different number of slots. Measure again at each concurrency level. For staggered arrivals, inspect the [common decode interval and longest pause](SCHEDULING.md#reproduce-the-pause) before drawing conclusions about individual users.
+Switching slots or context window restores only measurements entered for that combination on this page. Reloading clears them. Changing the reply reserve projects a different length at the same measured rate. For staggered arrivals, inspect the [common decode interval and longest pause](SCHEDULING.md#reproduce-the-pause) before drawing conclusions about individual users.
 
 ## Check correctness
 
 Verify session markers, the requested tool and its arguments, the returned file and the follow-up. Run generated code only in a suitable sandbox. Keep strict scoring denominators, including failures and truncation. Classify an unavailable sandbox separately. See the [evaluation guide](https://github.com/lazarevtill/strix-halo-llm/blob/main/evals/README.md).
 
 Keep raw outputs in private directories. In Windows PowerShell 5.1, verify JSON collection shape, BOMs and text encoding before parsing. See [experiment decisions](RESULTS.md) for interpretation.
+
+## Check the experimental overlay
+
+Start with the [experimental build](BUILD.md#build-the-experimental-overlay) in its own directory. Preserve the release for comparison. Run only on an isolated endpoint you control, with a fresh output directory and [ADLX plus Windows monitoring](GPU-MONITORING.md) across warm-up and measurement.
+
+### Verify both prefix copies
+
+A request may wait for one slot while another request still needs its old state. The slot supplying a prefix is the **donor**. This test forces the two copies to involve different histories. Leave experimental GPU overrides unset.
+
+1. Use four slots with unified KV, prompt caching on and no separate RAM prompt cache. Check the startup log for `prompt sharing between slots is enabled`. For the exact-copy test, also check for `copy at the end of the shared tokens only`.
+2. Seed slot 0 with a short prefix A. Keep the slot's cached state after completion. Start a long, unrelated prefix B on slot 1.
+3. While slot 1 is still processing, send B with a different final question to slot 0. Wait for the log to show slot 0 waiting for slot 1. Then send A with a new question to slot 2 and independent work to slot 3.
+4. Check the server log for `copying the first` with source 0 and destination 2, then source 1 and destination 0. Match each copy length to the cached-token count. Use distinct markers in the questions. Verify request overlap from timestamps.
+5. Repeat both questions with caching off. Compare answers, tool arguments and markers. Report a missing copy, timeout or incorrect answer separately. A run that missed the overlap cannot establish that the dependency worked.
+
+Pinning slots makes the copy path observable. To check **automatic slot choice**, remove the pins. Leave one long idle history and a much smaller one. Send a short request sharing only a common header, then append a turn to the long history. Check for `keeping long context in slot`, count the tokens recomputed and time both requests. Repeat with a strong prefix match to check that the scheduler keeps it.
+
+### Verify Vulkan dispatch
+
+Use the [benchmark cases and procedure](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/README.md) for the overlay. Record the executable, matching DLLs, device and case list. The release test binary has a different set of cases.
+
+| Test | One variable to change | Dispatch evidence with `GGML_VK_ROWS_TRACE=1` |
+| --- | --- | --- |
+| Paired row selection | Set `GGML_VK_ROWS_PAIR_MIN=8191` | Look for `sparse pair rows` and verify `n_group=2` in the timed case |
+| Direct KV reads | Set `GGML_VK_ROWS_DIRECT=1` | Look for `direct gather active` and check the cell and slice counts |
+
+1. Start with all four [experimental switches](BUILD.md#choose-a-vulkan-switch) unset. Use the same device and memory policy for both runs. The [published measurements](RESULTS.md#experimental-prefix-and-vulkan-results) used `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1`.
+2. Check numerical agreement before timing. Confirm the expected number of cases actually ran. An empty filter result or a skipped backend is inconclusive.
+3. Use a fresh process for each setting. Collect a diagnostic trace, then time matching shapes with the same logging policy on both sides. Reverse the order and repeat. Keep cold shader compilation separate from steady-state timings.
+4. Calculate time saved as `100 × (1 − experimental µs / control µs)`. Keep negative values and unmatched cases visible. Compare the entire client workflow separately using the [request timing fields](#read-the-timing-fields).
 
 ## Compare quantization fidelity on a fixed corpus
 
@@ -78,7 +109,7 @@ Use this check to isolate changes in next-token predictions. Keep the underlying
 1. Choose a private, representative corpus before comparing candidates. Save its exact bytes and a record of the evaluated token positions privately.
 2. Check `llama-perplexity --help` in the same engine build. Where supported, use `--kl-divergence-base` to save reference distributions. Confirm the expected file size and available disk space first.
 3. Score each candidate against the same reference and corpus with the build's `--kl-divergence` mode. Record the number of scored positions and any skipped chunks. Reject comparisons with mismatched tokenization or position counts.
-4. Compare perplexity on the same token stream and the divergence from the reference distribution. Lower Kullback–Leibler divergence (KLD) means closer agreement on those positions. Inspect outliers as well as the mean.
+4. Compare perplexity on the same token stream and the divergence from the reference distribution. Lower Kullback-Leibler divergence (KLD) means closer agreement on those positions. Inspect outliers as well as the mean.
 
 The [upstream perplexity guide](https://github.com/ggml-org/llama.cpp/blob/master/tools/perplexity/README.md) describes the two passes. Use a new local path for each reference. The second pass reads the saved reference. Confirm the file and both input paths before running.
 

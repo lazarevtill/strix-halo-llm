@@ -35,6 +35,17 @@ class OfflineChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "contents"):
                 release.verify(path, sha256(path.read_bytes()).hexdigest())
 
+    def test_experimental_zip_has_its_own_readme_and_cpu_checks(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / release.EXPERIMENTAL_NAME
+            with ZipFile(path, "x") as archive:
+                for name, original in release.contents(True).items():
+                    archive.writestr(name, original.read_bytes() if name in release.PUBLIC else b"MZfixture")
+            digest = sha256(path.read_bytes()).hexdigest()
+            release.verify(path, digest, True)
+            with self.assertRaisesRegex(ValueError, "contents"):
+                release.verify(path, digest)
+
     def test_sensor_failures_are_unknown(self):
         self.assertEqual(probe.summarize_rows([], 0, 10)["status"], "missing")
         row = dict.fromkeys(probe.METRICS, "7")

@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "platform": "Windows / AMD Radeon 8060S / Vulkan",
+  "upstream": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+  "driver": "32.0.32031.5009",
+  "interval_s": 2,
+  "collector_sha256": {
+    "adlx_binary": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "adlx_source": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "windows_source": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "binaries_sha256": {
+    "f0926b7b84f7": "f0926b7b84f73eb572f75b27a83f611de7473e374c014f132ce9013f3fc6d1a2",
+    "f300e1606e7a": "f300e1606e7aa7d3731efaa8eeeeecb4cd3c1875b34fdee0036b0668866886c6",
+    "6c3db110c39b": "6c3db110c39b8710a5119f24d01141d4b314fc3adcf9e86bac9e51d342cef8ac",
+    "e86eb026f945": "e86eb026f9453aa53ffb14b284f2950f82d5b6a10acae196b4797a93e38970dc",
+    "47faa9d5c127": "47faa9d5c127db4f6c71b2cb06b0420e08a1cc0c0f88dcf69628ba2af67c3e2f",
+    "574cb3675b16": "574cb3675b16ae4c152a373d63b2ab30a56fed6fde3b4da3211dcbc795148c3f",
+    "1e7583b7441d": "1e7583b7441d936453ce29a4431dced0bf16facfa8944831c0811a69acccb6e5",
+    "809b25a64114": "809b25a641143e5f96ec504aab0b191f103d1e20e9ba37f3633d46e403074c1f",
+    "51c686ac7d19": "51c686ac7d19fadc32f23b211e7d7fd6a5577355cb3b0b93e8b1ed0059c3ba23"
+  },
+  "runs": {
+    "pair-control": {
+      "fixture": "f0926b7b84f7",
+      "vulkan": "f300e1606e7a",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "cases": 24,
+      "start": 1798685235.437388,
+      "end": 1798685276.9455519,
+      "adlx": [
+        20,
+        23
+      ],
+      "windows": [
+        20,
+        22
+      ],
+      "adlx_max_gap_s": 2.015,
+      "windows_max_gap_s": 2.092
+    },
+    "pair-staged": {
+      "fixture": "f0926b7b84f7",
+      "vulkan": "6c3db110c39b",
+      "switches": {
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 12,
+      "start": 1798685964.849277,
+      "end": 1798685977.7466304,
+      "adlx": [
+        6,
+        9
+      ],
+      "windows": [
+        6,
+        8
+      ],
+      "adlx_max_gap_s": 2.014,
+      "windows_max_gap_s": 2.054
+    },
+    "fa-control": {
+      "fixture": "e86eb026f945",
+      "vulkan": "47faa9d5c127",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 5,
+      "start": 1798685581.4963663,
+      "end": 1798685590.8749573,
+      "adlx": [
+        4,
+        7
+      ],
+      "windows": [
+        4,
+        6
+      ],
+      "adlx_max_gap_s": 2.012,
+      "windows_max_gap_s": 2.136
+    },
+    "fa-staged": {
+      "fixture": "e86eb026f945",
+      "vulkan": "6c3db110c39b",
+      "switches": {
+        "GGML_VK_ROWS_PAIR_MIN": "8191",
+        "GGML_VK_TINY_TILES": "1",
+        "GGML_VK_ROWS_DIRECT": "1",
+        "GGML_VK_SPARSE_TOPK": "1",
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 6,
+      "start": 1798685986.6715696,
+      "end": 1798685996.4631553,
+      "adlx": [
+        4,
+        8
+      ],
+      "windows": [
+        5,
+        6
+      ],
+      "adlx_max_gap_s": 2.015,
+      "windows_max_gap_s": 2.074
+    },
+    "fa-original": {
+      "fixture": "e86eb026f945",
+      "vulkan": "f300e1606e7a",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "cases": 10,
+      "start": 1798685041.3963954,
+      "end": 1798685056.0476756,
+      "adlx": [
+        7,
+        10
+      ],
+      "windows": [
+        7,
+        9
+      ],
+      "adlx_max_gap_s": 2.013,
+      "windows_max_gap_s": 2.179
+    },
+    "fa-no-fold": {
+      "fixture": "e86eb026f945",
+      "vulkan": "f300e1606e7a",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_FA_QTOK_FOLD_DISABLE": "1"
+      },
+      "cases": 10,
+      "start": 1798685065.0877833,
+      "end": 1798685082.472666,
+      "adlx": [
+        8,
+        11
+      ],
+      "windows": [
+        8,
+        10
+      ],
+      "adlx_max_gap_s": 2.015,
+      "windows_max_gap_s": 2.143
+    },
+    "fa-mask": {
+      "fixture": "e86eb026f945",
+      "vulkan": "574cb3675b16",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_MASK": "1",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 10,
+      "start": 1798685211.1554637,
+      "end": 1798685226.4269888,
+      "adlx": [
+        7,
+        10
+      ],
+      "windows": [
+        7,
+        9
+      ],
+      "adlx_max_gap_s": 2.013,
+      "windows_max_gap_s": 2.123
+    },
+    "fa-wg40": {
+      "fixture": "e86eb026f945",
+      "vulkan": "574cb3675b16",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_WGS": "40",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 10,
+      "start": 1798685285.8666215,
+      "end": 1798685300.9948618,
+      "adlx": [
+        7,
+        10
+      ],
+      "windows": [
+        7,
+        9
+      ],
+      "adlx_max_gap_s": 2.016,
+      "windows_max_gap_s": 2.165
+    },
+    "fa-wg160": {
+      "fixture": "e86eb026f945",
+      "vulkan": "574cb3675b16",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_WGS": "160",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 10,
+      "start": 1798685310.121279,
+      "end": 1798685325.5695975,
+      "adlx": [
+        7,
+        10
+      ],
+      "windows": [
+        7,
+        9
+      ],
+      "adlx_max_gap_s": 2.014,
+      "windows_max_gap_s": 2.171
+    },
+    "fa-direct-prototype": {
+      "fixture": "e86eb026f945",
+      "vulkan": "47faa9d5c127",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_TRACE": "1",
+        "GGML_VK_ROWS_DIRECT": "1"
+      },
+      "cases": 5,
+      "start": 1798685565.3728983,
+      "end": 1798685572.570101,
+      "adlx": [
+        3,
+        6
+      ],
+      "windows": [
+        4,
+        5
+      ],
+      "adlx_max_gap_s": 2.005,
+      "windows_max_gap_s": 2.058
+    },
+    "pair-prototype": {
+      "fixture": "f0926b7b84f7",
+      "vulkan": "1e7583b7441d",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "1",
+        "GGML_VK_ROWS_TRACE": "1"
+      },
+      "cases": 24,
+      "start": 1798685391.9681458,
+      "end": 1798685417.785425,
+      "adlx": [
+        12,
+        16
+      ],
+      "windows": [
+        13,
+        14
+      ],
+      "adlx_max_gap_s": 2.014,
+      "windows_max_gap_s": 2.121
+    },
+    "dense-control-a": {
+      "fixture": "809b25a64114",
+      "vulkan": "51c686ac7d19",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "cases": 12,
+      "start": 1798685334.593613,
+      "end": 1798685348.8918047,
+      "adlx": [
+        7,
+        10
+      ],
+      "windows": [
+        7,
+        9
+      ],
+      "adlx_max_gap_s": 2.013,
+      "windows_max_gap_s": 2.061
+    },
+    "dense-prototype-a": {
+      "fixture": "809b25a64114",
+      "vulkan": "51c686ac7d19",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_HALO_TINY_MATMUL": "1"
+      },
+      "cases": 12,
+      "start": 1798685357.7709503,
+      "end": 1798685370.541433,
+      "adlx": [
+        6,
+        9
+      ],
+      "windows": [
+        6,
+        8
+      ],
+      "adlx_max_gap_s": 2.015,
+      "windows_max_gap_s": 2.039
+    },
+    "dense-control-b": {
+      "fixture": "809b25a64114",
+      "vulkan": "51c686ac7d19",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1"
+      },
+      "cases": 6,
+      "start": 1798685457.5439894,
+      "end": 1798685465.436762,
+      "adlx": [
+        4,
+        7
+      ],
+      "windows": [
+        4,
+        5
+      ],
+      "adlx_max_gap_s": 2.008,
+      "windows_max_gap_s": 2.134
+    },
+    "dense-prototype-b": {
+      "fixture": "809b25a64114",
+      "vulkan": "51c686ac7d19",
+      "switches": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_HALO_TINY_MATMUL": "1"
+      },
+      "cases": 6,
+      "start": 1798685474.3597283,
+      "end": 1798685480.779839,
+      "adlx": [
+        3,
+        6
+      ],
+      "windows": [
+        3,
+        5
+      ],
+      "adlx_max_gap_s": 2.004,
+      "windows_max_gap_s": 2.03
+    }
+  },
+  "sha256": {
+    "timings.csv": "4c8c4e8773c4582f898e6447477b75a923121eec33836d69cf29b19df712fe0d",
+    "telemetry.csv": "cf24e1e894f0cbfd61e661c4c5f80bd26162ff6b5466080be263b2d0590889ad",
+    "memory.csv": "8e72aa25926ea7b7feaaf7c8c226a61202d27f024ac576dfbb62161069bd1145"
+  }
+}

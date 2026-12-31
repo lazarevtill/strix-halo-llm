@@ -93,6 +93,10 @@ jobs:
       # produced bugs 12 and 10. Needs no GPU, no Docker, no private cases.
       - name: rescore self-test
         run: python evals/test-rescore.py
+      - name: Verify Windows release tooling and synthetic benchmark data offline
+        run: |
+          python scripts/windows/halo-fair/test_offline.py
+          python scripts/windows/halo-fair/experimental/bench/verify.py
 
   powershell:
     name: PowerShell 5.1 parse

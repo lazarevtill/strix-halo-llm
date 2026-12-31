@@ -1,0 +1,264 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -422,6 +422,8 @@
+     int     id_slot_donor  = -1;
+     int     id_task_donor  = -1;
+     int32_t n_tokens_donor = 0;
++    bool donor_resident_only = false;
++    uint64_t donor_order = 0;
+ 
+     // the batch of the prompt ends at this point: a waiting slot copies the state from here, -1 if none
+     int32_t n_tokens_split = -1;
+@@ -540,6 +542,8 @@
+         id_slot_donor  = -1;
+         id_task_donor  = -1;
+         n_tokens_donor = 0;
++        donor_resident_only = false;
++        donor_order = 0;
+         n_tokens_split = -1;
+ 
+         if (can_speculate()) {
+@@ -1226,6 +1230,7 @@
+ 
+     // KV preemption: number of released slots, a paused request retries only after this changes
+     uint64_t n_slot_release = 0;
++    uint64_t donor_assignments = 0;
+ 
+     std::unique_ptr<server_prompt_cache> prompt_cache;
+ 
+@@ -2092,22 +2097,62 @@
+             slot.n_tokens_split = -1;
+         }
+ 
++        std::vector<server_slot *> waiting;
+         for (auto & slot : slots) {
+-            if (slot.state != SLOT_STATE_WAIT_OTHER || slot.id_slot_donor == -1) {
++            if (slot.state == SLOT_STATE_WAIT_OTHER && slot.id_slot_donor != -1) {
++                waiting.push_back(&slot);
++            }
++        }
++
++        // Process dependents before replacing their donor's live prefix.
++        // Deferred requests may be assigned out of task-ID order.
++        std::sort(waiting.begin(), waiting.end(), [](const server_slot * a, const server_slot * b) {
++            return a->donor_order > b->donor_order;
++        });
++
++        for (server_slot * ptr : waiting) {
++            server_slot & slot = *ptr;
++            const auto resume = [&]() {
++                slot.id_slot_donor  = -1;
++                slot.id_task_donor  = -1;
++                slot.n_tokens_donor = 0;
++                slot.donor_order = 0;
++                slot.donor_resident_only = false;
++                slot.state = SLOT_STATE_STARTED;
++            };
++
++            // Only the original task can donate. An edge to another waiter must
++            // point backwards in assignment order. Any malformed edge falls back
++            // to the receiver's own state instead of blocking or copying.
++            server_slot * source = get_slot_by_id(slot.id_slot_donor);
++            if (!source || source == &slot || !source->is_processing() || !source->task ||
++                    source->task->id != slot.id_task_donor || !are_lora_equal(source->lora, slot.lora) ||
++                    slot.n_tokens_donor <= 0 || (size_t) slot.n_tokens_donor > slot.task->tokens.size() ||
++                    (!slot.donor_resident_only && (size_t) slot.n_tokens_donor > source->task->tokens.size()) ||
++                    (source->state == SLOT_STATE_WAIT_OTHER &&
++                        (source->donor_order == 0 || source->donor_order >= slot.donor_order))) {
++                SLT_WRN(slot, "no valid donor state from slot %d, resuming independently\n", slot.id_slot_donor);
++                resume();
+                 continue;
+             }
+ 
+-            server_slot & donor = *get_slot_by_id(slot.id_slot_donor);
+-
+-            const bool same_task = donor.is_processing() && donor.task->id == slot.id_task_donor;
+-            const bool is_pending = same_task &&
++            server_slot & donor = *source;
++
++            // select_donor already compared both tasks. A resident-only match
++            // must be copied now or dropped. Never split the new prompt for it.
++            const bool pending = !slot.donor_resident_only &&
+                 (donor.state == SLOT_STATE_WAIT_OTHER || donor.state == SLOT_STATE_STARTED || donor.state == SLOT_STATE_PROCESSING_PROMPT);
+-
+-            const int32_t n_donor = same_task && are_lora_equal(donor.lora, slot.lora)
+-                ? donor.prompt.get_shareable_prefix(slot.task->tokens, share_prompt_exact) : 0;
+-
+-            const bool past_split = donor.state == SLOT_STATE_PROCESSING_PROMPT && donor.prompt.n_tokens() > slot.n_tokens_donor;
+-            if (is_pending && n_donor < slot.n_tokens_donor && !past_split) {
++            // A partial prefill shorter than the promised split cannot be copied
++            // yet. Validate the token prefix at the copy boundary, including
++            // when the live state is ahead of the split and needs a checkpoint.
++            const bool short_prefill = pending && donor.state == SLOT_STATE_PROCESSING_PROMPT
++                && donor.prompt.n_tokens() < slot.n_tokens_donor;
++            const int32_t n_donor = short_prefill ? 0 :
++                donor.prompt.get_shareable_prefix(slot.task->tokens, share_prompt_exact);
++
++            const bool at_limit = donor.state == SLOT_STATE_PROCESSING_PROMPT
++                && donor.prompt.n_tokens() >= slot.n_tokens_donor;
++            if (pending && n_donor < slot.n_tokens_donor && !at_limit) {
+                 // the nearest split first, the donor goes on to the next one after the copy
+                 if (share_prompt_exact && (donor.n_tokens_split == -1 || donor.n_tokens_split > slot.n_tokens_donor)) {
+                     donor.n_tokens_split = slot.n_tokens_donor;
+@@ -2126,11 +2171,7 @@
+                 SLT_WRN(slot, "nothing to copy from slot %d (n_donor = %d, n_have = %d, n_wait = %d)\n", donor.id, n_donor, n_have, slot.n_tokens_donor);
+             }
+ 
+-            slot.id_slot_donor  = -1;
+-            slot.id_task_donor  = -1;
+-            slot.n_tokens_donor = 0;
+-
+-            slot.state = SLOT_STATE_STARTED;
++            resume();
+         }
+     }
+ 
+@@ -3443,6 +3484,8 @@
+                         slot->id_slot_donor  = donor.id_slot;
+                         slot->id_task_donor  = slot_donor.task->id;
+                         slot->n_tokens_donor = donor.n_tokens;
++                        slot->donor_resident_only = donor.resident_only;
++                        slot->donor_order = ++donor_assignments;
+ 
+                         slot->state = SLOT_STATE_WAIT_OTHER;
+                     }
+--- a/tools/server/server-slot-sched.cpp
++++ b/tools/server/server-slot-sched.cpp
+@@ -1059,6 +1059,38 @@
+         return {};
+     }
+ 
++    // Preserve long recurrent histories, including when a short system prefix
++    // has a valid checkpoint. Never reserve a slot or replace a strong match.
++    const size_t unit = std::max<size_t>(2048, task.tokens.size());
++    if (donor_exact && !prompt_cache && task.id_slot == -1 && task.type == SERVER_TASK_TYPE_COMPLETION &&
++            !task.is_parent() && !task.is_child() && task.n_tokens_shared == 0 && !task.tokens.empty() &&
++            !task.tokens.n_media() && !ret->prompt->tokens.n_media() && ret->prompt->tokens.size()/4 >= unit) {
++        const size_t keep = task.params.cache_prompt && !lora_should_clear_cache(ret->prompt->lora, lora)
++            ? ret->prompt->get_shareable_prefix(task.tokens, true) : 0;
++        const size_t cap = ret->prompt->tokens.size()/4;
++        if (keep <= task.tokens.size()/10) {
++            const auto * best = ret;
++            for (const auto * idle : get_free_slot_infos(slots, slots.size(), ret->id)) {
++                const size_t n = idle->prompt->tokens.size();
++                if (idle->n_ctx < ret->n_ctx || idle->prompt->tokens.n_media()) {
++                    continue;
++                }
++                // Preserve the existing empty-first, then LRU choice on a cheap miss.
++                if (!keep && n <= 2*unit) {
++                    best = idle;
++                    break;
++                }
++                if (n <= cap && n < best->prompt->tokens.size()) {
++                    best = idle;
++                }
++            }
++            if (best != ret) {
++                SLT_INF(*best, "keeping long context in slot %d for a later turn\n", ret->id);
++                ret = best;
++            }
++        }
++    }
++
+     // cache prompts only for the tasks that reuse them
+     if (prompt_cache == nullptr || task.is_stateless()) {
+         return { ret->id, false };
+@@ -1113,6 +1145,7 @@
+             }
+         }
+ 
++        const bool resident_only = n_done > n_cur;
+         n_cur = std::max(n_cur, n_done);
+ 
+         SLT_TRC(slot, " - checking donor, n_tokens = %d, n_done = %d, n_have = %d\n", n_cur, n_done, n_have);
+@@ -1123,7 +1156,7 @@
+ 
+         // the longest prefix wins, then the slot that is the furthest along
+         if (n_cur > ret.n_tokens || (n_cur == ret.n_tokens && n_done > n_done_best)) {
+-            ret         = { slot.id, n_cur };
++            ret         = { slot.id, n_cur, resident_only };
+             n_done_best = n_done;
+         }
+     }
+--- a/tools/server/server-slot-sched.h
++++ b/tools/server/server-slot-sched.h
+@@ -255,6 +255,7 @@
+ 
+     // tokens shared with the new task, the task waits until the donor has them
+     int32_t n_tokens = 0;
++    bool resident_only = false; // matching state is not part of the donor's incoming task
+ };
+ 
+ // decides only, the caller applies the plan
+--- a/tests/test-server-component.cpp
++++ b/tests/test-server-component.cpp
+@@ -627,6 +627,7 @@
+         const auto donor = sched.select_donor({ make_info(0, *s0), make_info(1, *s1) }, task, 3, 0);
+         t.assert_equal("longest prefix: slot",     0,   donor.id_slot);
+         t.assert_equal("longest prefix: n_tokens", 500, (int) donor.n_tokens);
++        t.assert_equal("incoming prefix is reachable", false, donor.resident_only);
+     }
+ 
+     {
+@@ -665,6 +666,7 @@
+         const auto donor = sched.select_donor({ make_info(0, *s) }, task, 3, 0);
+         t.assert_equal("tokens of the previous task: slot",     0,   donor.id_slot);
+         t.assert_equal("tokens of the previous task: n_tokens", 600, (int) donor.n_tokens);
++        t.assert_equal("match exists only in previous state", true, donor.resident_only);
+     }
+ 
+     // the memory is copied as a whole
+@@ -706,6 +708,53 @@
+ }
+ 
+ static void test_server_slot_sched(testing & t) {
++    t.test("partial matches across four populated histories", [](testing & t) {
++        server_slot_sched sched;
++        sched.donor_exact = true;
++        sched.slot_prompt_similarity = 0.1f;
++        server_prompt history[4];
++        std::vector<server_slot_info> slots(4);
++        const int length[] = { 131072, 10240, 6144, 8192 };
++        for (int i = 0; i < 4; ++i) {
++            slots[i].id = i;
++            slots[i].prompt = &history[i];
++            slots[i].n_ctx = 262144;
++            slots[i].t_last_used = i;
++            history[i].tokens = server_tokens(llama_tokens(26, 1), false);
++            history[i].tokens.insert(llama_tokens(length[i]-26, 2+i));
++            auto cp = std::make_shared<common_prompt_checkpoint>();
++            cp->update_pos(26, 25, 25);
++            history[i].checkpoints.push_back(cp);
++        }
++        server_task task(SERVER_TASK_TYPE_COMPLETION);
++        task.params.cache_prompt = true;
++        task.tokens = server_tokens(llama_tokens(26, 1), false);
++        task.tokens.insert(llama_tokens(1254, 9));
++        auto pick = [&]() { return sched.select(slots, task, {}, nullptr).id_slot; };
++        t.assert_equal("cheap common checkpoint", 2, pick());
++        slots[2].is_processing = true;
++        t.assert_equal("busy minimum cannot be taken", 3, pick());
++        slots[3].n_ctx = 2048;
++        t.assert_equal("smaller window cannot be taken", 1, pick());
++        slots[1].is_processing = true;
++        t.assert_equal("no reservation", 0, pick());
++        for (auto & slot : slots) {
++            slot.is_processing = false;
++            slot.n_ctx = 262144;
++        }
++        task.id_slot = 0;
++        t.assert_equal("assigned by caller", 0, pick());
++        task.id_slot = -1;
++        task.tokens = server_tokens(llama_tokens(26, 1), false);
++        task.tokens.insert(llama_tokens(1254, 2));
++        auto cp = std::make_shared<common_prompt_checkpoint>();
++        cp->update_pos(1024, 1023, 1023);
++        history[0].checkpoints.push_back(cp);
++        t.assert_equal("long usable match", 0, pick());
++        task.params.cache_prompt = false;
++        t.assert_equal("cache disabled on the incoming request", 2, pick());
++    });
++
+     t.test("donor", test_server_slot_sched_donor);
+ }
+ 

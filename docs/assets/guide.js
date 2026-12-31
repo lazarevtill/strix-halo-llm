@@ -23,7 +23,7 @@ if (search) {
   function updateSpeed() {
     if (measurements.some(field => !field.validity.valid)) {
       for (const rate of rates) rate.textContent = "—";
-      replyTime.textContent = "";
+      replyTime.textContent = "Enter all three values to calculate TPS.";
       return;
     }
     const total = generated.valueAsNumber / decode.valueAsNumber;
@@ -53,7 +53,16 @@ if (search) {
       }
     });
   }
+  const runs = new Map();
+  let previousRun;
   function updatePlan() {
+    const key = slots.value + "/" + windowSize.value;
+    if (previousRun && previousRun !== key) {
+      runs.set(previousRun, measurements.map(field => field.value));
+      const saved = runs.get(key);
+      measurements.forEach((field, i) => { field.value = saved ? saved[i] : ""; });
+    }
+    previousRun = key;
     const size = Number(windowSize.value);
     for (const option of reserve.options) option.disabled = Number(option.value) >= size;
     if (Number(reserve.value) >= size) reserve.value = "2048";

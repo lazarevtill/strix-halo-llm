@@ -4,12 +4,14 @@ order: 19
 section: Reference
 title: "Download or build Halo Fair"
 description: "Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing."
-keywords: "why Halo Fair vs stock llama.cpp benchmark latency throughput download Windows x64 AVX-512 13733.4.1 kernel Vulkan build CMake launcher release server patch source ggml-vulkan.dll"
+keywords: "why Halo Fair vs stock llama.cpp benchmark latency throughput download Windows x64 AVX-512 13733.4.1 kernel Vulkan build CMake launcher release server patch source ggml-vulkan.dll experimental overlay 03-prefix.patch 04-vulkan.patch prefix sharing donor slot GGML_VK_ROWS_PAIR_MIN GGML_VK_ROWS_DIRECT"
 ---
 
 # Download or build Halo Fair
 
-[Download the Windows Vulkan ZIP](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.4.1/halo-fair-13733.4.1-win64-vulkan.zip) · [Release and checksums](https://github.com/lazarevtill/strix-halo-llm/releases/tag/v13733.4.1) · [Browse the patches](https://github.com/lazarevtill/strix-halo-llm/tree/v13733.4.1/scripts/windows/halo-fair)
+- [Download the Windows Vulkan ZIP](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.4.1/halo-fair-13733.4.1-win64-vulkan.zip)
+- [Release and checksums](https://github.com/lazarevtill/strix-halo-llm/releases/tag/v13733.4.1)
+- [Browse the patches](https://github.com/lazarevtill/strix-halo-llm/tree/v13733.4.1/scripts/windows/halo-fair)
 
 ## Why use Halo Fair
 
@@ -18,7 +20,7 @@ keywords: "why Halo Fair vs stock llama.cpp benchmark latency throughput downloa
 | Your workload | What changes | How to decide |
 | --- | --- | --- |
 | Two to four agents with staggered prompts | The scheduler gives active streams more frequent chances to advance. The newcomer may wait longer for its first token. | [Compare pauses and first-token delay](SCHEDULING.md#compare-the-same-binary-with-the-cap-off-and-on) |
-| Sparse mixture-of-experts (MoE) prompt processing | Smaller tiles reduce wasted work. At 4–16 rows per expert, one synthetic Radeon 8060S comparison showed **33–43% less time per operation** with the row kernel enabled. | [Check all five cases](RESULTS.md#vulkan-kernel-comparison) and time your own prompt |
+| Sparse mixture-of-experts (MoE) prompt processing | Smaller tiles reduce wasted work. At 4 to 16 rows per expert, one synthetic Radeon 8060S comparison showed **33% to 43% less time per operation** with the row kernel enabled. | [Check all five cases](RESULTS.md#vulkan-kernel-comparison) and time your own prompt |
 | One chat, dense layers or a context-size problem | A single stream has no competing prompt. Dense layers skip the expert kernel. A larger context still costs memory. | Start with [stock llama.cpp](INSTALL.md) and [size the cache](MULTI-USER.md) |
 
 **What the scheduler buys.** Suppose two agents each have one output token scheduled and a third submits a long text prompt. These are limits calculated from the scheduling rule, in tokens per logical batch.
@@ -104,6 +106,51 @@ Use the build helper on `main` for Windows long-path handling. It sets `core.lon
 The helper downloads the [pinned upstream revision](https://github.com/ggml-org/llama.cpp/tree/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c). It applies the kernel patch and then the scheduling patch. It checks the resulting source tree before compiling. Use `.\build.cmd prepare` to stop after that check. `GGML_NATIVE=ON` targets the build CPU. Compiler and dependency differences can change the binary hashes.
 
 The [build directory](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair) contains the patches and packaging tool. From that directory, run `python release.py "$HOME\Downloads"` to verify the official ZIP offline. Use `python release.py --pack PATH_TO_NEW_DIRECTORY` to package a local build.
+
+## Build the experimental overlay
+
+Use the overlay when a short request displaces a long idle history, a slot gets stuck waiting for a prefix, or a profiler points to one of the [measured Vulkan operations](RESULTS.md#experimental-prefix-and-vulkan-results). The [source on main](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental) extends the same pinned llama.cpp revision and the two release patches. The downloadable 13733.4.1 binaries were built with patches 01 and 02 only.
+
+### Try the release candidate
+
+- [Download 13733.5.0-rc.1 for Windows x64](https://github.com/lazarevtill/strix-halo-llm/releases/download/v13733.5.0-rc.1/halo-fair-13733.5.0-rc.1-win64-vulkan.zip)
+- [SHA-256 checksum](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/SHA256SUMS)
+
+Extract it into a fresh directory after checking the digest. Run `.\bin\check-component.exe` there. Expect 84 tests, 523 assertions and no failures. Preview the launcher with your own weights and a free port before starting. Both archives report the same upstream build label. Identify the build by its checksum. The release candidate changes the scheduler when launched and keeps the four GPU paths opt-in.
+
+### Compile all four patches
+
+Use the [build prerequisites](#rebuild-from-pinned-source) above. Start in a short, writable directory with room for a second checkout. Keep the release intact for comparison.
+
+```powershell
+git clone --depth 1 https://github.com/lazarevtill/strix-halo-llm.git halo-trial
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location .\halo-trial\scripts\windows\halo-fair
+.\build.cmd experimental
+if ($LASTEXITCODE) { throw 'Experimental build failed' }
+```
+
+| Patch | When it runs | How to compare |
+| --- | --- | --- |
+| [03-prefix.patch](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/03-prefix.patch) | The experimental server checks which slot can still supply a shared prefix. For eligible short prompts it can choose a smaller idle history to recycle. | Leave all four experimental Vulkan switches unset. Compare the same turns against the release build. |
+| [04-vulkan.patch](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/04-vulkan.patch) | Four opt-in GPU paths check the RDNA 3 unified-memory device and tensor layout. Unmatched operations stay on the ordinary path. | Compare fresh processes of the same experimental build, changing one switch at a time. |
+
+### When the scheduler preserves a long history
+
+The idle-slot rule applies to independent text completions with automatic slot selection, exact-copy memory and no separate prompt cache. The originally chosen history must have at least 8,192 tokens and be at least four times the incoming prompt length. If the request can reuse at most 10% of its input there, the scheduler looks for a smaller idle history with enough capacity. It respects explicit slot choices and keeps stronger matches. It reserves no slot, so a busy server can still evict the long history.
+
+### Choose a Vulkan switch
+
+| Process environment | Candidate operation |
+| --- | --- |
+| `GGML_VK_ROWS_PAIR_MIN=8191` | For two lists of 512 selections each, sort the selected indices in shared memory. The threshold counts candidate pools. |
+| `GGML_VK_ROWS_DIRECT=1` | Read selected Q5_1 key and value rows directly for eligible two-query attention shapes. |
+| `GGML_VK_TINY_TILES=1` | Try tiled multiplication for eligible seven- or eight-column Q8_0 projections on devices with cooperative matrices. |
+| `GGML_VK_SPARSE_TOPK=1` | Try radix selection for eligible `TOP_K` operations with `k=512`. Row width and count affect dispatch. |
+
+Set these only in the test process. For diagnostics, `GGML_VK_ROWS_TRACE=1` logs the first eligible pair and direct-gather decisions. Start a fresh process after changing a switch. The [benchmark recipe](BENCHMARKS.md#check-the-experimental-overlay) covers controls and traces.
+
+To undo GPU overrides, start a fresh process without them. To restore the original slot scheduler, return to the complete release directory and its launch settings. Allow time to refill the cache after restarting. Neither patch writes prompt data to disk.
 
 ## Check two and four clients
 

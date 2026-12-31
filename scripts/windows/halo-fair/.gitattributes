@@ -1,5 +1,5 @@
-# A unified diff uses a single space to encode a blank context line.
-*.patch text eol=lf whitespace=-blank-at-eol
+# A blank context line in a unified diff is a single space, even at EOF.
+*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
 *.json text eol=lf

@@ -1,0 +1,288 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -9918,9 +9918,29 @@
+     const vk_subbuffer e_buf = extra  ? ggml_vk_tensor_subbuffer(ctx, extra,  true) : k_buf;
+     const vk_subbuffer d_buf = ggml_vk_tensor_subbuffer(ctx, dst, true);
+ 
++    static const uint32_t pair_min = [] {
++        const char * env = getenv("GGML_VK_ROWS_PAIR_MIN");
++        if (!env) return 0u;
++        char * end = nullptr;
++        const unsigned long lim = strtoul(env, &end, 10);
++        return end != env && *end == 0 && lim > 0 && lim < 0x7fffffffUL ? (uint32_t)lim : 0u;
++    }();
++    const bool use_pairs = pair_min && n_group == 2 && top_k->ne[0] == 512 &&
++                           n_pick >= pair_min && n_pick <= 0x7fffffffu && score && blocks &&
++                           blocks->ne[0] == 4 && extra && extra->ne[0] == 3 &&
++                           ctx->device->uma && ctx->device->architecture == AMD_RDNA3;
++    if (use_pairs) {
++        static const bool trace = getenv("GGML_VK_ROWS_TRACE") != nullptr;
++        static thread_local bool logged[3] = {};
++        if (trace && !logged[type_idx]) {
++            logged[type_idx] = true;
++            GGML_LOG_INFO("ggml_vulkan: sparse pair rows type=%u picks=%u groups=%u\n", type_idx, n_pick, n_groups);
++        }
++    }
++
+     // the grouped path marks the rows of each pick in a scratch word per pick and group
+     vk_subbuffer r_buf = d_buf;
+-    if (n_group > 1) {
++    if (n_group > 1 && !use_pairs) {
+         const size_t scratch_size = sizeof(uint32_t) * n_pick * n_groups;
+         if (ctx->prealloc_size_x < scratch_size) {
+             // The scratch grows with the KV cache, and growing it during a graph waits for the GPU.
+@@ -9941,6 +9961,7 @@
+         extra  ? (uint32_t)extra->ne[0]  : 0u,
+         score  ? 1u : 0u,
+         dst->type == GGML_TYPE_F16 ? 0xFC00u : 0xFF800000u,
++        use_pairs ? 1u : 0u,
+         (uint32_t)top_k->ne[1], (uint32_t)top_k->ne[2], n_grp1,
+         ggml_vk_nb_elem(top_k, 1), ggml_vk_nb_elem(top_k, 2), ggml_vk_nb_elem(top_k, 3),
+         score ? ggml_vk_nb_elem(score, 1) : 0u, score ? ggml_vk_nb_elem(score, 2) : 0u, score ? ggml_vk_nb_elem(score, 3) : 0u,
+@@ -9956,7 +9977,7 @@
+         std::array<uint32_t, 3>{ (uint32_t)ggml_nrows(dst), CEIL_DIV((uint32_t)dst->ne[0], vk_top_k_rows_wg), 1 };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { k_buf, s_buf, b_buf, e_buf, d_buf, r_buf }, pc, elements);
+ 
+-    if (n_group > 1) {
++    if (n_group > 1 && !use_pairs) {
+         ctx->prealloc_x_need_sync = true;
+     }
+ }
+@@ -9986,6 +10007,20 @@
+ static bool ggml_vk_use_mul_mat_vec(const vk_device & device, const ggml_tensor * dst, bool allow_native_fp8) {
+     const ggml_tensor * src0 = dst->src[0];
+     const ggml_tensor * src1 = dst->src[1];
++
++    // Opt in only for the measured RDNA3 UMA crossover. Keep 1-6 column
++    // decode, routed experts, other formats and general batched GEMM unchanged.
++    static const bool prefer_tiles = [] {
++        const char * v = getenv("GGML_VK_TINY_TILES");
++        return v && strcmp(v, "1") == 0;
++    }();
++    if (prefer_tiles && dst->ne[1] >= 7 && dst->ne[1] <= 8 &&
++        src1->ne[2] == 1 && src1->ne[3] == 1 && src0->type == GGML_TYPE_Q8_0 &&
++        src1->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_F32 && device->uma &&
++        device->architecture == AMD_RDNA3 && device->coopmat_support &&
++        ggml_is_contiguous(src0) && ggml_is_contiguous(src1)) {
++        return false;
++    }
+ 
+     // Multiple columns require a single batch.
+     if (dst->ne[1] != 1 && (dst->ne[1] > ggml_vk_mul_mat_vec_max_cols(device) || src1->ne[2] != 1 || src1->ne[3] != 1)) {
+@@ -11668,7 +11703,14 @@
+                                   v->nb[1] != (uint64_t)HSV * ggml_type_size(v->type)) &&
+                                  (HSK % 8) == 0 && (HSV % 8) == 0);
+     // if row lists would read each quantized cache cell 4+ times on average, dequantize the whole cache instead
+-    const bool dequant_cache = kv_rows && !rows_compact && k_quant && v_quant &&
++    // A short row list can contain substantial masked padding. Test direct in-shader
++    // loads instead of expanding every cached cell to f16 based on padded list length.
++    static const bool direct_rows = getenv("GGML_VK_ROWS_DIRECT") && strcmp(getenv("GGML_VK_ROWS_DIRECT"), "1") == 0;
++    const bool direct_gather = direct_rows && ctx->device->uma && ctx->device->architecture == AMD_RDNA3 &&
++                               HSK == 256 && HSV == 256 && nek2 == 2 && qk_ratio == 8 &&
++                               k->type == GGML_TYPE_Q5_1 && v->type == GGML_TYPE_Q5_1 &&
++                               neq1 == 2 && KV == 4608 && neq3 >= 32 && neq3 <= 128 && nek1 >= 32768 && nek1 <= 131072;
++    const bool dequant_cache = !direct_gather && kv_rows && !rows_compact && k_quant && v_quant &&
+                                (uint64_t)neq3 * std::min<int64_t>(KV, nek1) >= 4 * (uint64_t)nek1 * nek3;
+     // rows per head in the f16 scratch
+     const uint32_t kv_scratch_rows = dequant_cache ? (uint32_t)nek1 : KV;
+@@ -11704,6 +11746,15 @@
+                                  (ctx->device->coopmat_support && ctx->device->architecture != vk_device_architecture::INTEL_XE1)) &&
+                                 // the F8 copy beats the cm2 decode callback at any reuse
+                                 (dequant_cache || !ctx->device->coopmat2 || cm2_dequant_kv || rows_compact || kv_f8));
++    if (direct_gather && kv_rows && !rows_compact && (uint64_t)neq3 * std::min<int64_t>(KV, nek1) >= 4 * (uint64_t)nek1 * nek3) {
++        static const bool trace = getenv("GGML_VK_ROWS_TRACE") != nullptr;
++        static thread_local bool logged[2] = {};
++        if (trace && !logged[neq1-1]) {
++            logged[neq1-1] = true;
++            GGML_LOG_INFO("ggml_vulkan: direct gather active nb=%u cells=%u slices=%u dequant=%u\n",
++                          (uint32_t)neq1, (uint32_t)nek1, (uint32_t)neq3, (uint32_t)use_dequant_kv);
++        }
++    }
+     const bool use_kv_rows = kv_rows && (!use_dequant_kv || dequant_cache);
+     const bool compact_kv = kv_rows && use_dequant_kv && !dequant_cache;
+     // RDNA4 direct flip is slower on the head-major scratch
+@@ -15746,9 +15797,16 @@
+     uint32_t nrows = ggml_nrows(src0);
+     uint32_t k = dst->ne[0];
+ 
+-    // tournament path is faster where it fits; use radix-select only past its k limit
++    // Restrict the radix crossover from ggml-org/llama.cpp#36316 to the pooled k=512 indexer.
+     const uint32_t k_min_pipeline = std::max((uint32_t) log2f(float(k)) + 1, ctx->device->subgroup_size_log2);
+-    if (k_min_pipeline >= num_topk_pipelines || ctx->device->pipeline_topk_f32[k_min_pipeline] == nullptr) {
++    static const bool enable_sparse_topk = [] {
++        const char * v = getenv("GGML_VK_SPARSE_TOPK");
++        return v && strcmp(v, "1") == 0;
++    }();
++    const bool prefer_radix = enable_sparse_topk && ctx->device->uma && ctx->device->architecture == AMD_RDNA3 &&
++                              ctx->device->pipeline_topk_radix_f32 != nullptr &&
++                              k == 512 && ncols > 1024 && ncols <= uint64_t{16} * k * nrows;
++    if (prefer_radix || k_min_pipeline >= num_topk_pipelines || ctx->device->pipeline_topk_f32[k_min_pipeline] == nullptr) {
+         vk_pipeline pipeline = ctx->device->pipeline_topk_radix_f32;
+         GGML_ASSERT(pipeline != nullptr);
+ 
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -372,6 +372,7 @@
+     uint32_t n_extra;
+     uint32_t has_score;
+     uint32_t ninf;
++    uint32_t use_pairs;
+ 
+     uint32_t ne1; uint32_t ne2; uint32_t n_grp1;
+ 
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/top_k_rows.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/top_k_rows.comp
+@@ -26,6 +26,7 @@
+     uint n_extra;
+     uint has_score;
+     uint ninf;       // bits of -inf in the mask type
++    uint use_pairs;
+ 
+     uint ne1; uint ne2; uint n_grp1;
+ 
+@@ -150,6 +151,66 @@
+ #endif
+ }
+ 
++// Two 512-pick rows. Sort (pool_id, row_bit_index), with dead picks last.
++// The compacted output reuses the same emit, extras and padding code as grouped().
++shared uint pair_keys[1024];
++
++void sort_pair(const uint g, const uint i2, const uint i3) {
++    const uint tid = gl_LocalInvocationIndex;
++    for (uint idx = tid; idx < 1024u; idx += BLOCK_SIZE) {
++        const uint j = idx / 512u;
++        const uint i1 = 2u*g + j;
++        uint key = 0xFFFFFFFFu;
++        if (i1 < ne1) {
++            const int pick = data_k[k_offset + idx%512u + i1*nbk1 + i2*nbk2 + i3*nbk3];
++            if (pick >= 0 && uint(pick) < n_pick) {
++                if (is_live(data_s[s_offset + uint(pick) + i1*nbs1 + i2*nbs2 + i3*nbs3])) {
++                    key = (uint(pick) << 1u) | j;
++                }
++            }
++        }
++        pair_keys[idx] = key;
++    }
++    barrier();
++
++    // Each compare-exchange owns both addresses. Synchronize between stages.
++    for (uint size = 2u; size <= 1024u; size <<= 1u) {
++        for (uint step = size >> 1u; step != 0u; step >>= 1u) {
++            for (uint pair = tid; pair < 512u; pair += BLOCK_SIZE) {
++                const uint a = pair*2u - (pair & (step-1u));
++                const uint b = a + step;
++                const uint x = pair_keys[a];
++                const uint y = pair_keys[b];
++                const bool asc = (a & size) == 0u;
++                pair_keys[a] = asc ? min(x, y) : max(x, y);
++                pair_keys[b] = asc ? max(x, y) : min(x, y);
++            }
++            barrier();
++        }
++    }
++}
++
++// One lane per distinct key emits its union of row bits, also for duplicates.
++uint pair_rows(const uint idx, out uint p) {
++    const uint key = pair_keys[idx];
++    p = key >> 1u;
++    if (key == 0xFFFFFFFFu) {
++        return 0u;
++    }
++    if (idx > 0u && (pair_keys[idx-1u] >> 1u) == p) {
++        return 0u;
++    }
++    uint rows = 1u << (key & 1u);
++    for (uint i = idx + 1u; i < 1024u; ++i) {
++        const uint next_key = pair_keys[i];
++        if ((next_key >> 1u) != p) {
++            break;
++        }
++        rows |= 1u << (next_key & 1u);
++    }
++    return rows;
++}
++
+ // One workgroup per group of n_group rows: mark the rows in which each pick is live, then list the marked picks in
+ // pick order. The rows past ne1 that complete the last group have no picks and no extra cells.
+ void grouped() {
+@@ -160,33 +221,43 @@
+     const uint i3  = ig / (n_grp1*ne2);
+ 
+     const uint r_base = ig*n_pick;
+-
+-    for (uint p = tid; p < n_pick; p += BLOCK_SIZE) {
+-        data_r[r_base + p] = 0;
+-    }
+-    controlBarrier(gl_ScopeWorkgroup, gl_ScopeWorkgroup, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease);
+-
+-    for (uint j = 0; j < n_group && g*n_group + j < ne1; ++j) {
+-        const uint i1 = g*n_group + j;
+-        for (uint k = tid; k < n_top; k += BLOCK_SIZE) {
+-            const int p = data_k[k_offset + k + i1*nbk1 + i2*nbk2 + i3*nbk3];
+-            if (p < 0 || uint(p) >= n_pick) {
+-                continue;
+-            }
+-            if (has_score != 0 && !is_live(data_s[s_offset + uint(p) + i1*nbs1 + i2*nbs2 + i3*nbs3])) {
+-                continue;
+-            }
+-            atomicOr(data_r[r_base + uint(p)], 1u << j);
+-        }
+-    }
+-    controlBarrier(gl_ScopeWorkgroup, gl_ScopeWorkgroup, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease);
++    if (use_pairs != 0u) {
++        sort_pair(g, i2, i3);
++    } else {
++        for (uint p = tid; p < n_pick; p += BLOCK_SIZE) {
++            data_r[r_base + p] = 0;
++        }
++        controlBarrier(gl_ScopeWorkgroup, gl_ScopeWorkgroup, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease);
++
++        for (uint j = 0; j < n_group && g*n_group + j < ne1; ++j) {
++            const uint i1 = g*n_group + j;
++            for (uint k = tid; k < n_top; k += BLOCK_SIZE) {
++                const int p = data_k[k_offset + k + i1*nbk1 + i2*nbk2 + i3*nbk3];
++                if (p < 0 || uint(p) >= n_pick) {
++                    continue;
++                }
++                if (has_score != 0 && !is_live(data_s[s_offset + uint(p) + i1*nbs1 + i2*nbs2 + i3*nbs3])) {
++                    continue;
++                }
++                atomicOr(data_r[r_base + uint(p)], 1u << j);
++            }
++        }
++        controlBarrier(gl_ScopeWorkgroup, gl_ScopeWorkgroup, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease);
++    }
+ 
+     // Compact the marked picks, BLOCK_SIZE picks at a time. The picks are assigned by subgroup and lane, so the list
+     // is in pick order. This needs full subgroups.
+     uint n_listed = 0;
+-    for (uint p0 = 0; p0 < n_pick; p0 += BLOCK_SIZE) {
+-        const uint p    = p0 + gl_SubgroupID*gl_SubgroupSize + gl_SubgroupInvocationID;
+-        const uint rows = p < n_pick ? data_r[r_base + p] : 0;
++    const uint count = use_pairs != 0u ? 1024u : n_pick;
++    for (uint p0 = 0; p0 < count; p0 += BLOCK_SIZE) {
++        const uint idx = p0 + gl_SubgroupID*gl_SubgroupSize + gl_SubgroupInvocationID;
++        uint p = idx;
++        uint rows;
++        if (use_pairs != 0u) {
++            rows = pair_rows(idx, p);
++        } else {
++            rows = p < n_pick ? data_r[r_base + p] : 0u;
++        }
+ 
+         const uvec4 ballot = subgroupBallot(rows != 0);
+         if (subgroupElect()) {
+--- a/tests/test-backend-ops/attention.cpp
++++ b/tests/test-backend-ops/attention.cpp
+@@ -1305,6 +1305,9 @@
+         test_cases.emplace_back(new test_top_k_rows(type, 8192, 4, 2048, 512, 3, true, 1, 1, 253, true));
+         test_cases.emplace_back(new test_top_k_rows(type, 8192, 4, 2048, 512, 3, true, 4, 1, 253));
+         // one list per group of rows
++        // A pair of 512-pick rows, including an odd tail and masked scores.
++        test_cases.emplace_back(new test_top_k_rows(type, 33026, 4, 8193, 512, 3, true, 17, 1, 506, true, 2));
++        test_cases.emplace_back(new test_top_k_rows(type, 33026, 4, 8193, 512, 3, true, 17, 2, 506, false, 2));
+         test_cases.emplace_back(new test_top_k_rows(type, 256, 4, 64, 16, 3, true, 32, 1, 5, false, 8));
+         test_cases.emplace_back(new test_top_k_rows(type, 1001, 4, 70, 16, 3, true, 8, 1, 0, false, 4));
+         test_cases.emplace_back(new test_top_k_rows(type, 512, 8, 16, 32, 7, true, 10, 4, 37, false, 2));

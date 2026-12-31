@@ -8,6 +8,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 NAME = "halo-fair-13733.4.1-win64-vulkan.zip"
+EXPERIMENTAL_NAME = "halo-fair-13733.5.0-rc.1-win64-vulkan.zip"
 TOOLS = (
     "llama-server.exe",
     "llama-server-impl.dll",
@@ -40,8 +41,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def contents():
+def contents(experimental=False):
     files = {name: HERE / name for name in PUBLIC}
+    if experimental:
+        files["README.md"] = HERE / "experimental/README.md"
+        files["bin/check-component.exe"] = HERE / "build/bin/check-component.exe"
     files["LICENSE"] = HERE.parents[2] / "LICENSE"
     for name in TOOLS:
         files["bin/" + name] = HERE / "build" / "bin" / name
@@ -50,20 +54,22 @@ def contents():
     return files
 
 
-def verify(path, checksum):
+def verify(path, checksum, experimental=False):
+    files = contents(experimental)
     digest = sha256(path.read_bytes()).hexdigest()
     require(digest == checksum, "Archive digest differs from the trusted manifest")
     with ZipFile(path) as bundle:
         require(
-            sorted(bundle.namelist()) == sorted(contents()),
+            sorted(bundle.namelist()) == sorted(files),
             "Unexpected archive contents",
         )
         require(bundle.testzip() is None, "Corrupt ZIP member")
         for name in PUBLIC:
             actual = bundle.read(name).replace(b"\r\n", b"\n")
-            require(actual == (HERE / name).read_bytes().replace(b"\r\n", b"\n"), name)
-        for name in TOOLS:
-            require(bundle.read("bin/" + name).startswith(b"MZ"), name)
+            require(actual == files[name].read_bytes().replace(b"\r\n", b"\n"), name)
+        for name in files:
+            if name.startswith("bin/"):
+                require(bundle.read(name).startswith(b"MZ"), name)
         profile = json.loads(bundle.read("parallel.json"))
         args = profile["args"]
         slots = int(args[args.index("-np") + 1])
@@ -80,10 +86,18 @@ def main():
     parser.add_argument(
         "--pack", action="store_true", help="Create a NEW archive from a local build"
     )
+    parser.add_argument("--experimental", action="store_true", help="Use the four-patch release candidate")
     args = parser.parse_args()
-    archive = args.directory / NAME
+    archive = args.directory / (EXPERIMENTAL_NAME if args.experimental else NAME)
     if args.pack:
-        files = contents()
+        if args.experimental:
+            import subprocess
+            tree = subprocess.check_output(
+                ["git", "-C", str(HERE / "src"), "write-tree"], text=True
+            ).strip()
+            require(tree == "953dfad64d8fd45d02f1f5a41f604222c2a56cb9", "Unexpected source tree")
+            subprocess.run(["git", "-C", str(HERE / "src"), "diff", "--quiet"], check=True)
+        files = contents(args.experimental)
         for path in files.values():
             require(path.is_file() and path.stat().st_size > 0, str(path))
         args.directory.mkdir(exist_ok=True, parents=True)
@@ -91,12 +105,13 @@ def main():
             for name, path in files.items():
                 bundle.write(path, name)
         digest = sha256(archive.read_bytes()).hexdigest()
-        verify(archive, digest)
-        print(f"{digest}  {NAME}")
+        verify(archive, digest, args.experimental)
+        print(f"{digest}  {archive.name}")
     else:
-        digest, name = (HERE / "SHA256SUMS").read_text(encoding="ascii").split()
-        require(name == NAME, "Unexpected manifest entry")
-        verify(archive, digest)
+        folder = HERE / "experimental" if args.experimental else HERE
+        digest, name = (folder / "SHA256SUMS").read_text(encoding="ascii").split()
+        require(name == archive.name, "Unexpected manifest entry")
+        verify(archive, digest, args.experimental)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ Start with a follow-up that uses a tool result. If it stalls before the first to
 3. Append the previous assistant message, the real tool result and a follow-up about the same function. Check the answer and newly processed tokens.
 4. Repeat with a new timestamp inserted near the beginning. A large drop in reuse points to prefix instability. Remove the timestamp and repeat the control.
 
+Read [how a short request can displace a long idle history](BUILD.md#when-the-scheduler-preserves-a-long-history) and [why a shared prefix could stall](RESULTS.md#why-a-shared-prefix-could-stall). The scheduler patch changes slot selection and handoff. It adds no persistent storage.
+
 For performance measurements, collect [telemetry](GPU-MONITORING.md) for all phases. A first request can already hit a warm prefix. Record cache state instead of assuming it.
 
 ## Preserve the prefix
