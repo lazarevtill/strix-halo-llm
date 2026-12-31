@@ -19,6 +19,8 @@ Run commands from the repository root. For an offline documentation check, run `
 
 Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform drafts. The older launchers contain machine-specific assumptions. Inspect the printed arguments locally and use the [direct server recipe](../docs/INSTALL.md) for a loopback-only first launch.
 
+When all four revisions are ready, [compare the three pairings](../docs/CACHE.md#pair-four-related-revisions) with [split_four](four_snapshots.py).
+
 For a sequence of edits, [keep unchanged files first](../docs/CACHE.md#carry-file-order-across-edits) and [replay both Git histories](replay_snapshots.py) offline.
 
 The [shared context helper](shared_context.py) separates identical files from each worker’s current edits. See [the multi-agent example](../docs/CACHE.md#share-unchanged-files-across-different-agent-tasks). For two revisions, try [putting the later edit first](../docs/CACHE.md#put-the-later-edit-first). The helper and its tests run offline.

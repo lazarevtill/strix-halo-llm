@@ -799,6 +799,41 @@
       ]
     ]
   },
+  "four-snapshots": {
+    "title": "Four consecutive revisions",
+    "unit": "bytes",
+    "labels": [
+      "Grouped",
+      "Paired"
+    ],
+    "rows": [
+      [
+        "Field guide repo",
+        107511047,
+        106881807
+      ],
+      [
+        "Server",
+        22601515,
+        22601515
+      ],
+      [
+        "Vulkan",
+        98341971,
+        92504940
+      ],
+      [
+        "Common code",
+        46382473,
+        46229535
+      ],
+      [
+        "Tests",
+        271264573,
+        270434082
+      ]
+    ]
+  },
   "snapshot-history": {
     "title": "Text after the first change",
     "unit": "bytes",

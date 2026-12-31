@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -50,6 +50,32 @@ Run `python scripts/benchmark_charts.py --check` to compare the charts with the 
 A short note shared by three workers can split a pair that shares a much larger library. In the edits-first example, the [previous frequency rule](https://github.com/lazarevtill/strix-halo-llm/blob/92634c7a4d0ae64b44e556efccb27cf297d59ce5/scripts/shared_context.py) produced **24,684 bytes**. Checking every grouping brings that down to **16,492 bytes**. Both versions preserve all four inputs. No inference server runs during this test.
 
 [Try the helper](CACHE.md#group-related-workers-in-one-project) with an unordered snapshot from one authorized project. Then [grade streamed tool arguments](BENCHMARKS.md#check-one-tool-call-per-worker) for all four requests.
+
+### Pairing four consecutive revisions
+
+Trying all three pairings saved **1.36%** of distinct prefix bytes over whole-file grouping. Of 204 comparisons, 61 improved and 143 tied. The Vulkan directory accounted for 78% of the savings. The server directory saw no improvement.
+
+![Grouping and pairing tied for server code. Pairing reduced distinct bytes by 5.94% in Vulkan and by less than 1% in each other directory.](assets/charts/four-snapshots.svg)
+
+| Files | Groups of four | Improved | Tied | Bytes saved |
+| --- | ---: | ---: | ---: | ---: |
+| Field guide repo | 108 | 38 | 70 | 629,240 |
+| Server | 8 | 0 | 8 | 0 |
+| Vulkan | 16 | 8 | 8 | 5,837,031 |
+| Common code | 18 | 5 | 13 | 152,938 |
+| Tests | 54 | 10 | 44 | 830,491 |
+| **Total** | **204** | **61** | **143** | **7,449,700** |
+
+We used [the same Git histories](#file-order-across-edits), skipped consecutive duplicates within each directory and moved the four-version window forward one change at a time. Windows overlap. Benchmark and Examples had only two versions each.
+
+Each comparison counts the UTF-8 bytes of a shared start once, including matching characters inside a changed record. The [four-worker helper](CACHE.md#pair-four-related-revisions) keeps the original order on a tie or regression. The totals fell from 546,101,579 to 538,651,879 bytes. Each worker still receives all its files. Cache hits and response time require a separate server test.
+
+Run these commands from a full checkout of the public guide. Columns show the number of versions, windows, improvements, grouped bytes and paired bytes.
+
+```sh
+python scripts/replay_snapshots.py --four guide .
+python scripts/replay_snapshots.py --four upstream /path/to/llama.cpp
+```
 
 ## Two versions of an edited file
 

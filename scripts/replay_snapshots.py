@@ -1,10 +1,12 @@
 """Replay two fixed public Git histories locally. No checkout, inference or network calls."""
 import argparse
+from collections import deque
 from os.path import commonprefix
 from pathlib import Path
 import subprocess
 
-from shared_context import advance_snapshot
+from four_snapshots import distinct_bytes, split_four
+from shared_context import advance_snapshot, split_snapshots
 
 # Each row contains the label, snapshot count, unmatched bytes by filename and
 # with unchanged files first, then the count of better and worse snapshots.
@@ -19,6 +21,17 @@ UPSTREAM = ("f1abd29bce8675f9c57a8d970e8a520b37f87b2a", 160, {
     "examples": ("Examples", 2, 697547, 697719, 0, 1),
     "tests": ("Tests", 57, 145648105, 93516237, 33, 23),
 })
+
+# Four-version windows, improvements, grouped bytes and paired bytes.
+FOUR = {
+    "Field guide repo": (108, 38, 107511047, 106881807),
+    "Server": (8, 0, 22601515, 22601515),
+    "Vulkan": (16, 8, 98341971, 92504940),
+    "Common code": (18, 5, 46382473, 46229535),
+    "Benchmark": (0, 0, 0, 0),
+    "Examples": (0, 0, 0, 0),
+    "Tests": (54, 10, 271264573, 270434082),
+}
 
 
 def history(repo, project):
@@ -86,15 +99,45 @@ def compare(states, folder):
     return count, *total, win, loss
 
 
+def compare_four(states, folder):
+    jobs = deque(maxlen=4)
+    count = improved = original = paired = changed = 0
+    for state in states:
+        current = {k: v for k, v in state.items() if not folder or k.startswith(folder + "/")}
+        if current == (jobs[-1] if jobs else {}):
+            continue
+        jobs.append(current)
+        changed += 1
+        if len(jobs) < 4:
+            continue
+        shared, old = split_snapshots(jobs, group_related=True)
+        same, new = split_four(jobs)
+        prefix = len(shared.encode("utf-8"))
+        prior = prefix + distinct_bytes(old)
+        after = prefix + distinct_bytes(new)
+        if shared != same or after > prior:
+            raise ValueError("Grouping increased the number of distinct bytes")
+        count += 1
+        improved += after < prior
+        original += prior
+        paired += after
+    return changed, count, improved, original, paired
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", choices=["guide", "upstream"])
     parser.add_argument("repo", type=Path, help="Path to the local Git repository")
+    parser.add_argument("--four", action="store_true", help="Compare overlapping groups of four revisions")
     args = parser.parse_args()
     project = GUIDE if args.project == "guide" else UPSTREAM
     states = list(history(args.repo, project))
     for folder, (name, *expected) in project[2].items():
-        result = compare(states, folder)
+        if args.four:
+            result = compare_four(states, folder)
+            expected = [expected[0], *FOUR[name]]
+        else:
+            result = compare(states, folder)
         print(name, *result)
         if list(result) != expected:
             raise SystemExit(f"Unexpected snapshot totals for {name}")

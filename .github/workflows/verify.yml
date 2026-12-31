@@ -105,6 +105,8 @@ jobs:
           python scripts/test_shared_context.py
           python scripts/replay_snapshots.py guide .
           python scripts/test_align_pair.py
+          python scripts/test_four_snapshots.py
+          python scripts/replay_snapshots.py --four guide .
           python scripts/benchmark_charts.py --check
           python scripts/windows/halo-fair/test_offline.py
           python scripts/windows/halo-fair/experimental/bench/verify.py

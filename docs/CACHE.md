@@ -4,7 +4,7 @@ order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
 description: "Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots."
-keywords: "advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
+keywords: "split_four four snapshots pairings advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
@@ -58,6 +58,7 @@ Choose the layout that matches what you know at dispatch time. Run these example
 | --- | --- | --- |
 | Several workers with overlapping files | [`group_related=True`](#group-related-workers-in-one-project) | Identical records within each subgroup |
 | Exactly two versions known in advance | [`align_pair=True`](#put-the-later-edit-first) | The longest matching start of the changed records |
+| Four versions available together | [`split_four`](#pair-four-related-revisions) | A longer shared start within edited files when possible |
 | One new revision at a time | [`advance_snapshot`](#carry-file-order-across-edits) | Unchanged files in their previous relative order |
 
 Two workers can review different versions of a project. For example, a test writer and a reviewer can share six headers while each sees a different `limits.h`. If that header comes first, the first changed token can end reuse for the rest of the prompt.
@@ -127,6 +128,26 @@ Send each worker only its own complete snapshot. Keep the system instructions an
 The helper keeps identical files first. It then picks the pair of remaining JSON records with the longest common start. Matching stops at the first different character. The original order wins if it ties for best. This option accepts exactly two snapshots and leaves both file contents intact.
 
 An existing cached message keeps its original order. To measure a new layout, run the original task, its revision and the original again. Include the first request in the cost. Check the changed values, the tool arguments, time to first useful output and fresh input tokens for all three requests. [Compare the byte counts](RESULTS.md#two-versions-of-an-edited-file) before measuring on your server.
+
+### Pair four related revisions
+
+When four workers have different edits to the same large file, some revisions can share a long start inside that file. If all four snapshots are already available, try all three ways to pair them. Use unordered files from one project with the same owner and permissions.
+
+```python
+from scripts.four_snapshots import split_four
+
+files = [
+    {"a.py": f"task = {i}", "lib.py": "# shared code\n" * 100 + f"version = {i}"}
+    for i in range(4)
+]
+common, tails = split_four(files)
+prompts = [common + tail + f"\nReview task {i}." for i, tail in enumerate(tails)]
+assert len(prompts) == 4 and all(f"version = {i}" in p for i, p in enumerate(prompts))
+```
+
+Send each prompt to its original worker. The helper keeps whole-file grouping unless a pairing strictly reduces distinct prefix bytes. It can reorder files but never substitutes a previous edit or reuses an answer. It keeps no state between calls.
+
+The extra comparisons cost CPU time. Across [204 groups of four revisions](RESULTS.md#pairing-four-consecutive-revisions), 143 tied. Avoid delaying an independent request to wait for a fourth job. Measure first-token time and verify the answer against the current edit.
 
 ### Carry file order across edits
 
