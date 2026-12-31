@@ -1,0 +1,46 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -19575,5 +19575,10 @@
+     }
+ 
++    static const bool trace_submit = std::getenv("GGML_VK_SUBMIT_TRACE") != nullptr;
+     if (vk_graph_replay && ggml_vk_graph_replay(ctx, cached)) {
++        if (trace_submit) {
++            fprintf(stderr,"TRANSITION_REPLAY width=%lld buffers=%zu\n",(long long)cgraph->nodes[0]->ne[1],
++                    cached->resources.cmd_buffers.size());
++        }
+         if (!ctx->device->support_async) {
+             ggml_vk_synchronize(ctx);
+@@ -19694,6 +19699,19 @@
+     }
+     // small graphs gain nothing from splitting, each submit costs CPU time
+-    uint64_t flops_per_submit = ctx->last_total_flops < 1'000'000'000ULL ? 0 :
+-        std::clamp(ctx->last_total_flops / 40u, std::min<uint64_t>(100'000'000ULL, flops_cap), flops_cap);
++    static const bool measure_current = [] {
++        const char * opt = std::getenv("GGML_VK_CURRENT_SUBMIT");
++        return opt && !strcmp(opt,"1");
++    }();
++    const bool remeasure = measure_current && ctx->device->vendor_id == VK_VENDOR_ID_AMD &&
++        ctx->device->architecture == AMD_RDNA3 && ctx->device->uma;
++    uint64_t submit_estimate = ctx->last_total_flops;
++    if (remeasure) {
++        submit_estimate = 0;
++        for (int n = 0; n < cgraph->n_nodes; ++n) {
++            submit_estimate += ggml_vk_get_node_flops(cgraph->nodes[n]);
++        }
++    }
++    uint64_t flops_per_submit = submit_estimate < 1'000'000'000ULL ? 0 :
++        std::clamp(submit_estimate / 40u, std::min<uint64_t>(100'000'000ULL, flops_cap), flops_cap);
+ 
+     auto const submit_after = [&](int start, int end) {
+@@ -20162,4 +20180,9 @@
+     }
+ 
++    if (trace_submit) {
++        fprintf(stderr, "TRANSITION_SUBMIT current=%d previous=%llu estimate=%llu work=%llu submits=%u\n",
++                int(remeasure), (unsigned long long)ctx->last_total_flops, (unsigned long long)submit_estimate,
++                (unsigned long long)total_flops, submit_count);
++    }
+     ctx->last_total_flops = total_flops;
+ 

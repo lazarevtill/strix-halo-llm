@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -17,6 +17,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 
 | What you want to improve | Measurement | What to check next |
 | --- | --- | --- |
+| A wide graph following a narrow one | [Vulkan submission counts and times](#when-graph-width-changes) | Time both graphs including the return to narrow work |
 | Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
@@ -285,6 +286,34 @@ The chart uses paired ratios. Divide the time at 80 by the time at 16 for each p
 | Decode | 128 | 0.00% | 0.30% |
 
 The [fixture, checks and 1,056 timing pairs](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/compact-offsets) include 352 more pairs for input filling alone. Eight pairs share a process. The grouped decode results vary by less than 1% in either direction across alignments. The test excludes GPU work and server requests. Measure the whole request before changing a serving configuration.
+
+## When graph width changes
+
+**On the Radeon 8060S, changing the submission budget cut time for a width-1 graph followed by width 64 from 10.81 to 10.12 ms.** The larger graph used 8 submissions instead of 160. With widths 1 and 256 the same policy saved 0.74 ms per pair, while the first graph alone took 0.04 ms longer.
+
+The backend estimates how much work goes into each Vulkan submission from the last graph it recorded. A narrow graph can leave a small budget for a wide one. The [discussion in the halo-box fork](https://github.com/halo-box/strix-llama.cpp/pull/356) motivated two separate patches. **Current** estimates the graph at each recording. **Growth** updates the estimate only for large increases in eligible matrix workloads. Replaying recorded buffers skips that choice.
+
+![Elapsed time for eight pairs of graphs, each tested with its patch off and on. Both orders were faster for transitions from narrow to wide.](assets/charts/submit-pair.svg)
+
+| Growth test | Off | On | Reduction, off first | Reduction, on first |
+| --- | ---: | ---: | ---: | ---: |
+| 1 → 256 | 20.876 ms | 20.132 ms | +3.77% | +3.36% |
+| 1 → 256, no replay | 21.353 ms | 20.484 ms | +3.70% | +4.43% |
+| 2 → 256 | 21.127 ms | 20.310 ms | +3.76% | +3.98% |
+| 4 → 256 | 21.593 ms | 20.735 ms | +4.05% | +3.90% |
+| 1 → 64 | 10.810 ms | 10.116 ms | +6.43% | +6.43% |
+| 1 → 1 | 3.237 ms | 3.210 ms | +1.38% | +0.31% |
+| 256 → 256 | 37.170 ms | 37.211 ms | -0.24% | +0.02% |
+
+Each pair consists of two synchronized graphs. Each graph chains 160 matrix multiplies. Width counts input columns. The equal-width controls kept the same submission counts in both settings. The mean changed by only 0.11% at width 256 throughout. The 95th percentile went from 37.95 to 39.48 ms in one order and from 37.79 to 39.39 ms in the other. Test tail latency before enabling the patch for sustained batches.
+
+### Check the first graph separately
+
+![First-graph time for seven cases starting with widths one through four. At widths 1, 2 and 4 followed by 256 with replay, the narrow graph took longer on average.](assets/charts/submit-first.svg)
+
+For a coding assistant, measure the pause in the active answer when the next prompt arrives. Keep a change only if the active stream and the new request both meet their latency targets. These graphs isolate submission overhead and GPU execution. They cannot predict server tokens per second or time to a usable answer.
+
+The [patches, timing records and verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/submit-transitions) cover 20,230 timed pairs in 32 timing processes plus 16 CPU-reference runs. Repetitions in one process share caches. The table weights processes equally. Both patches default off and require a separate build. Use `GGML_VK_GROW_SUBMIT` or `GGML_VK_CURRENT_SUBMIT` only with the matching patch.
 
 ## Reuse shader compiler output
 

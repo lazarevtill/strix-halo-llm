@@ -87,7 +87,35 @@ def paired_edits():
         yield [f"{count} declarations before edit", *matches]
 
 
+def submission_pairs():
+    """Means weight each timed process equally. packet.py separately replays the receipts."""
+    series = json.loads((BENCH / "submit-transitions/summary.json").read_text(encoding="utf-8"))["series"]
+    records = {(g["variant"], *g["widths"], g["replay"]): g["comparison"] for g in series}
+    cases = [
+        ("Current, 1 → 256", "current", 1, 256, True),
+        ("Growth, 1 → 256", "growth", 1, 256, True),
+        ("Growth, 1 → 256, no replay", "growth", 1, 256, False),
+        ("Growth, 2 → 256", "growth", 2, 256, True),
+        ("Growth, 4 → 256", "growth", 4, 256, True),
+        ("Growth, 1 → 64", "growth", 1, 64, True),
+        ("Growth, 1 → 1", "growth", 1, 1, True),
+        ("Growth, 256 → 256", "growth", 256, 256, True),
+    ]
+    if len(series) != len(cases) or set(records) != {tuple(key) for _, *key in cases}:
+        raise ValueError("Missing, duplicate or unexpected Vulkan transition series")
+
+    def rows(phase, items):
+        result = []
+        for name, *key in items:
+            x = records[tuple(key)][phase]
+            result.append([name, x["off_mean"], x["on_mean"]])
+        return result
+
+    return rows("pair_ms", cases), rows("first_ms", cases[:-1])
+
+
 def charts():
+    transitions, narrow = submission_pairs()
     with (BENCH / "timings.csv").open(encoding="utf-8") as src:
         times = list(csv.DictReader(src))
 
@@ -161,6 +189,8 @@ def charts():
         "short-indexer": dict(title="Scoring two queries", unit="µs", labels=["Eight positions", "Two positions"], rows=indexer),
         "row-selection": dict(title="List and mask for 16 queries", unit="µs", labels=["Scan", "Paired"], rows=pairs),
         "kv-reads": dict(title="Attention over 32,768 cells", unit="µs", labels=["Control", "Direct"], rows=reads),
+        "submit-pair": dict(title="Time for two graphs", unit="ms", labels=["Off", "On"], rows=transitions),
+        "submit-first": dict(title="First graph in the pair", unit="ms", labels=["Off", "On"], rows=narrow),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

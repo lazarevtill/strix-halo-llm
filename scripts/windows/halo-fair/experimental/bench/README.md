@@ -54,6 +54,10 @@ $probe = ".\build\bin\test-backend-ops.exe"
 & $probe test -b Vulkan0 -o MUL_MAT -p 'type_a=q8_0,'
 ```
 
+## Vulkan command submissions
+
+Compare the [two submission patches](submit-transitions/README.md) when a narrow matrix multiply precedes a much wider one. Start from a fresh gather tree for each patch. The test uses synchronized pairs and includes equal-width controls. Run `python -IB submit-transitions/packet.py` from this directory to verify the recorded graph times, routes, correctness counts and sensor coverage without starting a server.
+
 ## Compiler experiments
 
 The [shader compiler comparison](codegen/README.md) covers generated epilogues. It has its own source patches, results and offline checks. It is separate from the 15 runs above and from the Windows release candidate.

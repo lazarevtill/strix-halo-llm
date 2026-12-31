@@ -78,7 +78,7 @@ Use `build.cmd serve prepare` in another fresh folder for the [optional schedule
 
 On the serving build, `GGML_KPOOL_COMPACT=1` uses a limit of 16 new pooled rows. The value `80` raises it to 80. The literal `16` disables the path. [Reproduce the CPU comparison](experimental/bench/compact-offsets/) to see when each limit matters.
 
-Two more experiments require separate builds. Try [multi-prompt scheduling](experimental/bench/scheduler/multi/README.md) if two large inputs pause a streaming helper. The [top-512 shader](experimental/bench/topk-register/README.md) targets a single eligible row. Each guide specifies its starting source tree and an off switch. The release archive and standard builds omit both patches.
+These experiments require separate builds. Try [multi-prompt scheduling](experimental/bench/scheduler/multi/README.md) if two large inputs pause a streaming helper. The [top-512 shader](experimental/bench/topk-register/README.md) targets a single eligible row. The [Vulkan submission comparison](experimental/bench/submit-transitions/README.md) tests what happens when the next graph is much wider. Each guide specifies its starting source tree and an off switch. The release archive and standard builds omit these patches.
 
 ## Verify the behavior
 
