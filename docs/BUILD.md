@@ -173,7 +173,7 @@ Test `GGML_VK_INDEXER_GATHER=1` and `GGML_KPOOL_COMPACT=1` in separate server pr
 
 If a late helper stalls during a large input, try [the serving scheduler](SCHEDULING.md#when-a-helper-gets-the-first-row-but-still-waits). This source variant adds one patch to the seven-patch gather tree. In another clean copy of the build folder, run `build.cmd serve prepare` to check the source, then `build.cmd serve` to compile. Use Python 3.10 or newer. The additional [CPU tests](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler) exercise the scheduler without loading weights.
 
-This build also accepts `GGML_KPOOL_COMPACT=80` to keep up to 80 fresh pool marks inline. The earlier setting `1` still selects 16. The literal `16` leaves this optimization off. Hold this setting fixed when testing request priorities.
+This build also accepts `GGML_KPOOL_COMPACT=80` to keep up to 80 fresh pool marks inline. The earlier setting `1` still selects 16. The literal `16` leaves this optimization off. Hold this setting fixed when testing request priorities. Test the larger limit separately if fresh batches regularly overflow the smaller list. [Paired CPU timings](RESULTS.md#when-16-inline-marks-run-out) show the effect of batch width and retained state.
 
 ## Check two and four clients
 

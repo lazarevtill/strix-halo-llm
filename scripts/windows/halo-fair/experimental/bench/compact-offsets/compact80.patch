@@ -1,0 +1,12 @@
+diff --git a/src/llama-memory-hybrid-idx.cpp b/src/llama-memory-hybrid-idx.cpp
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -369,7 +369,7 @@
+ // Which pools of the layout the current ubatch must re-pool, in the layout's pool order.
+ struct llama_memory_hybrid_idx_context::kpool_state {
+     struct mark { uint32_t pool; size_t rep; };
+-    std::array<mark, 16> marks = {};
++    std::array<mark, 80> marks = {};
+     bool compact = false;
+     std::vector<uint32_t> is_new;
+     std::vector<uint32_t> rep_gen; // per global cell, the generation that last marked a pool with that rep

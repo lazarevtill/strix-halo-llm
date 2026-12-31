@@ -236,6 +236,22 @@ The CPU tracks which pooled rows changed and where padding can go. The [compact 
 
 The chart fixes four slots, 131,073 resident rows per slot and one shared stream of 4,194,304 cells. Each bar is the median of eight samples of eight synthetic steps. Both settings passed 9,574 checks against the reference. The harness uses mock storage and the real host functions. It excludes GPU execution, network delay and model inference. A two-millisecond CPU saving only shortens a request when that work delays the next operation.
 
+### When 16 inline marks run out
+
+A wide input batch can change many pooled rows in one step. The CPU keeps a list of their positions. A 16-entry list overflowed for all the wide batches here, which needed 63 to 67 entries. Fresh state then required a 16 MiB lookup array. A list with 80 entries avoided that allocation. One token per active slot fit either list.
+
+![With 80 marks, fresh prefill takes 61.76% of the CPU time at 16. Fresh mixed batches take 63.84%. Fresh decode takes the same time.](assets/charts/inline-marks.svg)
+
+The chart uses paired ratios. Divide the time at 80 by the time at 16 for each pair, then take the median across four starting alignments. Each bar at 16 equals 100%. A fresh step creates new bookkeeping state. A retained step reuses it. Mixed batches send one token to each helper and the rest to the large input.
+
+| CPU work | Pairs per state | Less time with fresh state | Less time with retained state |
+| --- | ---: | ---: | ---: |
+| Prefill | 160 | 38.24% | 15.10% |
+| Mixed batch | 64 | 36.16% | 15.13% |
+| Decode | 128 | 0.00% | 0.30% |
+
+The [fixture, checks and 1,056 timing pairs](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/compact-offsets) include 352 more pairs for input filling alone. Eight pairs share a process. The grouped decode results vary by less than 1% in either direction across alignments. The test excludes GPU work and server requests. Measure the whole request before changing a serving configuration.
+
 ## Reuse shader compiler output
 
 ![Shader compilation falls from 1,678.7 to 681.3 milliseconds. Pipeline creation takes 7.2 and 6.1 milliseconds.](assets/charts/compiler.svg)

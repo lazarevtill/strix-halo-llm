@@ -209,6 +209,46 @@
       ]
     ]
   },
+  "inline-marks": {
+    "title": "CPU time by batch and state",
+    "unit": "% of 16",
+    "labels": [
+      "16 marks",
+      "80 marks"
+    ],
+    "rows": [
+      [
+        "Prefill, fresh",
+        100,
+        61.76
+      ],
+      [
+        "Prefill, retained",
+        100,
+        84.9
+      ],
+      [
+        "Mixed, fresh",
+        100,
+        63.84
+      ],
+      [
+        "Mixed, retained",
+        100,
+        84.87
+      ],
+      [
+        "Decode, fresh",
+        100,
+        100.0
+      ],
+      [
+        "Decode, retained",
+        100,
+        99.7
+      ]
+    ]
+  },
   "tile-crossover": {
     "title": "Two queries on expanded keys",
     "unit": "µs",

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import runpy
+from statistics import median
 
 from shared_context import prefix_bytes, split_snapshots
 
@@ -88,6 +89,13 @@ def charts():
     crossover = [[f"{n:,} pooled keys", float(a), float(b)] for (op, n, q), (a, b) in graphs.items()
                  if op == "cross" and q == 2]
     host = runpy.run_path(str(BENCH / "compact/verify.py"))["verify"]()
+    offsets = runpy.run_path(str(BENCH / "compact-offsets/verify.py"))["verify"](BENCH)
+    marks = []
+    for workload in ("prefill", "mixed", "decode"):
+        for phase in ("step", "reuse"):
+            saving = median(v for r in range(4) for v in offsets[workload, phase, r])
+            state = "fresh" if phase == "step" else "retained"
+            marks.append([f"{workload.title()}, {state}", 100, round(100 - saving, 2)])
     prefill = runpy.run_path(str(BENCH / "prefill/verify.py"))["results"]()
     selection = runpy.run_path(str(BENCH / "topk-masked/verify.py"))["results"]()
     pooled = runpy.run_path(str(BENCH / "pooled-decode/verify.py"))["results"]()
@@ -115,6 +123,7 @@ def charts():
                                           for (k, q), (a, b, _) in prefill.items() if k == keys and q > 4])
            for keys in (32768, 262144)},
         "host-bookkeeping": dict(title="CPU work per cache step", unit="µs", labels=["Control", "Compact"], rows=compact),
+        "inline-marks": dict(title="CPU time by batch and state", unit="% of 16", labels=["16 marks", "80 marks"], rows=marks),
         "tile-crossover": dict(title="Two queries on expanded keys", unit="µs", labels=["Eight positions", "Two positions"], rows=crossover),
         "direct-gather": dict(title="Gather and score two queries", unit="µs", labels=["Separate", "Fused"], rows=gather),
         "short-indexer": dict(title="Scoring two queries", unit="µs", labels=["Eight positions", "Two positions"], rows=indexer),

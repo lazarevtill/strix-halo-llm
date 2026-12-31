@@ -76,6 +76,8 @@ Use a fresh folder per variant. `build.cmd experimental prepare` verifies the fo
 
 Use `build.cmd serve prepare` in another fresh folder for the [optional scheduler](experimental/bench/scheduler/README.md). Remove `prepare` to build and run the component and scheduling checks. The release archive does not include this extension.
 
+On the serving build, `GGML_KPOOL_COMPACT=1` uses a limit of 16 new pooled rows. The value `80` raises it to 80. The literal `16` disables the path. [Reproduce the CPU comparison](experimental/bench/compact-offsets/) to see when each limit matters.
+
 ## Verify the behavior
 
 - **Mixed scheduling.** Check for `mixed batch cap = 512, extra decode steps = 0` at startup. Pure prompt work retains the 1,024-token logical batch. The physical microbatch is 256. Compare [staggered arrivals](https://strix.lazarev.cloud/SCHEDULING.html) with the cap set to zero in a separate test profile.
