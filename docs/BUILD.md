@@ -152,9 +152,22 @@ Set these only in the test process. For diagnostics, `GGML_VK_ROWS_TRACE=1` logs
 
 To undo GPU overrides, start a fresh process without them. To restore the original slot scheduler, return to the complete release directory and its launch settings. Allow time to refill the cache after restarting. Neither patch writes prompt data to disk.
 
-### Test gather and scoring changes separately
+### Build the guarded gather and CPU changes
 
-The [graph fusion experiment](RESULTS.md#gather-and-score-in-one-pass) and [workgroup experiment](RESULTS.md#when-a-smaller-tile-loses) each start from patches 01–04. The downloadable binaries exclude these extra changes. Pick one source directory in the [benchmark collection](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench), apply its two patches and use a fresh build tree. The fixture patch adds synthetic tests. Check dispatched shapes and complete task times before adopting a setting.
+Use this source build to test [direct scoring of compressed rows](RESULTS.md#gather-and-score-in-one-pass) or [less CPU work per cache step](RESULTS.md#cpu-work-per-cache-step). The 13733.5.0-rc.1 archive stops at patch 04. Keep it intact for comparison.
+
+In a fresh copy of the build folder, run these commands.
+
+```powershell
+.\build.cmd gather prepare
+if ($LASTEXITCODE) { throw 'Pinned source check failed' }
+.\build.cmd gather
+if ($LASTEXITCODE) { throw 'Build or component checks failed' }
+```
+
+The [seven-patch recipe](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental#build-the-guarded-gather-and-cpu-changes) includes the block layout guard and excludes benchmark fixtures. For a control checkout use `build.cmd experimental prepare` in a second, clean folder.
+
+Test `GGML_VK_INDEXER_GATHER=1` and `GGML_KPOOL_COMPACT=1` in separate server processes before combining them. Both are opt-in. Check `GGML_VK_INDEXER_TRACE=1` for a gathered query width. A missing trace means the run cannot demonstrate fusion. The [workgroup experiment](RESULTS.md#where-the-result-changes) targets a different operation. Leave its switch unset when measuring the other changes.
 
 ## Check two and four clients
 

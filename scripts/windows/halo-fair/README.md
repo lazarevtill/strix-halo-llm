@@ -70,6 +70,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 | [02-fair.patch](https://github.com/lazarevtill/strix-halo-llm/blob/v13733.4.1/scripts/windows/halo-fair/02-fair.patch) | Bound prompt work while another text request generates |
 | [parallel.json](https://github.com/lazarevtill/strix-halo-llm/blob/v13733.4.1/scripts/windows/halo-fair/parallel.json) | Process environment and argument list used by the launcher |
 
+## Additional source builds
+
+Use a fresh folder per variant. `build.cmd experimental prepare` verifies the four-patch release candidate. `build.cmd gather prepare` verifies [the seven-patch experiment](experimental/README.md#build-the-guarded-gather-and-cpu-changes) with direct scoring, a layout guard and compact host updates. Omit `prepare` to compile and run the component tests. The new execution paths require explicit switches.
+
 ## Verify the behavior
 
 - **Mixed scheduling.** Check for `mixed batch cap = 512, extra decode steps = 0` at startup. Pure prompt work retains the 1,024-token logical batch. The physical microbatch is 256. Compare [staggered arrivals](https://strix.lazarev.cloud/SCHEDULING.html) with the cap set to zero in a separate test profile.

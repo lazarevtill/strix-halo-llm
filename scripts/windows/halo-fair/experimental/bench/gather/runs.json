@@ -156,6 +156,88 @@
       "memory": 11,
       "memory_in_window": 9,
       "other_gpu_entries": 9
+    },
+    "cross-perf-base01": {
+      "probe": "cross",
+      "mode": "perf",
+      "arm": "base",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_CROSS": "1"
+      },
+      "start": 1798694769.0776231,
+      "end": 1798694807.399307,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 22,
+      "adlx_in_window": 19,
+      "memory": 18,
+      "memory_in_window": 16,
+      "other_gpu_entries": 9
+    },
+    "cross-perf-short01": {
+      "probe": "cross",
+      "mode": "perf",
+      "arm": "short",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_CROSS": "1",
+        "GGML_VK_INDEXER_SMALL": "all"
+      },
+      "start": 1798694829.8853884,
+      "end": 1798694867.8280394,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 22,
+      "adlx_in_window": 19,
+      "memory": 19,
+      "memory_in_window": 17,
+      "other_gpu_entries": 9
+    },
+    "cross-perf-short02": {
+      "probe": "cross",
+      "mode": "perf",
+      "arm": "short",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_CROSS": "1",
+        "GGML_VK_INDEXER_SMALL": "all"
+      },
+      "start": 1798694887.8158214,
+      "end": 1798694926.0518334,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 22,
+      "adlx_in_window": 19,
+      "memory": 19,
+      "memory_in_window": 17,
+      "other_gpu_entries": 9
+    },
+    "cross-perf-base02": {
+      "probe": "cross",
+      "mode": "perf",
+      "arm": "base",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_INDEXER_CROSS": "1"
+      },
+      "start": 1798694948.36153,
+      "end": 1798694986.689022,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 22,
+      "adlx_in_window": 19,
+      "memory": 15,
+      "memory_in_window": 13,
+      "other_gpu_entries": 9
     }
   },
   "driver": "32.0.32031.5009",
@@ -167,9 +249,9 @@
   "sha256": {
     "indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
     "fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8",
-    "timings.csv": "0dc528582abd3bf7382a861f9659bf3135fd0fcedeff06161b37c25415f4a518",
+    "timings.csv": "7e43e91322ebc7cb449e0d880b4da93bc525d1f1b25a8a76778c2132dec04039",
     "checks.csv": "e5a89f571caf832f4923e9438289e622e01e2f882c1e31ded1c918ae45189dd4",
-    "adlx.csv": "66f20a74d2eca516c85ef76b760fd2cfeef7c1f14270a970c7f6fef8aa8d2661",
-    "memory.csv": "3a22d6a435457d34f17d5b0680ed60e1d663f37ed3f4d5b7490c3aeedd816f73"
+    "adlx.csv": "802fe746bcad5cffd9a02ee6b8b07964fa3cd9473d539712c83302e51dbd360e",
+    "memory.csv": "deb5459cfb3f4797b80858b473df6b014fc6bf94d371c1d5b1945b388c5ed5f7"
   }
 }

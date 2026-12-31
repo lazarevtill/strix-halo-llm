@@ -95,6 +95,16 @@ A v1 client using a v2 provider block can fail before reaching the gateway. For 
 
 Check [slot sizing](MULTI-USER.md) first. A longer client idle timeout cannot extend a shorter gateway or proxy deadline. Keep streaming enabled for long prompts.
 
+## Reuse a stable Codex setup
+
+For independent tasks under one user and permission set, keep the working directory, project instructions, tool definitions and [Codex home](https://developers.openai.com/codex/config-advanced/) stable. A new temporary path embedded near the start of the prompt can invalidate everything after it. Keep each user's credentials and history separate.
+
+1. Start two fresh threads in a disposable project. Give each a different file and a different value to find. Keep task-specific text after shared instructions.
+2. Require a real read in each thread. For the [app server](https://developers.openai.com/codex/app-server/), match both the thread and turn IDs and check the final `turn/completed` status.
+3. Compare cached input tokens, time to the first useful tool call and elapsed time to the correct answer. Reverse the order and repeat. A fresh thread can reuse an exact prefix without inheriting a previous answer.
+
+If the provider adds a changing field early, compare the position of the first difference locally. Keep prompts, paths and tool arguments out of public traces. Never combine unrelated users' profiles to improve cache hit rates.
+
 ## Verify an actual coding turn
 
 Create a disposable file containing a unique constant. Let the agent read it, explain the value and propose one boundary test. Ask a follow-up without repeating the constant. Check the tool name, file path, returned content and final answer. Repeat in another folder with a different constant. Compare [cache reuse](CACHE.md) and watch for answers crossing sessions.

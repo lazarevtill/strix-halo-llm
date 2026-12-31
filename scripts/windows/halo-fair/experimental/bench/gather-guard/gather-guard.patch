@@ -1,0 +1,24 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 73c8590..6d52b68 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14604,6 +14604,10 @@ static bool ggml_vk_can_fuse_indexer_gather(ggml_backend_vk_context * ctx, const
+         return false;
+     }
++    // GET_ROWS uses whole quantization blocks for both source offsets and row pitches.
+     if (k->type != GGML_TYPE_Q5_1 || k->ne[0] != 128 || k->nb[0] != 24 || !ggml_is_matrix(k) ||
+-        k->nb[1] < 96 || k->nb[1] % 4 != 0 || k->nb[1] > UINT32_MAX ||
++        k->ne[1] < 1 || k->ne[1] > INT32_MAX || k->nb[1] < 96 || k->nb[1] > UINT32_MAX ||
++        k->nb[1] % ggml_type_size(k->type) != 0 || get_misalign_bytes(ctx, k) % ggml_type_size(k->type) != 0 ||
++        ids->ne[0] < 1 || ids->ne[0] > UINT32_MAX ||
++        (uint64_t) ids->ne[0] > 64ULL * ctx->device->properties.limits.maxComputeWorkGroupCount[0] ||
+         ids->type != GGML_TYPE_I32 || !ggml_is_vector(ids) || !ggml_is_contiguous(ids) ||
+         get->type != GGML_TYPE_F32 || !ggml_is_contiguous(get) ||
+@@ -14616,5 +14620,6 @@ static bool ggml_vk_can_fuse_indexer_gather(ggml_backend_vk_context * ctx, const
+         const size_t offset = get_misalign_bytes(ctx, tensor);
+         if ((tensor != k && tensor != ids && offset != 0) || offset % 4 != 0 ||
+-            ggml_nbytes(tensor) + offset > ctx->device->properties.limits.maxStorageBufferRange) {
++            offset > ctx->device->properties.limits.maxStorageBufferRange ||
++            ggml_nbytes(tensor) > ctx->device->properties.limits.maxStorageBufferRange - offset) {
+             return false;
+         }

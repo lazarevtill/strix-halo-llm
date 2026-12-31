@@ -1,4 +1,74 @@
 {
+  "host-bookkeeping": {
+    "title": "CPU work per cache step",
+    "unit": "µs",
+    "labels": [
+      "Control",
+      "Compact"
+    ],
+    "rows": [
+      [
+        "1 active slot",
+        2197.131,
+        115.2625
+      ],
+      [
+        "2 active slots",
+        2289.875,
+        226.7185
+      ],
+      [
+        "4 active slots",
+        2606.9935,
+        518.3685
+      ]
+    ]
+  },
+  "tile-crossover": {
+    "title": "Two queries on expanded keys",
+    "unit": "µs",
+    "labels": [
+      "Eight positions",
+      "Two positions"
+    ],
+    "rows": [
+      [
+        "32,768 pooled keys",
+        55.36,
+        39.505
+      ],
+      [
+        "40,960 pooled keys",
+        67.455,
+        48.285
+      ],
+      [
+        "49,152 pooled keys",
+        83.795,
+        56.31
+      ],
+      [
+        "57,344 pooled keys",
+        99.45,
+        64.21
+      ],
+      [
+        "65,536 pooled keys",
+        123.87,
+        98.695
+      ],
+      [
+        "81,920 pooled keys",
+        225.76,
+        250.0
+      ],
+      [
+        "98,304 pooled keys",
+        267.96,
+        295.345
+      ]
+    ]
+  },
   "direct-gather": {
     "title": "Gather and score two queries",
     "unit": "µs",

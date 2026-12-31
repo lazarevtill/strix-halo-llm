@@ -21,6 +21,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
+| CPU time preparing each cache step | [Compact bookkeeping](#cpu-work-per-cache-step) in microseconds | Active slots, resident rows and time spent outside the GPU |
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
 
 Run `python scripts/benchmark_charts.py --check` to compare the charts with the saved inputs and repeat the offline four-worker test. The [raw Vulkan records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) include the slower prototypes and monitoring data.
@@ -165,7 +166,9 @@ For a deployment decision, [repeat the checks with one change at a time](BENCHMA
 
 The original graph writes a temporary table of expanded keys and reads it back. The candidate looks up selected Q5_1 rows during scoring. It keeps the original graph when another operation needs an intermediate output. At eight queries both arms take the original path. Their timings differed by up to 4.0%.
 
-The [source patches and raw data](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) cover 23 checks per arm and 80 timings. All 23 output fingerprints matched. The four performance passes had 40 in-window ADLX and 36 Windows memory samples. The first short correctness pair was repeated because one run fell between sensor readings. Only the complete pair appears in the dataset.
+The [direct gather records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) include 23 checks per arm and 80 graph timings. All 23 output fingerprints matched. The four performance passes had 40 in-window ADLX and 36 Windows memory samples. The first short correctness pair was repeated because one run fell between sensor readings. Only the complete pair appears in the dataset.
+
+**Use the [layout guard](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-guard) when building the server.** A row pitch or starting offset that splits a 24-byte block can change which bytes the shader reads. The guard keeps these layouts on the original path. All ten extra cases matched across three libraries and the guarded build matched the original 23 fingerprints. Several cases used the same query width, so a trace recorded once per width cannot identify which individual case took a shortcut. The timing table predates the guard.
 
 ## When a smaller tile loses
 
@@ -173,7 +176,27 @@ The [source patches and raw data](https://github.com/lazarevtill/strix-halo-llm/
 
 A [separate experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/indexer) starts with expanded keys already in memory. Reducing the workgroup from eight positions to two saved 17.135 µs at 32,768 keys. At 262,144 keys it cost 94.870 µs. Keep the original path for large tables unless a matched local test supports the change.
 
-Both charts show the mean of two runs per setting on a Windows Radeon 8060S, in control, candidate, candidate, control order. Pooled keys count entries in an operator. Queries count rows of work. Neither axis specifies a context size or a number of users. The patches are separate source experiments. Apply one set at a time, check real dispatch and measure complete requests before enabling it for clients.
+### Where the result changes
+
+![A two-position tile was faster through 65,536 keys. At 81,920 and 98,304 keys it was about 10% slower.](assets/charts/tile-crossover.svg)
+
+With two queries, the smaller tile cut time by 35.4% at 57,344 keys and 20.3% at 65,536. At 81,920 keys it took 10.7% longer. At that same size, three and four queries still benefited. The [140 crossover timings](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) do not establish a single cutoff. All four passes had complete coverage with 76 in-window ADLX and 63 Windows samples. Nine other GPU applications were visible to the collector.
+
+The three GPU charts above use two passes per setting on a Windows Radeon 8060S. The control ran first and last, with the two candidate passes between them. Pooled keys count table entries. Queries count rows of work. Neither axis specifies a context length or a number of users. Check which path ran and measure complete requests before enabling a switch.
+
+## CPU work per cache step
+
+![Compact bookkeeping cut the median CPU step from 2,290 to 227 microseconds for two active slots and from 2,607 to 518 for four.](assets/charts/host-bookkeeping.svg)
+
+| Active slots | Control (µs) | Compact (µs) | Saved per step (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2,197.1 | 115.3 | 2.08 |
+| 2 | 2,289.9 | 226.7 | 2.06 |
+| 4 | 2,607.0 | 518.4 | 2.09 |
+
+The CPU tracks which pooled rows changed and where padding can go. The [compact implementation](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/compact) keeps a short list for small updates and tracks free positions as rows change. It falls back to the original arrays when a batch touches more than 16 distinct representatives.
+
+The chart fixes four slots, 131,073 resident rows per slot and one shared stream of 4,194,304 cells. Each bar is the median of eight samples of eight synthetic steps. Both settings passed 9,574 checks against the reference. The harness uses mock storage and the real host functions. It excludes GPU execution, network delay and model inference. A two-millisecond CPU saving only shortens a request when that work delays the next operation.
 
 ## Reuse shader compiler output
 

@@ -102,6 +102,8 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/codegen/verify.py
           python scripts/windows/halo-fair/experimental/bench/indexer/verify.py
           python scripts/windows/halo-fair/experimental/bench/gather/verify.py --base scripts/windows/halo-fair
+          python scripts/windows/halo-fair/experimental/bench/gather-guard/verify.py --base scripts/windows/halo-fair
+          python scripts/windows/halo-fair/experimental/bench/compact/verify.py
 
   powershell:
     name: PowerShell 5.1 parse
@@ -138,6 +140,11 @@ jobs:
           }
           Write-Host ("{0} file(s) parsed, {1} with errors" -f $files.Count, $bad)
           if ($bad -gt 0) { exit 1 }
+
+      - name: Verify the pinned seven-patch source tree
+        shell: cmd
+        working-directory: scripts/windows/halo-fair
+        run: call build.cmd gather prepare
 
   harness:
     name: eval harness self-test

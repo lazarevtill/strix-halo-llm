@@ -6,7 +6,11 @@ set /p "REV="<revision.txt
 if not defined REV exit /b 1
 set "EXPECTED=a05c8ee62402d390d6ec8764a7ee9b700601031f"
 if /i "%~1"=="experimental" set "EXPECTED=953dfad64d8fd45d02f1f5a41f604222c2a56cb9"
-if not "%~1"=="" if /i not "%~1"=="prepare" if /i not "%~1"=="experimental" exit /b 2
+if /i "%~1"=="gather" set "EXPECTED=08b7996bf08dd9c0659f13f6bd2cb6e2636df612"
+if not "%~1"=="" if /i not "%~1"=="prepare" if /i not "%~1"=="experimental" if /i not "%~1"=="gather" exit /b 2
+if not "%~2"=="" if /i not "%~1"=="experimental" if /i not "%~1"=="gather" exit /b 2
+if not "%~2"=="" if /i not "%~2"=="prepare" exit /b 2
+if not "%~3"=="" exit /b 2
 if exist src goto verify
 git init -q src || exit /b 1
 git -C src config core.autocrlf false || exit /b 1
@@ -16,9 +20,13 @@ git -C src checkout --detach FETCH_HEAD || exit /b 1
 git -C src apply --index --whitespace=error-all ../01-base.patch || exit /b 1
 git -C src apply --index --whitespace=error-all ../02-fair.patch || exit /b 1
 
-if /i not "%~1"=="experimental" goto verify
+if /i not "%~1"=="experimental" if /i not "%~1"=="gather" goto verify
 git -C src apply --index --whitespace=error-all ../experimental/03-prefix.patch || exit /b 1
 git -C src apply --index --whitespace=error-all ../experimental/04-vulkan.patch || exit /b 1
+if /i not "%~1"=="gather" goto verify
+git -C src apply --index --whitespace=error-all ../experimental/bench/gather/indexer.patch || exit /b 1
+git -C src apply --index --whitespace=error-all ../experimental/bench/compact/compact.patch || exit /b 1
+git -C src apply --index --whitespace=error-all ../experimental/bench/gather-guard/gather-guard.patch || exit /b 1
 
 :verify
 if not exist src\.git goto mismatch
@@ -31,6 +39,7 @@ if not "%PATCHED%"=="%EXPECTED%" goto mismatch
 git -C src -c core.longpaths=true diff --quiet || goto mismatch
 echo Verified upstream revision and patched source tree.
 if /i "%~1"=="prepare" exit /b 0
+if /i "%~2"=="prepare" exit /b 0
 
 where cl.exe >nul 2>&1
 if not errorlevel 1 goto compile
@@ -43,7 +52,7 @@ cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGM
 if errorlevel 1 exit /b 1
 cmake --build build --target llama-server llama-bench test-backend-ops
 if errorlevel 1 exit /b 1
-if /i "%~1"=="experimental" call experimental\check.cmd
+if not "%~1"=="" call experimental\check.cmd
 exit /b %errorlevel%
 
 :mismatch

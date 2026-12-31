@@ -66,3 +66,5 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |
 
 The two rows time different work. Compare each candidate only with its own control. The patch sets are alternatives on top of the four base patches. Each directory has a standalone `verify.py`, a build recipe, raw data and telemetry.
+
+The [crossover sweep](gather/README.md) adds 140 timings on already expanded keys. The [layout checks](gather-guard/README.md) test whole-block addressing and fallback across three libraries. Include the guard in a server build. The [CPU comparison](compact/README.md) covers 96 paired samples across 12 cache layouts without running a GPU workload. See the [seven-patch recipe](../README.md#build-the-guarded-gather-and-cpu-changes) to combine the guarded shader with the host change.

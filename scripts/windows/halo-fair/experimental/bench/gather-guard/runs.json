@@ -1,0 +1,204 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "interval_s": 2,
+  "source": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "order": [
+      "01-base.patch",
+      "02-fair.patch",
+      "experimental/03-prefix.patch",
+      "experimental/04-vulkan.patch",
+      "../gather/indexer.patch",
+      "../gather/fixture.patch",
+      "gather-guard.patch",
+      "gather-guard-fixture.patch"
+    ],
+    "baseline_sha256": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660"
+    },
+    "trees": {
+      "stock": "953dfad64d8fd45d02f1f5a41f604222c2a56cb9",
+      "probe": "b0565a412cd22bab430d0af2e4a2e73859c3555c",
+      "guard": "7c30282b16c6f5d3249fe3d589ab695cb329a133"
+    }
+  },
+  "binaries": {
+    "base": {
+      "test-ops.exe": "0f55e28434a2c79c81cce94c838c770df94a86cda77a65976423f6d78634ac5b",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-vulkan.dll": "e662dc756a5d1c3ef2835c54f055472a47a312fe1a7ed0c0190357008eaa846f"
+    },
+    "control": {
+      "test-ops.exe": "24a087023380555aaf79ce25d03d84ecab0f7e6b337dd36b07630468505ed059",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-vulkan.dll": "77500fe829a3f653ff9372b7235747d50d91de2003012da46f866b57a9e77719"
+    },
+    "previous": {
+      "test-ops.exe": "24a087023380555aaf79ce25d03d84ecab0f7e6b337dd36b07630468505ed059",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-vulkan.dll": "e662dc756a5d1c3ef2835c54f055472a47a312fe1a7ed0c0190357008eaa846f"
+    },
+    "candidate": {
+      "test-ops.exe": "24a087023380555aaf79ce25d03d84ecab0f7e6b337dd36b07630468505ed059",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-vulkan.dll": "9a1d8143168ce507aca574a2869d891ed94beed0e8235d618b3624abd4b50cbe"
+    }
+  },
+  "recorder": {
+    "original": "e3c323d542f5d4923b8985e7a8691ccb7e16f4d09d8025030e3bff9e43f84ade",
+    "expanded": "fe86f729ed0a84f3cbbb9820b852c9fbf10425d94e05dac55a8b7957569c2b17"
+  },
+  "runs": {
+    "original-off": {
+      "probe": "gather",
+      "mode": "test",
+      "arm": "base",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "start": 1798692707.0829601,
+      "end": 1798692708.5231063,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1,
+      "other_gpu_entries": 9
+    },
+    "stride-control": {
+      "probe": "stride",
+      "mode": "test",
+      "arm": "control",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "start": 1798694407.0628006,
+      "end": 1798694407.6925704,
+      "dispatch": [],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "other_gpu_entries": 9
+    },
+    "stride-previous": {
+      "probe": "stride",
+      "mode": "test",
+      "arm": "previous",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "start": 1798694431.8627424,
+      "end": 1798694432.658095,
+      "dispatch": [
+        "1",
+        "2",
+        "3"
+      ],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "other_gpu_entries": 9
+    },
+    "stride-candidate": {
+      "probe": "stride",
+      "mode": "test",
+      "arm": "candidate",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "start": 1798694456.32687,
+      "end": 1798694457.2142892,
+      "dispatch": [
+        "1",
+        "2"
+      ],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "other_gpu_entries": 9
+    },
+    "original-candidate": {
+      "probe": "gather",
+      "mode": "test",
+      "arm": "candidate",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "start": 1798694480.634281,
+      "end": 1798694482.1101668,
+      "dispatch": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1,
+      "other_gpu_entries": 9
+    }
+  },
+  "driver": "32.0.32031.5009",
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "sha256": {
+    "checks.csv": "d18d7da8c7b045ca3dcdb926eca16a0f46f0955cb1f28def239d34ffc4e85e45",
+    "adlx.csv": "2b7ea8ccc1079bd9c4309228c0e12d33ae23b6c741cb4f99a83f872c3481a53d",
+    "memory.csv": "2533130e20c4efc1858dab4547254e51e460d05595522bc7b262b037fd9a8596",
+    "gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+    "gather-guard-fixture.patch": "719039a7125117950ad4b4fa1304f770fb4ca243a9c9b825dc4532ab63bd171d",
+    "../gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+    "../gather/fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8"
+  }
+}

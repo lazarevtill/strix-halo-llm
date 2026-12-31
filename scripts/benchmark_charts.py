@@ -63,7 +63,14 @@ def charts():
     graphs = runpy.run_path(str(BENCH / "gather/verify.py"))["results"](base=BENCH.parent.parent)
     gather = [[f"{n:,} pooled keys", float(a), float(b)] for (op, n, q), (a, b) in graphs.items()
               if op == "gather" and q == 2]
+    crossover = [[f"{n:,} pooled keys", float(a), float(b)] for (op, n, q), (a, b) in graphs.items()
+                 if op == "cross" and q == 2]
+    host = runpy.run_path(str(BENCH / "compact/verify.py"))["verify"]()
+    compact = [[f"{n} active slot" + ("s" if n > 1 else ""), *host[4194304, 1, n, 131073, 131073, 4]]
+               for n in (1, 2, 4)]
     return {
+        "host-bookkeeping": dict(title="CPU work per cache step", unit="µs", labels=["Control", "Compact"], rows=compact),
+        "tile-crossover": dict(title="Two queries on expanded keys", unit="µs", labels=["Eight positions", "Two positions"], rows=crossover),
         "direct-gather": dict(title="Gather and score two queries", unit="µs", labels=["Separate", "Fused"], rows=gather),
         "short-indexer": dict(title="Scoring two queries", unit="µs", labels=["Eight positions", "Two positions"], rows=indexer),
         "row-selection": dict(title="List and mask for 16 queries", unit="µs", labels=["Scan", "Paired"], rows=pairs),

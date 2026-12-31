@@ -38,7 +38,7 @@ Use a separate directory. The scheduler changes are active in the release candid
 
 [Build the overlay](docs/BUILD.md#build-the-experimental-overlay) · [Reproduce the operator checks](scripts/windows/halo-fair/experimental/bench/README.md) · [Measure end-to-end speed](docs/BENCHMARKS.md#read-the-timing-fields)
 
-[New source experiments](docs/RESULTS.md#gather-and-score-in-one-pass) show when direct Vulkan reads save work and when a smaller workgroup slows down. Both sets include the patches, raw timing rows and offline checks.
+[Build the seven-patch experiment](scripts/windows/halo-fair/experimental/README.md#build-the-guarded-gather-and-cpu-changes) to test [direct Vulkan reads](docs/RESULTS.md#gather-and-score-in-one-pass) and [less CPU work per cache step](docs/RESULTS.md#cpu-work-per-cache-step). The [tile comparison](docs/RESULTS.md#where-the-result-changes) includes the slower cases. Each experiment links to patches, raw timings and offline checks.
 
 ## Start here
 

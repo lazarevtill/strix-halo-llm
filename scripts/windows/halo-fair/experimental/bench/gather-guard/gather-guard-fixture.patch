@@ -1,0 +1,87 @@
+diff --git a/tests/test-backend-ops/fusion.cpp b/tests/test-backend-ops/fusion.cpp
+index 4935c2e..80d9479 100644
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4436,3 +4436,4 @@ struct test_indexer_gather : public test_case {
+     int64_t keys, nb;
+-    int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS
++    int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS, 5 odd pitch
++    // 6 ID view, 7 pitched mask, 8 in-place FILL, 9 visible reshape, 10 shared GET_ROWS
+     ggml_tensor * visible = nullptr;
+@@ -4477,11 +4478,19 @@ struct test_indexer_gather : public test_case {
+         ggml_set_name(cache, "cache");
+-        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, cache->nb[1], ggml_row_size(cache->type, 128));
+-        ggml_tensor * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys);
++        const size_t pitch = mode == 5 ? 188 : cache->nb[1];
++        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, pitch, ggml_row_size(cache->type, 128));
++        ggml_tensor * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys + (mode == 6));
+         ggml_set_name(ids, "ids");
++        if (mode == 6) {
++            ids = ggml_view_1d(ctx, ids, keys, sizeof(int32_t));
++        }
+         ggml_tensor * g = ggml_get_rows(ctx, k, ids);
+         ggml_tensor * packed = ggml_reshape_3d(ctx, g, 128, 1, keys);
+-        ggml_tensor * w = ggml_fill(ctx, ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 4, nb),
+-                                    mode == 1 ? 0.125f : 1.0f / sqrtf(128.0f));
+-        ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys, nb);
++        ggml_tensor * dst = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 4, nb);
++        const float scale = mode == 1 ? 0.125f : 1.0f / sqrtf(128.0f);
++        ggml_tensor * w = mode == 8 ? ggml_fill_inplace(ctx, dst, scale) : ggml_fill(ctx, dst, scale);
++        ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys + (mode == 7 ? 7 : 0), nb);
+         ggml_set_name(m, "mask");
++        if (mode == 7) {
++            m = ggml_view_2d(ctx, m, keys, nb, m->nb[1], 0);
++        }
+         result = ggml_lightning_indexer(ctx, q, packed, w, m);
+@@ -4490,4 +4499,7 @@ struct test_indexer_gather : public test_case {
+         }
+-        if (mode == 3 || mode == 4) {
+-            visible = mode == 3 ? w : g;
++        if (mode == 10) {
++            result = ggml_add(ctx, result, ggml_sum(ctx, g));
++        }
++        if (mode == 3 || mode == 4 || mode == 9) {
++            visible = mode == 3 ? w : (mode == 4 ? g : packed);
+             ggml_set_output(visible);
+@@ -4513,2 +4525,7 @@ struct test_indexer_gather : public test_case {
+                 }
++                if (mode == 5) {
++                    // Row 6 is block-aligned at both the byte pitch (188) and GET_ROWS' block pitch (168).
++                    // Mirror it so CPU and unfused Vulkan have the same oracle. Confirm routing via the trace.
++                    std::memcpy(data.data() + (96 + 6*188)/4, data.data() + (96 + 6*168)/4, 96);
++                }
+                 const size_t chunk = data.size() * sizeof(uint32_t);
+@@ -4524,5 +4541,11 @@ struct test_indexer_gather : public test_case {
+             } else if (strcmp(t->name, "ids") == 0) {
+-                std::vector<int32_t> ids(keys);
++                std::vector<int32_t> ids(ggml_nelements(t));
+                 for (int64_t i = 0; i < keys; ++i) {
+-                    ids[i] = (int32_t) (4 * (mode == 1 ? ((i * 13) % keys) : i) + 3);
++                    ids[i] = mode == 5 ? (int32_t) (6 * (i % 2)) : (int32_t) (4 * (mode == 1 ? ((i * 13) % keys) : i) + 3);
++                }
++                if (mode == 6) {
++                    ids[0] = 1;
++                    for (int64_t i = 0; i < keys; ++i) {
++                        ids[i + 1] = (int32_t) (4 * ((i * 7) % 13) + 3);
++                    }
+                 }
+@@ -4530,4 +4553,4 @@ struct test_indexer_gather : public test_case {
+             } else if (strcmp(t->name, "mask") == 0) {
+-                std::vector<ggml_fp16_t> m(keys * nb);
+-                for (int64_t i = 0; i < keys * nb; ++i) {
++                std::vector<ggml_fp16_t> m(ggml_nelements(t));
++                for (int64_t i = 0; i < ggml_nelements(t); ++i) {
+                     const bool dead = i % 19 == 1 || (mode == 1 && i / keys == 2);
+@@ -4544,2 +4567,12 @@ struct test_indexer_gather : public test_case {
+ static void add_gather_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
++    if (!perf && std::getenv("HALO_GATHER_STRIDE")) {
++        cases.emplace_back(new test_indexer_gather(257, 2, 0));
++        cases.emplace_back(new test_indexer_gather(257, 3, 5));
++        cases.emplace_back(new test_indexer_gather(257, 1, 6));
++        cases.emplace_back(new test_indexer_gather(257, 4, 7));
++        for (int mode : {2, 3, 4, 8, 9, 10}) {
++            cases.emplace_back(new test_indexer_gather(257, 3, mode));
++        }
++        return;
++    }
+     if (perf) {
