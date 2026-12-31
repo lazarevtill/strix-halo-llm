@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -327,6 +327,18 @@ All eight eligible graphs took less time in both orders. Each original graph is 
 **How much did the controls move?** The other six layouts kept the original loop. Their times varied from 4.93% less to 2.44% more. Treat small changes near the threshold cautiously.
 
 Each setting passed 29 graph checks. All 42 score arrays matched byte for byte. The [timings](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/gather-heads-34/timings.csv) cover 56 intervals. The four timed processes recorded 184 ADLX and 176 Windows samples during measurement. Other programs used the same adapter. Measure replies through your own API before estimating a change in tokens per second.
+
+### When can agents share a score?
+
+**Check the packed table size first.** Both [row reuse experiments](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-reuse) need more than `floor(rows / 4) + 64` pooled keys. The shader accepts at most 1,048,640. At 4,194,304 backing rows those limits meet, so neither experiment can use the shortcut. Count the rows in the full tensor view, even when a request uses only a fraction of them.
+
+On smaller tables, two agents can have different suffixes and still refer to the same physical rows in a shared prefix. The probe checks the live row IDs before reusing a score and applies each destination's own mask. Similar wording alone cannot establish that two rows are identical.
+
+![Synthetic graph time relative to baseline. The probe reduced time by 10.77%, 16.45% and 17.59% on equal shared prefixes with two, three and four queries.](assets/charts/gather-reuse.svg)
+
+The chart averages the two run orders. At four equal queries and 1,000,064 keys, graph time fell from 2.39 ms to 1.93 ms in the first pair and from 2.33 ms to 1.96 ms in the reverse pair. The short and uneven two-query cases kept their original routes. The small changes there show run variation.
+
+Separate histories can cost more. In the direct scoring test, four disjoint queries took **2.82% and 4.31% longer** with the probe. The two-query result changed direction between runs. For a mixed workload, check both layouts and measure reply time separately. The [paired data](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/gather-reuse/summary.csv) cover 32 synthetic comparisons. The [reproduction steps](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-reuse#reproduce-each-variant) include patches, replay checks and sensor records.
 
 ## CPU work per cache step
 

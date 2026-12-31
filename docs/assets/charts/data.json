@@ -674,6 +674,46 @@
       ]
     ]
   },
+  "gather-reuse": {
+    "title": "Repeated rows in a graph",
+    "unit": "% of baseline",
+    "labels": [
+      "Baseline",
+      "Probe"
+    ],
+    "rows": [
+      [
+        "2 short · 8,192 keys",
+        100,
+        102.14
+      ],
+      [
+        "2 uneven · 312,512 keys",
+        100,
+        100.49
+      ],
+      [
+        "2 equal · 500,032 keys",
+        100,
+        89.23
+      ],
+      [
+        "4 uneven · 500,864 keys",
+        100,
+        89.45
+      ],
+      [
+        "3 equal · 750,016 keys",
+        100,
+        83.55
+      ],
+      [
+        "4 equal · 1,000,064 keys",
+        100,
+        82.41
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",

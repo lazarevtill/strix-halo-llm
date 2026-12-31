@@ -120,6 +120,7 @@ jobs:
           python -IB scripts/windows/halo-fair/experimental/bench/submit-transitions/packet.py
           python -IB scripts/windows/halo-fair/experimental/bench/gather-heads/verify.py
           python -IB scripts/windows/halo-fair/experimental/bench/gather-heads-34/verify.py
+          python -IB scripts/windows/halo-fair/experimental/bench/gather-reuse/verify.py --coverage
           python scripts/windows/halo-fair/experimental/bench/pooled-decode/verify.py
 
   powershell:

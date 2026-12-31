@@ -1,0 +1,176 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5132,6 +5132,12 @@
+             ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_heads, "lightning_indexer_heads",
+                 lightning_indexer_heads_len, lightning_indexer_heads_data, "main", 5,
+                 sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++            const char * mirror = getenv("GGML_VK_GATHER_MIRROR");
++            if (mirror && strcmp(mirror, "1") == 0) {
++                ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_mirror, "lightning_indexer_mirror",
++                    lightning_indexer_mirror_len, lightning_indexer_mirror_data, "main", 5,
++                    sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++            }
+         }
+     }
+ 
+@@ -14656,8 +14662,11 @@
+     vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
+     const bool heads = ctx->device->pipeline_lightning_indexer_heads &&
+                        pc.n_tokens >= 2 && pc.n_tokens <= 4 && pc.n_keys >= 32768 && pc.n_keys <= 1048640;
++    // A dimensional screen only. Every reuse decision checks the live row IDs in the shader.
++    const bool mirror = heads && ctx->device->pipeline_lightning_indexer_mirror && pc.n_keys > pc.n_rows/4 + 64 &&
++                        (pc.n_tokens != 2 || uint64_t(pc.n_keys) * 8 >= uint64_t(pc.n_rows) * 3);
+     if (heads) {
+-        pipe = ctx->device->pipeline_lightning_indexer_heads;
++        pipe = mirror ? ctx->device->pipeline_lightning_indexer_mirror : ctx->device->pipeline_lightning_indexer_heads;
+     }
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe,
+@@ -14666,7 +14675,7 @@
+     if (trace) {
+         static thread_local uint32_t prev_keys = 0, prev_tokens = 0;
+         if (prev_keys != pc.n_keys || prev_tokens != pc.n_tokens) {
+-            GGML_LOG_INFO("ggml_vulkan: gather_route keys=%u tokens=%u heads=%u\n", pc.n_keys, pc.n_tokens, unsigned(heads));
++            GGML_LOG_INFO("ggml_vulkan: gather_route keys=%u tokens=%u heads=%u mirror=%u\n", pc.n_keys, pc.n_tokens, unsigned(heads), unsigned(mirror));
+             prev_keys = pc.n_keys;
+             prev_tokens = pc.n_tokens;
+         }
+@@ -19594,6 +19603,15 @@
+     }
+ 
+     if (vk_graph_replay && ggml_vk_graph_replay(ctx, cached)) {
++        static const bool replay_trace = getenv("HALO_MIRROR_REPLAY_TRACE") != nullptr;
++        if (replay_trace) {
++            for (int i = 0; i < cgraph->n_nodes; ++i) {
++                const ggml_tensor * node = cgraph->nodes[i];
++                if (node->op == GGML_OP_LIGHTNING_INDEXER) {
++                    GGML_LOG_INFO("ggml_vulkan: mirror_replay keys=%u tokens=%u\n", unsigned(node->ne[0]), unsigned(node->ne[1]));
++                }
++            }
++        }
+         if (!ctx->device->support_async) {
+             ggml_vk_synchronize(ctx);
+         }
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1172,6 +1172,7 @@
+     vk_pipeline pipeline_lightning_indexer_small[3];
+     vk_pipeline pipeline_lightning_indexer_gather;
+     vk_pipeline pipeline_lightning_indexer_heads;
++    vk_pipeline pipeline_lightning_indexer_mirror;
+     bool indexer_small_all = false;
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+     vk_pipeline pipeline_gated_delta_net[4][2][2];
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+@@ -28,12 +28,59 @@
+ 
+ shared f16vec4 k_tile[64 * 33];
+ shared f16vec4 q_tile[4 * 4 * 32];
++#ifdef GATHER_MIRROR
++// Uniform, bounded predictor. Only the per-column ID comparisons below authorize reuse.
++uint mirror_probe(uint target, uint radius, uint first, uint shift) {
++    const uint pos = target + radius - 3u;
++    if (pos >= n_keys) return n_keys;
++    const uint id = rows[id_offset + pos];
++    if (id >= n_rows || id < first) return n_keys;
++    const uint delta = id - first;
++    const uint back = delta >> shift;
++    if ((back << shift) != delta || back > 2u * radius - 3u || back >= pos) return n_keys;
++    const uint start = pos - back;
++    if (start + 63u >= n_keys) return n_keys;
++    if (rows[id_offset + start] != first ||
++        rows[id_offset + start + 63u] != rows[id_offset + 63u]) return n_keys;
++    return start;
++}
++
++uvec3 mirror_starts() {
++    const uint first = rows[id_offset];
++    const uint next_id = rows[id_offset + 1u];
++    if (first >= n_rows || next_id >= n_rows || next_id <= first) return uvec3(n_keys);
++    const uint spacing = next_id - first;
++    if (spacing != 1u && spacing != 4u) return uvec3(n_keys);
++    const uint shift = spacing == 4u ? 2u : 0u;
++    if (n_tokens == 2u) {
++        return uvec3(mirror_probe(n_keys / 2u, 128u, first, shift), n_keys, n_keys);
++    }
++    const uint x = mirror_probe(n_tokens == 3u ? n_keys / 3u : n_keys / 4u, 128u, first, shift);
++    const uint y = n_tokens == 3u ? mirror_probe(2u * n_keys / 3u, 128u, first, shift)
++                                  : mirror_probe(n_keys / 2u, 512u, first, shift);
++    const uint z = n_tokens == 4u ? mirror_probe(3u * n_keys / 4u, 128u, first, shift) : n_keys;
++    const uint a = min(x, y);
++    const uint b = max(x, y);
++    const uint c = min(b, z);
++    return uvec3(min(a, c), max(a, c), max(b, z));
++}
++
++bool mirror_follower(uint col, uint row_id, uvec3 cuts) {
++    if (col < cuts.x || row_id >= n_rows) return false;
++    const uint start = col >= cuts.z ? cuts.z : col >= cuts.y ? cuts.y : cuts.x;
++    const uint rel = col - start;
++    return rel < cuts.x && rows[id_offset + rel] == row_id;
++}
++#endif
+ 
+ void main() {
+     const uint lane = gl_LocalInvocationID.x;
+     const uint base = gl_WorkGroupID.x * 64;
+     const uvec4 nibble = uvec4(0, 8, 16, 24);
+     const uvec4 high = uvec4(0, 1, 2, 3);
++#ifdef GATHER_MIRROR
++    const uvec3 cuts = mirror_starts();
++#endif
+     // Six words per Q5_1 block: half scale and minimum, high bits, four nibble words.
+     // Each lane unpacks four low and four high nibbles together. Match GET_ROWS
+     // by scaling in float before the indexer's conversion to half.
+@@ -45,6 +92,10 @@
+         vec4 hi = vec4(0.0);
+         if (base + r < n_keys) {
+             const uint row = rows[id_offset + base + r];
++#ifdef GATHER_MIRROR
++            // A rejected proposal leaves the normal full-width path. Never leave the kernel before the barrier.
++            if (base + r >= cuts.x && mirror_follower(base + r, row, cuts)) continue;
++#endif
+             if (row < n_rows) {
+                 const uint a = k_offset + row * row_words + b * 6;
+                 const vec2 dm = unpackHalf2x16(packed_k[a]);
+@@ -75,6 +126,18 @@
+     if (t >= n_tokens || ik >= n_keys) {
+         return;
+     }
++#ifdef GATHER_MIRROR
++    uint links = 0u;
++    if (cuts.x < n_keys) {
++        const uint row_id = rows[id_offset + ik];
++        if (mirror_follower(ik, row_id, cuts)) return;
++        if (ik < cuts.x && row_id < n_rows) {
++            if (cuts.x + ik < cuts.y && rows[id_offset + cuts.x + ik] == row_id) links |= 1u;
++            if (cuts.y + ik < cuts.z && rows[id_offset + cuts.y + ik] == row_id) links |= 2u;
++            if (cuts.z + ik < n_keys && rows[id_offset + cuts.z + ik] == row_id) links |= 4u;
++        }
++    }
++#endif
+     float score = 0.0;
+ #ifdef GATHER_HEADS
+     // Share each staged key across four heads. Retain the per-head recurrence and final fold order.
+@@ -101,4 +164,10 @@
+     }
+ #endif
+     dst[t * d_nb1 + ik] = score + float(mask[t * m_nb1 + ik]);
++#ifdef GATHER_MIRROR
++    // Only the confirmed primary writes a follower. Its mask remains independent.
++    if ((links & 1u) != 0u) dst[t * d_nb1 + cuts.x + ik] = score + float(mask[t * m_nb1 + cuts.x + ik]);
++    if ((links & 2u) != 0u) dst[t * d_nb1 + cuts.y + ik] = score + float(mask[t * m_nb1 + cuts.y + ik]);
++    if ((links & 4u) != 0u) dst[t * d_nb1 + cuts.z + ik] = score + float(mask[t * m_nb1 + cuts.z + ik]);
++#endif
+ }
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -996,6 +996,7 @@
+ 
+     string_to_spv("lightning_indexer_gather", "lightning_indexer_gather.comp", {});
+     string_to_spv("lightning_indexer_heads", "lightning_indexer_gather.comp", {{"GATHER_HEADS", "1"}});
++    string_to_spv("lightning_indexer_mirror", "lightning_indexer_gather.comp", {{"GATHER_HEADS", "1"}, {"GATHER_MIRROR", "1"}});
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+ 
+     string_to_spv("gated_delta_net_f32", "gated_delta_net.comp", merge_maps(base_dict, {{"FLOAT_TYPE", "float"}, {"USE_SUBGROUP_ADD", "1"}, {"USE_SUBGROUP_CLUSTERED", "1"}}));

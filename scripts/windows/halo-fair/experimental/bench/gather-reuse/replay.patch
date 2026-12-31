@@ -1,0 +1,132 @@
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4642,6 +4642,7 @@
+ };
+ 
+ struct test_indexer_gather : public test_case {
++    int mirror_pass = 0;
+     int64_t keys, nb;
+     int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS, 5 odd pitch
+     // 6 ID view, 7 pitched mask, 8 in-place FILL, 9 visible reshape, 10 shared GET_ROWS
+@@ -4660,12 +4661,17 @@
+             const auto * root = std::getenv("HALO_HEADS_SCORES");
+             if (!root || !*root || !std::filesystem::is_directory(root)) return 1.0;
+             const auto dir = std::filesystem::path(root) /
+-                (std::to_string(keys) + "_" + std::to_string(nb) + "_" + std::to_string(mode));
++                (std::to_string(keys) + "_" + std::to_string(nb) + "_" + std::to_string(mode) +
++                 (mirror_pass ? "_" + std::to_string(mirror_pass) : ""));
+             if (!std::filesystem::create_directory(dir)) return 1.0;
+             std::ofstream out(dir / "scores.f32", std::ios::binary);
+             out.write(reinterpret_cast<const char *>(a), std::streamsize(n * sizeof(float)));
+             out.close();
+             if (!out) return 1.0;
++            if (mirror_pass) {
++                fprintf(stderr, "mirror_step keys=%lld tokens=%lld pass=%d count=%zu\n",
++                        (long long) keys, (long long) nb, mirror_pass, n);
++            } else
+             fprintf(stderr, "gather_scores keys=%lld tokens=%lld mode=%d count=%zu\n",
+                     (long long) keys, (long long) nb, mode, n);
+         }
+@@ -4689,7 +4695,7 @@
+         if (mode == 1) {
+             q = ggml_view_3d(ctx, q, 128, 4, nb, q->nb[1], q->nb[2], 64 * sizeof(float));
+         }
+-        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, std::min<int64_t>(keys, 262144) * 4);
++        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, mode >= 11 ? keys : std::min<int64_t>(keys, 262144) * 4);
+         ggml_set_name(cache, "cache");
+         const size_t pitch = mode == 5 ? 188 : cache->nb[1];
+         ggml_tensor * k = ggml_view_2d(ctx, cache, 128, cache->ne[1], pitch, ggml_row_size(cache->type, 128));
+@@ -4776,8 +4782,52 @@
+                 ggml_backend_tensor_memset(t, 0, 0, ggml_nbytes(t));
+             }
+         }
++        if (mode >= 11) { apply_pass(ctx, mode == 11 ? 0 : 1); mirror_pass = 0; }
++    }
++    void apply_pass(ggml_context * ctx, int pass) {
++        mirror_pass = pass;
++        const int phase = pass == 5 ? 0 : pass;
++        const auto start = [&](int64_t j) {
++            return keys*j/nb + (phase == 2 && j > 0 && j < nb ? (j % 2 ? -3 : 5) : 0);
++        };
++        std::vector<int32_t> ids(keys);
++        std::vector<ggml_fp16_t> mask(keys*nb);
++        for (int64_t j = 0; j < nb; ++j) {
++            for (int64_t i = start(j); i < start(j+1); ++i) {
++                const int64_t r = i - start(j);
++                const bool hit = phase == 0 || phase == 4 ||
++                                 (phase == 2 && r+192 < start(1) && r%5 != 1) || (phase == 3 && r == 0);
++                ids[i] = int32_t(hit ? r : i);
++                for (int64_t q = 0; q < nb; ++q) {
++                    const bool dead = (phase == 4 && q == 1) || ((i + 7*q + phase) % 19 == 0);
++                    const float bias = (i+q)%3 == 0 ? -0.0f : float((i + 17*q + phase)%31 - 15)/256.0f;
++                    mask[q*keys+i] = ggml_fp32_to_fp16(dead ? -INFINITY : bias);
++                }
++            }
++        }
++        bool have_ids = false, have_mask = false;
++        for (auto * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx,t)) {
++            if (t->view_src) continue;
++            if (strcmp(t->name, "ids") == 0) {
++                GGML_ASSERT(ggml_nbytes(t) == ids.size()*sizeof(ids[0]));
++                ggml_backend_tensor_set(t,ids.data(),0,ggml_nbytes(t));
++                have_ids = true;
++            } else if (strcmp(t->name, "mask") == 0) {
++                GGML_ASSERT(ggml_nbytes(t) == mask.size()*sizeof(mask[0]));
++                ggml_backend_tensor_set(t,mask.data(),0,ggml_nbytes(t));
++                have_mask = true;
++            }
++        }
++        GGML_ASSERT(have_ids && have_mask);
+     }
+ };
++
++bool mirror_update(test_case * tc, ggml_context * ctx, int pass) {
++    auto * t = static_cast<test_indexer_gather *>(tc);
++    if (t->mode != 11) return false;
++    t->apply_pass(ctx, pass);
++    return true;
++}
+ 
+ static void add_head_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
+     if (perf) {
+@@ -4787,6 +4837,10 @@
+         cases.emplace_back(new test_indexer_gather(500864, 4, 0));
+         cases.emplace_back(new test_indexer_gather(750016, 3, 0));
+         cases.emplace_back(new test_indexer_gather(1000064, 4, 0));
++        cases.emplace_back(new test_indexer_gather(65537, 2, 11));
++        cases.emplace_back(new test_indexer_gather(65599, 4, 11));
++        cases.emplace_back(new test_indexer_gather(500034, 2, 12));
++        cases.emplace_back(new test_indexer_gather(1000063, 4, 12));
+         return;
+     }
+     cases.emplace_back(new test_indexer_gather(8192, 2, 0));
+@@ -4803,6 +4857,11 @@
+     cases.emplace_back(new test_indexer_gather(1048641, 4, 0));
+     cases.emplace_back(new test_indexer_gather(32768, 5, 1));
+     cases.emplace_back(new test_indexer_gather(32771, 2, 5));
++    cases.emplace_back(new test_indexer_gather(65537, 2, 11));
++    cases.emplace_back(new test_indexer_gather(65567, 3, 11));
++    cases.emplace_back(new test_indexer_gather(65599, 4, 11));
++    cases.emplace_back(new test_indexer_gather(500034, 2, 12));
++    cases.emplace_back(new test_indexer_gather(1000063, 4, 12));
+ }
+ 
+ static void add_pooled_decode(std::vector<std::unique_ptr<test_case>> & cases) {
+--- a/tests/test-backend-ops/common.cpp
++++ b/tests/test-backend-ops/common.cpp
+@@ -1368,6 +1368,15 @@
+     const bool cmp_ok = ggml_backend_compare_graph_backend(backend1, backend2, gf, callback, &ud,
+                                                            run_whole_graph() ? fused_nodes_to_verify.data() : nullptr,
+                                                            fused_nodes_to_verify.size());
++    if (current_op_name == "GATHER_HEADS" && cmp_ok) {
++        extern bool mirror_update(test_case *, ggml_context *, int);
++        for (int pass = 1; pass <= 5 && ud.ok && mirror_update(this, ctx.get(), pass); ++pass) {
++            if (!ggml_backend_compare_graph_backend(backend1, backend2, gf, callback, &ud,
++                                                    fused_nodes_to_verify.data(), fused_nodes_to_verify.size())) {
++                ud.ok = false;
++            }
++        }
++    }
+ 
+     // compare backend1 with itself: a second copy of the graph must give the same bytes
+     if (deterministic(backend1)) {

@@ -1,0 +1,331 @@
+{
+  "base": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+  "tree": "08b7996bf08dd9c0659f13f6bd2cb6e2636df612",
+  "before": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "2036e3fb0e00f7501da3050d40e05d33c4406edec134ef2efa931f2994084f45",
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "98326148ee2ef5ccd0b33187b3cb597afe1d434c108bae946469005128595956",
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "f515d759daf558443d5c5ae52fcf1d3d549621a75d137ed45fb670001fb4531a",
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "12706e5e14743a38d3d44b1e696f0e1800ddd69706bab7a7c78aceb8a5711019",
+    "tests/test-backend-ops/fusion.cpp": "cc81126612dffe33593d04557f2b3c778560f4d43059294ff53d0015111e2835",
+    "tests/test-backend-ops/common.cpp": "8d4aac3c55f28b21af64f63ae453372a907d5db28e10e4884e7a758df4ff096e"
+  },
+  "source": {
+    "search": {
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "8be16a571f1855ffffa1be7bdda9e5df229a44474efd662a6fae9cac892a71a0",
+      "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "d24711cec511c412e119f146614dfac5b3d80a92049469cbd315493331cdacce",
+      "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "d5c61e0297ef6407af0ff4207c44ef37354edd99cb19a4b13ec2a8fdca2a89cd",
+      "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "379ea0bd33a808ca711022c9db07d50cab45ee871472828d7c69ec1b1c52afb5",
+      "tests/test-backend-ops/fusion.cpp": "02755f353ebe81cdbd1b33f074d320e64cd51196fb5fa4abfe383945b4fb23f3",
+      "tests/test-backend-ops/common.cpp": "aaa78a3d01de48b857e5c8bc5f4515b32ff43123dbf5708c718ac71d86af8a8a"
+    },
+    "probe": {
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "c97904d68a1a6c2ddb4af09f14737755c7e3cbc260d1c3d8d9110a503be6ee6e",
+      "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "d24711cec511c412e119f146614dfac5b3d80a92049469cbd315493331cdacce",
+      "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "044742f251ab3aa9f44e6ee87ccdae7d49245a34b94f93d3cc2b0184c031d52b",
+      "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "379ea0bd33a808ca711022c9db07d50cab45ee871472828d7c69ec1b1c52afb5",
+      "tests/test-backend-ops/fusion.cpp": "02755f353ebe81cdbd1b33f074d320e64cd51196fb5fa4abfe383945b4fb23f3",
+      "tests/test-backend-ops/common.cpp": "aaa78a3d01de48b857e5c8bc5f4515b32ff43123dbf5708c718ac71d86af8a8a"
+    }
+  },
+  "tool_sha256": {
+    "search": {
+      "glslc.exe": "93898530ea4f2e809733ea8a839d09d4b947bd6e853c84670923ac4414f41eb3",
+      "spirv-val.exe": "556f42595acb5c144f94eb6c15f8e5b75b412bac7b326f828725b3368767afa7",
+      "spirv-dis.exe": "1848582c22f378a22c330cd8e4d9c97aeca1bd79c2b15a3a5e2eeb89dfa93d64",
+      "spirv-opt.exe": "ba03c9c7762a32155fd3800fef1a6cd8ca75b49e68f73e48bc96e1e911768f47",
+      "test-ops.exe": "dd34062d0373b821f3ed6ee18b202c3e166317021fd4ad6caa967c849a2d6b2b",
+      "ggml-vulkan.dll": "e2f8a6801b9941ee8848cb0142f3ac103aa48ac2786d6720d2653b157f4f70a6",
+      "stock.spv": "0989d1a0b04d881e16a5f90743bb85d9bb841568954200a2892656c6dc850569",
+      "heads.spv": "c10320ff97a6c808dc7560bae2383f6b29ad5d486818f40800aca546a937e211",
+      "mirror.spv": "71aa7ac610deed8e13d8213968c7ff16cd575d933ceddf3f3578b4b383fa6c85"
+    },
+    "probe": {
+      "glslc.exe": "93898530ea4f2e809733ea8a839d09d4b947bd6e853c84670923ac4414f41eb3",
+      "spirv-val.exe": "556f42595acb5c144f94eb6c15f8e5b75b412bac7b326f828725b3368767afa7",
+      "spirv-dis.exe": "1848582c22f378a22c330cd8e4d9c97aeca1bd79c2b15a3a5e2eeb89dfa93d64",
+      "spirv-opt.exe": "ba03c9c7762a32155fd3800fef1a6cd8ca75b49e68f73e48bc96e1e911768f47",
+      "test-ops.exe": "fdf54fecd5b737fa897233e708013c15845bfc1bc61ee6078fa24afff5161d05",
+      "ggml-vulkan.dll": "7eb5abed4628a131a619482e22ab1af80fcabc5adfed165625d2fdec33ce85eb",
+      "stock.spv": "0989d1a0b04d881e16a5f90743bb85d9bb841568954200a2892656c6dc850569",
+      "heads.spv": "c10320ff97a6c808dc7560bae2383f6b29ad5d486818f40800aca546a937e211",
+      "mirror.spv": "1a8a7eb2ccb891230ce593d6cce2cc389f7e33304ce97053c54df433d60f9332"
+    }
+  },
+  "complete": true,
+  "sensors": {
+    "driver": "32.0.32031.5009",
+    "interval_s": 2,
+    "memory_start_delay_s": 0.49,
+    "collector": {
+      "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+      "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+      "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+    }
+  },
+  "runs": [
+    {
+      "run": "search-scores-off",
+      "snapshot_adlx": 6,
+      "total_adlx": 6,
+      "total_windows": 5,
+      "start": 1798727277.0349703,
+      "end": 1798727284.0144298,
+      "adlx": 4,
+      "windows": 4
+    },
+    {
+      "run": "search-scores-on",
+      "snapshot_adlx": 6,
+      "total_adlx": 6,
+      "total_windows": 5,
+      "start": 1798727311.106005,
+      "end": 1798727317.495259,
+      "adlx": 4,
+      "windows": 3
+    },
+    {
+      "run": "search-graph-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798727344.4184172,
+      "end": 1798727349.0467823,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "search-graph-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798727375.6236222,
+      "end": 1798727379.5695856,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "search-focus1-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798727418.0906084,
+      "end": 1798727458.6455293,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "search-focus2-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798727483.915521,
+      "end": 1798727524.5869637,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "search-focus3-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798727549.9581225,
+      "end": 1798727590.6369312,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "search-focus4-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798727615.8813806,
+      "end": 1798727656.43062,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "search-picks1-off",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 30,
+      "start": 1798727702.631978,
+      "end": 1798727768.7204957,
+      "adlx": 33,
+      "windows": 29
+    },
+    {
+      "run": "search-picks2-on",
+      "snapshot_adlx": 38,
+      "total_adlx": 38,
+      "total_windows": 31,
+      "start": 1798727799.4974964,
+      "end": 1798727865.4087288,
+      "adlx": 33,
+      "windows": 29
+    },
+    {
+      "run": "search-picks3-on",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 30,
+      "start": 1798727890.8743663,
+      "end": 1798727956.790282,
+      "adlx": 32,
+      "windows": 29
+    },
+    {
+      "run": "search-picks4-off",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 30,
+      "start": 1798727986.3881383,
+      "end": 1798728052.3281357,
+      "adlx": 32,
+      "windows": 29
+    },
+    {
+      "run": "probe-scores-off",
+      "snapshot_adlx": 6,
+      "total_adlx": 6,
+      "total_windows": 5,
+      "start": 1798730286.9717622,
+      "end": 1798730293.8873086,
+      "adlx": 4,
+      "windows": 4
+    },
+    {
+      "run": "probe-scores-on",
+      "snapshot_adlx": 6,
+      "total_adlx": 6,
+      "total_windows": 5,
+      "start": 1798730320.9824805,
+      "end": 1798730327.7317767,
+      "adlx": 4,
+      "windows": 3
+    },
+    {
+      "run": "probe-graph-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798730354.969107,
+      "end": 1798730359.736774,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "probe-graph-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798730387.1784089,
+      "end": 1798730391.800155,
+      "adlx": 3,
+      "windows": 2
+    },
+    {
+      "run": "probe-focus1-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798730427.2190177,
+      "end": 1798730468.15589,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "probe-focus2-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798730494.1323805,
+      "end": 1798730534.9731026,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "probe-focus3-on",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 20,
+      "start": 1798730560.6780617,
+      "end": 1798730601.5886283,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "probe-focus4-off",
+      "snapshot_adlx": 22,
+      "total_adlx": 22,
+      "total_windows": 21,
+      "start": 1798730627.4307582,
+      "end": 1798730668.1619105,
+      "adlx": 20,
+      "windows": 19
+    },
+    {
+      "run": "probe-picks1-off",
+      "snapshot_adlx": 38,
+      "total_adlx": 38,
+      "total_windows": 31,
+      "start": 1798736632.1629705,
+      "end": 1798736698.05683,
+      "adlx": 32,
+      "windows": 29
+    },
+    {
+      "run": "probe-picks2-on",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 31,
+      "start": 1798736724.5759313,
+      "end": 1798736790.5322392,
+      "adlx": 33,
+      "windows": 29
+    },
+    {
+      "run": "probe-picks3-on",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 30,
+      "start": 1798736816.1979346,
+      "end": 1798736882.15918,
+      "adlx": 32,
+      "windows": 29
+    },
+    {
+      "run": "probe-picks4-off",
+      "snapshot_adlx": 35,
+      "total_adlx": 35,
+      "total_windows": 31,
+      "start": 1798736908.0875971,
+      "end": 1798736974.0551631,
+      "adlx": 32,
+      "windows": 29
+    }
+  ],
+  "series": {
+    "order": [
+      "off",
+      "on",
+      "on",
+      "off"
+    ],
+    "groups": 4,
+    "constant_observed_owner_per_group": true,
+    "constant_service_counters_per_group": true,
+    "no_cross_group_pairing": true
+  },
+  "sha256": {
+    "adlx.csv": "bf1d93ceafdce94b160c7eaf3f3c05ffa3248da9af70fa7b4f49d4466eb457f8",
+    "memory.csv": "6d6cef57e8b54824c206faa4066c6bb903b24ea6f7baa16958b6a58e60c4a467",
+    "checks.csv": "a7774a577f2fdf76dceea541d9bf00a1b56f52d8768e8c2e44f78e1cb210e93d",
+    "timings.csv": "74c867a386e4a92542fe25eb3d551a02119aa1459f826bd5f65c86a0c914b2b4",
+    "summary.csv": "61741aea128baf1202186fff989b46098ec181a4b4e6fb256e74158f29dbfbc9",
+    "search.patch": "ce1fd74414e6f4c80af90fcf14d28ce303bf59b8d9791c2a704e6affd222839d",
+    "replay.patch": "9ea5d6a4fa0bab1b5383ca3987285a94ad283870bf2c1f3dfde8e79d66100cd3",
+    "probe.patch": "b37a98e0aa0189e87f53710784b789f5e12e5938af374fa596d94eb9925ac2cf",
+    ".gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+    "README.md": "e5d8a5e67abda51a6acc756827ee31adaabc672dcff2f29c70b0271921a75822"
+  }
+}

@@ -146,6 +146,21 @@ def guarded_gather():
     return rows
 
 
+def reused_rows():
+    probe = runpy.run_path(str(BENCH / "gather-reuse/verify.py"))
+    _, pairs = probe["verify"]()
+    rows = []
+    for variant, group, keys, width, skew, route, *times in pairs:
+        if (variant, group) != ("probe", "focus"):
+            continue
+        layout = "short" if route == "stock" else "uneven" if skew else "equal"
+        # Median saving of the two reversed pairs, as a share of baseline time.
+        rows.append([f"{width} {layout} · {keys:,} keys", 100, round(100 - float(times[6]), 2)])
+    if len(pairs) != 32 or len(rows) != 6:
+        raise ValueError("Incomplete repeated-row comparison")
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -228,6 +243,8 @@ def charts():
         "gather-wide": dict(title="Three or four queries", unit="µs", labels=["Separate heads", "Shared key"], rows=wider),
         "gather-guarded": dict(title="Graph time by query count", unit="% of stock",
                                labels=["Original", "Guarded"], rows=guarded_gather()),
+        "gather-reuse": dict(title="Repeated rows in a graph", unit="% of baseline",
+                             labels=["Baseline", "Probe"], rows=reused_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),
