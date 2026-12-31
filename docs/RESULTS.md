@@ -282,6 +282,25 @@ The first shader multiplied the sum of four values by one shared weight. That ch
 
 The corrected shader applies a fused multiply-add to each head in order. All 24 bounded and 14 wide score arrays then matched the original bytes. The [patches, paired runs, telemetry and verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-heads) include the rejected control. The measured patch enables widths two through four with `GGML_VK_GATHER_HEADS=1`. Leave it off for a mixed workload until you test the widths you actually serve.
 
+### Keep the two-query path unchanged
+
+**For mixed workloads, test the [guarded patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-heads-34) first.** It shares each key across four scoring heads only when a graph has three or four simultaneous queries and 32,768 to 1,048,640 pooled columns. A server with four slots can still issue a one-query graph. Count the queries that reach the shader.
+
+All eight eligible graphs took less time in both orders. Each original graph is 100% in the chart. Shorter bars mean less time. Each guarded bar averages the two time ratios. This comparison uses a new set of runs, separate from the original two-through-four-query patch above.
+
+![Guarded graph time as a percentage of the original. Savings averaged 3.55% to 9.82% across eight eligible layouts. The largest four-query case took 90.18% of its original time.](assets/charts/gather-guarded.svg)
+
+| Queries | Logical columns | Time saved in the two orders |
+| ---: | ---: | ---: |
+| 3 | 32,768 | 2.66% and 4.44% |
+| 4 | 32,768 | 3.80% and 7.54% |
+| 3 | 750,016 | 9.05% and 8.52% |
+| 4 | 1,000,064 | 10.88% and 8.75% |
+
+**How much did the controls move?** The other six layouts kept the original loop. Their times varied from 4.93% less to 2.44% more. Treat small changes near the threshold cautiously.
+
+Each setting passed 29 graph checks. All 42 score arrays matched byte for byte. The [timings](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/gather-heads-34/timings.csv) cover 56 intervals. The four timed processes recorded 184 ADLX and 176 Windows samples during measurement. Other programs used the same adapter. Measure replies through your own API before estimating a change in tokens per second.
+
 ## CPU work per cache step
 
 ![Compact bookkeeping cut the median CPU step from 2,290 to 227 microseconds for two active slots and from 2,607 to 518 for four.](assets/charts/host-bookkeeping.svg)

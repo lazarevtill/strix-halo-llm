@@ -129,6 +129,22 @@ def gather_heads():
     return dual, wider
 
 
+def guarded_gather():
+    packet = runpy.run_path(str(BENCH / "gather-heads-34/verify.py"))
+    _, timings = packet["verify"]()
+    rows = []
+    for shape, (off1, on1, on2, off2) in sorted(timings.items()):
+        if packet["route"]("cross", "on", shape) != "heads":
+            continue
+        keys, width, skew = shape
+        label = f"{width} {'uneven' if skew else 'equal'} · {keys:,} keys"
+        # Weight both run orders equally, even when the baselines differ.
+        rows.append([label, 100, round(50 * (on1 / off1 + on2 / off2), 2)])
+    if len(timings) != 14 or len(rows) != 8:
+        raise ValueError("Incomplete guarded gather comparison")
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -209,6 +225,8 @@ def charts():
         "submit-first": dict(title="First graph in the pair", unit="ms", labels=["Off", "On"], rows=narrow),
         "gather-two": dict(title="Two queries in one graph", unit="µs", labels=["Separate heads", "Shared key"], rows=dual),
         "gather-wide": dict(title="Three or four queries", unit="µs", labels=["Separate heads", "Shared key"], rows=wider),
+        "gather-guarded": dict(title="Graph time by query count", unit="% of stock",
+                               labels=["Original", "Guarded"], rows=guarded_gather()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

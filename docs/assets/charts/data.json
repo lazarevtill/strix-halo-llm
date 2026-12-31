@@ -624,6 +624,56 @@
       ]
     ]
   },
+  "gather-guarded": {
+    "title": "Graph time by query count",
+    "unit": "% of stock",
+    "labels": [
+      "Original",
+      "Guarded"
+    ],
+    "rows": [
+      [
+        "3 equal · 32,768 keys",
+        100,
+        96.45
+      ],
+      [
+        "4 equal · 32,768 keys",
+        100,
+        94.33
+      ],
+      [
+        "3 equal · 250,112 keys",
+        100,
+        92.28
+      ],
+      [
+        "4 equal · 250,112 keys",
+        100,
+        91.84
+      ],
+      [
+        "4 uneven · 251,072 keys",
+        100,
+        92.8
+      ],
+      [
+        "4 uneven · 500,864 keys",
+        100,
+        92.74
+      ],
+      [
+        "3 equal · 750,016 keys",
+        100,
+        91.22
+      ],
+      [
+        "4 equal · 1,000,064 keys",
+        100,
+        90.18
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",

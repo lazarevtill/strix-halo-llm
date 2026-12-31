@@ -1,0 +1,151 @@
+{
+  "base": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+  "tree": "08b7996bf08dd9c0659f13f6bd2cb6e2636df612",
+  "before": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "2036e3fb0e00f7501da3050d40e05d33c4406edec134ef2efa931f2994084f45",
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "98326148ee2ef5ccd0b33187b3cb597afe1d434c108bae946469005128595956",
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "f515d759daf558443d5c5ae52fcf1d3d549621a75d137ed45fb670001fb4531a",
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "12706e5e14743a38d3d44b1e696f0e1800ddd69706bab7a7c78aceb8a5711019",
+    "tests/test-backend-ops/fusion.cpp": "cc81126612dffe33593d04557f2b3c778560f4d43059294ff53d0015111e2835",
+    "tests/test-backend-ops/common.cpp": "8d4aac3c55f28b21af64f63ae453372a907d5db28e10e4884e7a758df4ff096e"
+  },
+  "source": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": "21f875acbb93dc595aba3188311b3dc40a726f6934bf71b361087aa5cc62d5ed",
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": "98326148ee2ef5ccd0b33187b3cb597afe1d434c108bae946469005128595956",
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp": "f515d759daf558443d5c5ae52fcf1d3d549621a75d137ed45fb670001fb4531a",
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": "12706e5e14743a38d3d44b1e696f0e1800ddd69706bab7a7c78aceb8a5711019",
+    "tests/test-backend-ops/fusion.cpp": "a331f3ba1126f481f19556161e2ce5f99bfd112f8b087a723ffacab6c933e53d",
+    "tests/test-backend-ops/common.cpp": "8d4aac3c55f28b21af64f63ae453372a907d5db28e10e4884e7a758df4ff096e"
+  },
+  "sensors": {
+    "driver": "32.0.32031.5009",
+    "interval_s": 2,
+    "memory_start_delay_s": 0.49,
+    "collector": {
+      "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+      "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+      "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+    }
+  },
+  "runs": [
+    {
+      "run": "scores-off",
+      "snapshot_adlx": 7,
+      "total_adlx": 7,
+      "total_windows": 6,
+      "start": 1798728494.7509434,
+      "end": 1798728503.6034172,
+      "adlx": 5,
+      "windows": 4
+    },
+    {
+      "run": "scores-on",
+      "snapshot_adlx": 7,
+      "total_adlx": 7,
+      "total_windows": 6,
+      "start": 1798728530.75244,
+      "end": 1798728538.8380349,
+      "adlx": 4,
+      "windows": 4
+    },
+    {
+      "run": "graph-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798728565.4297824,
+      "end": 1798728570.012344,
+      "adlx": 3,
+      "windows": 3
+    },
+    {
+      "run": "graph-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798728596.691767,
+      "end": 1798728600.7151458,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-off",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798728627.6664016,
+      "end": 1798728631.160818,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "bounded-on",
+      "snapshot_adlx": 5,
+      "total_adlx": 5,
+      "total_windows": 4,
+      "start": 1798728657.6531415,
+      "end": 1798728661.107666,
+      "adlx": 2,
+      "windows": 2
+    },
+    {
+      "run": "timing1-off",
+      "snapshot_adlx": 49,
+      "total_adlx": 49,
+      "total_windows": 46,
+      "start": 1798729031.8001022,
+      "end": 1798729125.2615235,
+      "adlx": 46,
+      "windows": 44
+    },
+    {
+      "run": "timing2-on",
+      "snapshot_adlx": 49,
+      "total_adlx": 49,
+      "total_windows": 45,
+      "start": 1798729150.3745594,
+      "end": 1798729243.7944877,
+      "adlx": 46,
+      "windows": 44
+    },
+    {
+      "run": "timing3-on",
+      "snapshot_adlx": 49,
+      "total_adlx": 49,
+      "total_windows": 46,
+      "start": 1798729269.3002553,
+      "end": 1798729362.7743857,
+      "adlx": 46,
+      "windows": 44
+    },
+    {
+      "run": "timing4-off",
+      "snapshot_adlx": 49,
+      "total_adlx": 49,
+      "total_windows": 45,
+      "start": 1798729389.151087,
+      "end": 1798729482.6665542,
+      "adlx": 46,
+      "windows": 44
+    }
+  ],
+  "tool_sha256": {
+    "glslc.exe": "93898530ea4f2e809733ea8a839d09d4b947bd6e853c84670923ac4414f41eb3",
+    "spirv-val.exe": "556f42595acb5c144f94eb6c15f8e5b75b412bac7b326f828725b3368767afa7",
+    "spirv-dis.exe": "1848582c22f378a22c330cd8e4d9c97aeca1bd79c2b15a3a5e2eeb89dfa93d64",
+    "spirv-opt.exe": "ba03c9c7762a32155fd3800fef1a6cd8ca75b49e68f73e48bc96e1e911768f47",
+    "test-ops.exe": "4a0e36fccb67159bc60c88589cd67f0ae4a99996fed6f7cb2edd7f0f4e9c95e0",
+    "ggml-vulkan.dll": "2b27482da8b0ab597c7fb62d9b1b3e7ba43e2a2408e20147710395ed0d80ed59",
+    "stock.spv": "0989d1a0b04d881e16a5f90743bb85d9bb841568954200a2892656c6dc850569",
+    "heads.spv": "c10320ff97a6c808dc7560bae2383f6b29ad5d486818f40800aca546a937e211"
+  },
+  "sha256": {
+    "adlx.csv": "966b9d6da9f9ae8f6985e62f726969399762c22529f3482c0bbc6e1f6370e43d",
+    "memory.csv": "5bcae5549287e398856656a3470ba0c8248532ddc82a3e8e8daa2a468d47068d",
+    "checks.csv": "079a28dfe3f2389d2daf93d5c5f25fb5381b23dcf0109cb5b1cf00d05467525d",
+    "timings.csv": "4230ce8531969f01393e1da146557c20e37c65d80606366e8da17b14c5911d1c",
+    "width34.patch": "9bbbd1ea68faba4c8cc69518e006075dedbae1dab4a7068dd96e4f496060999a",
+    ".gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+    "README.md": "2fd7293fd46ed72d16bd3f846743eb19e9fa4f2df3f7fdd37398f71aabaff760"
+  }
+}

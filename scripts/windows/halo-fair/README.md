@@ -82,6 +82,8 @@ These experiments require separate builds. Try [multi-prompt scheduling](experim
 
 The [four-head shader](experimental/bench/gather-heads/README.md) reuses a key across four accumulators. Test two queries separately. Several long two-query cases slowed down. The packet includes the failed rounding experiment and a byte comparison for the corrected version.
 
+For mixed traffic, the [guarded variant](experimental/bench/gather-heads-34/README.md) keeps two queries on the original loop. Apply it after the wide patch. Compare the same binary with the head switch absent and enabled. Check the trace separately from timing. The switch stays off by default.
+
 ## Verify the behavior
 
 - **Mixed scheduling.** Check for `mixed batch cap = 512, extra decode steps = 0` at startup. Pure prompt work retains the 1,024-token logical batch. The physical microbatch is 256. Compare [staggered arrivals](https://strix.lazarev.cloud/SCHEDULING.html) with the cap set to zero in a separate test profile.

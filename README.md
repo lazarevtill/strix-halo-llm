@@ -40,7 +40,7 @@ Use a separate directory. The scheduler changes are active in the release candid
 
 [Build the seven-patch experiment](scripts/windows/halo-fair/experimental/README.md#build-the-guarded-gather-and-cpu-changes) to test [direct Vulkan reads](docs/RESULTS.md#gather-and-score-in-one-pass) and [less CPU work per cache step](docs/RESULTS.md#cpu-work-per-cache-step). The [tile comparison](docs/RESULTS.md#where-the-result-changes) includes the slower cases. When graph widths alternate, compare [Vulkan submissions and first-graph time](docs/RESULTS.md#when-graph-width-changes). Each experiment links to patches, raw timings and offline checks.
 
-[Compare two, three and four queries](docs/RESULTS.md#when-four-scoring-heads-benefit) before trying the optional four-head shader. Three- and four-query graphs took 6.45% to 9.88% less time. Three of four long two-query layouts slowed in both run orders.
+[Compare the two shader patches](docs/RESULTS.md#keep-the-two-query-path-unchanged). The original four-head loop slowed several two-query cases. The guarded version leaves them alone. All eight eligible three- and four-query graphs took less time in both orders. The chart shows graph time, a single part of request latency.
 
 ## Start here
 
