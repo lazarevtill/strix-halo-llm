@@ -1,0 +1,97 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1228,6 +1228,9 @@
+     int short_burst = 0;
+     size_t short_turn = 0;
+     bool short_hold = false;
++    int multi_steps = 0;
++    bool paid_multi = false;
++    int64_t paid_multi_ids[4] = {};
+     bool mtp_paused = false;
+ 
+     int trace = 0;        // env: LLAMA_TRACE
+@@ -1404,6 +1407,15 @@
+         }
+         short_hold = hold != 0;
+         if (short_hold) SRV_INF("%s", "short hold enabled\n");
++        paid_multi = false;
++        multi_steps = setting("LLAMA_HALO_MULTI_STEPS", 8);
++        if (multi_steps < 0 || multi_steps > mixed_steps ||
++            (multi_steps && (!decode_backlog || !rotate_prefill || !params_base.cont_batching ||
++                             params_base.n_parallel < 3 || params_base.n_parallel > 4 || has_spec))) {
++            SRV_ERR("%s", "multi steps need 3-4 continuous slots, rotation, backlog, no draft and <= decode steps\n");
++            return false;
++        }
++        if (multi_steps) SRV_INF("multi prefill decode steps = %d\n", multi_steps);
+         next_prefill = 0;
+         if (rotate_prefill || decode_backlog) {
+             SRV_INF("rotate prefill = %d, decode backlog = %d\n", rotate, decode_backlog);
+@@ -4022,6 +4034,7 @@
+                 next_prefill = 0;
+                 short_turn = 0;
+                 if (decode_backlog) mixed_wait = 0;
++                paid_multi = false;
+ 
+                 return; // skip further processing
+ 
+@@ -4490,10 +4503,45 @@
+                 }
+             }
+         }
+-        // Optional decode-only turns are earned by one long admission. A new helper,
+-        // short tail, cancellation or changed task immediately restores admission.
++        // Keep the existing single-prompt rule. With several ongoing long
++        // prompts, bind credits to every slot and its role. Zero means idle,
++        // positive means prefilling and negative means decoding.
++        int64_t multi_ids[4] = {};
++        bool multi_ready = multi_steps && mixed && plain && n_pending > 1 &&
++                           slots.size() <= 4 && slot_batched && slot_batched->task;
++        if (multi_ready) {
++            const int32_t capacity = std::min(n_batch, mixed_cap) - started;
++            const int64_t short_budget = int64_t(short_burst) * capacity;
++            int n_decoding = 0;
++            for (size_t i = 0; i < slots.size(); ++i) {
++                auto & s = slots[i];
++                if (!s.is_processing()) continue;
++                if (!s.task || s.task->id < 0 || s.id_slot_donor >= 0 || s.shares_cells ||
++                    !slot_batched->can_batch_with(s)) {
++                    multi_ready = false;
++                    break;
++                }
++                const int64_t id = int64_t(s.task->id) + 1;
++                if (s.state == SLOT_STATE_GENERATING) {
++                    multi_ids[i] = -id;
++                    ++n_decoding;
++                } else {
++                    const int64_t left = int64_t(s.task->n_tokens()) - s.prompt.n_tokens();
++                    if (s.state != SLOT_STATE_PROCESSING_PROMPT || left < decode_backlog || left <= short_budget) {
++                        multi_ready = false;
++                        break;
++                    }
++                    multi_ids[i] = id;
++                }
++            }
++            multi_ready = multi_ready && capacity > 0 && n_decoding == started;
++        }
+         if (!mixed) mixed_wait = 0;
+-        if (decode_backlog && mixed_wait > 0 &&
++        if (mixed_wait > 0 && paid_multi) {
++            if (!multi_ready || !std::equal(multi_ids, multi_ids + 4, paid_multi_ids)) {
++                mixed_wait = 0;
++            }
++        } else if (decode_backlog && mixed_wait > 0 &&
+             (!plain || n_pending != 1 || pending->state != SLOT_STATE_PROCESSING_PROMPT ||
+              pending->task->id != paid_prefill || !slot_batched || !slot_batched->task ||
+              slot_batched->task->id != paid_decoder ||
+@@ -5213,6 +5261,11 @@
+                 if (decode_backlog) {
+                     paid_prefill = plain && n_pending == 1 && pending->task ? pending->task->id : -1;
+                     paid_decoder = slot_batched && slot_batched->task ? slot_batched->task->id : -1;
++                    paid_multi = multi_ready;
++                    if (paid_multi) {
++                        mixed_wait = multi_steps;
++                        std::copy_n(multi_ids, 4, paid_multi_ids);
++                    }
+                 }
+             }
+         }

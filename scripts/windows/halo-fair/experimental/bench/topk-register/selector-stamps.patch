@@ -1,0 +1,23 @@
+diff --git a/tests/test-backend-ops/common.cpp b/tests/test-backend-ops/common.cpp
+--- a/tests/test-backend-ops/common.cpp
++++ b/tests/test-backend-ops/common.cpp
+@@ -1498,3 +1498,4 @@
+     // Duplicating only the final attention node would amortize away the selection path.
+-    if (whole_pooled) n_runs = 1;
++    const bool timed_selector = current_op_name == "TOP_K_MASKED_TILES";
++    if (whole_pooled || timed_selector) n_runs = 1;
+ 
+@@ -1528,6 +1529,6 @@
+     const auto pooled_stamp = [&](const char * label) {
+-        if (!whole_pooled) return;
++        if (!whole_pooled && !timed_selector) return;
+         const auto now = std::chrono::system_clock::now().time_since_epoch();
+         const auto us = std::chrono::duration_cast<std::chrono::microseconds>(now).count();
+-        fprintf(stderr,"POOLED_DECODE %s %s utc_us=%lld\n",label,vars().c_str(),(long long)us);
++        fprintf(stderr,"%s %s %s utc_us=%lld\n",timed_selector ? "TOP_K_MASKED_TILES" : "POOLED_DECODE",label,vars().c_str(),(long long)us);
+         fflush(stderr);
+@@ -1551,3 +1552,3 @@
+         reinit_perf_iter(ctx.get());
+-    } while (total_time_us < (whole_pooled ? 6500000 : 1000000));
++    } while (total_time_us < ((whole_pooled || timed_selector) ? 6500000 : 1000000));
+     pooled_stamp("end");

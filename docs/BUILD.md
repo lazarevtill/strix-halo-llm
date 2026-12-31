@@ -175,6 +175,8 @@ If a late helper stalls during a large input, try [the serving scheduler](SCHEDU
 
 This build also accepts `GGML_KPOOL_COMPACT=80` to keep up to 80 fresh pool marks inline. The earlier setting `1` still selects 16. The literal `16` leaves this optimization off. Hold this setting fixed when testing request priorities. Test the larger limit separately if fresh batches regularly overflow the smaller list. [Paired CPU timings](RESULTS.md#when-16-inline-marks-run-out) show the effect of batch width and retained state.
 
+For two simultaneous long inputs, the [multi-prompt scheduler](SCHEDULING.md#when-two-long-inputs-compete-with-a-helper) requires an additional source patch. For a single long query, the [top-512 shader test](RESULTS.md#when-faster-selection-changes-the-whole-graph) starts from the gather tree. Build and time these experiments separately.
+
 ## Check two and four clients
 
 This optional probe sends **12 synthetic requests** to a running full-profile server. It can displace cached sessions. Reserve an idle window with the owner. It does not launch, stop or change the server.

@@ -1,0 +1,198 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "driver": "32.0.32031.5009",
+  "interval_s": 2,
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "memory_start_delay_s": 0.49,
+  "common": {
+    "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+    "GGML_VK_SPARSE_TOPK": "1",
+    "GGML_VK_ROWS_PAIR_MIN": "8191",
+    "GGML_VK_ROWS_DIRECT": "1",
+    "GGML_VK_TINY_TILES": "1",
+    "GGML_VK_INDEXER_GATHER": "1"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "group": "selector",
+      "arm": "off",
+      "start": 1798710788.4633963,
+      "end": 1798710789.667716,
+      "adlx": 1,
+      "windows": 1,
+      "gather_widths": []
+    },
+    {
+      "run": 2,
+      "group": "selector",
+      "arm": "on",
+      "start": 1798710813.1656187,
+      "end": 1798710814.3489563,
+      "adlx": 1,
+      "windows": 1,
+      "gather_widths": []
+    },
+    {
+      "run": 3,
+      "group": "graph",
+      "arm": "off",
+      "start": 1798710837.9390976,
+      "end": 1798710841.114653,
+      "adlx": 2,
+      "windows": 2,
+      "gather_widths": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "run": 4,
+      "group": "graph",
+      "arm": "on",
+      "start": 1798710864.9366882,
+      "end": 1798710867.6613202,
+      "adlx": 2,
+      "windows": 2,
+      "gather_widths": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "run": 5,
+      "group": "focus",
+      "arm": "off",
+      "start": 1798710905.056956,
+      "end": 1798710925.1907456,
+      "adlx": 10,
+      "windows": 9,
+      "gather_widths": []
+    },
+    {
+      "run": 6,
+      "group": "focus",
+      "arm": "on",
+      "start": 1798710977.291083,
+      "end": 1798710997.486016,
+      "adlx": 10,
+      "windows": 9,
+      "gather_widths": []
+    },
+    {
+      "run": 7,
+      "group": "focus",
+      "arm": "on",
+      "start": 1798711018.4211779,
+      "end": 1798711038.5649798,
+      "adlx": 10,
+      "windows": 9,
+      "gather_widths": []
+    },
+    {
+      "run": 8,
+      "group": "focus",
+      "arm": "off",
+      "start": 1798711060.324192,
+      "end": 1798711080.527322,
+      "adlx": 10,
+      "windows": 9,
+      "gather_widths": []
+    },
+    {
+      "run": 9,
+      "group": "picks",
+      "arm": "off",
+      "start": 1798711108.9451346,
+      "end": 1798711174.231165,
+      "adlx": 32,
+      "windows": 31,
+      "gather_widths": []
+    },
+    {
+      "run": 10,
+      "group": "picks",
+      "arm": "on",
+      "start": 1798711196.0985374,
+      "end": 1798711261.3870814,
+      "adlx": 32,
+      "windows": 31,
+      "gather_widths": []
+    },
+    {
+      "run": 11,
+      "group": "picks",
+      "arm": "on",
+      "start": 1798711954.8224785,
+      "end": 1798712020.1381843,
+      "adlx": 32,
+      "windows": 31,
+      "gather_widths": []
+    },
+    {
+      "run": 12,
+      "group": "picks",
+      "arm": "off",
+      "start": 1798712041.9602895,
+      "end": 1798712107.287676,
+      "adlx": 32,
+      "windows": 31,
+      "gather_widths": []
+    },
+    {
+      "run": 13,
+      "group": "diagnostic",
+      "arm": "off",
+      "start": 1798712137.8199847,
+      "end": 1798712139.0336835,
+      "adlx": 1,
+      "windows": 1,
+      "gather_widths": []
+    },
+    {
+      "run": 14,
+      "group": "diagnostic",
+      "arm": "on",
+      "start": 1798712162.4596105,
+      "end": 1798712163.4752758,
+      "adlx": 1,
+      "windows": 1,
+      "gather_widths": []
+    }
+  ],
+  "source": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "guarded_tree": "08b7996bf08dd9c0659f13f6bd2cb6e2636df612",
+    "patches": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660",
+      "experimental/bench/gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+      "experimental/bench/compact/compact.patch": "669db149ff1525f19648fc17ffa55a8ff9043acfe0ac436239f71d1689e24bdb",
+      "experimental/bench/gather-guard/gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+      "register-pack.patch": "b6844e9ae26edc4a59fa307d370240464c5396a1ad3579d5211967feaebfca93",
+      "../topk-masked/masked-topk-fixture.patch": "63ed6485a1b0813366ef87391415ddb21d3a9009a57985d18103c76438e922b2",
+      "../pooled-decode/pooled-decode.patch": "1ad09db2d807303314e18a89bcbed0059faba5c170dd258d559ce4565ae309f4",
+      "register-check.patch": "9470dba99c6b436c1ef6ae77b60677c2df2a0eccb12fef7771e13f02c9d78709",
+      "selector-stamps.patch": "f3b6da9db9192b8b6369f149dd94d5725d623f1730d2ae51272ff98fd56e918d"
+    }
+  },
+  "tables": {
+    "statistics.csv": "834efbe21b2d6aed122bf776262b1f39b0dee8d0d21972e6dc3a6afc7f8d702d",
+    "adlx.csv": "447f4f56b9f8a49fce7324d99576e11c2cb560cf7eed33274bc467508ff078a0",
+    "memory.csv": "b53cba3da2976263505ea8f57f596d8b92014ac060ef24c9d1a42da5990ce90f",
+    "checks.csv": "f5218939a7a3434eaea03d5f7e102acf22dd403292a9243c78b704ae69105291",
+    "routes.csv": "d52a95a6333fc70350d451fe1415d4db7f3f5e40104a4fd55fa7a1f4a882e4a4",
+    "timings.csv": "83402ef31cbd35fd54df9c06fa5f6802a8f3bd0ea2377213a75327ef943a8d77"
+  }
+}

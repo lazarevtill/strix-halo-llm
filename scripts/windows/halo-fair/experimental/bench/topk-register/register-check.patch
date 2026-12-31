@@ -1,0 +1,46 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -15949,3 +15949,4 @@
+     const bool pack_register = ctx->device->pipeline_topk_register &&
+-        src0->op == GGML_OP_LIGHTNING_INDEXER &&
++        (src0->op == GGML_OP_LIGHTNING_INDEXER ||
++         (src0->op == GGML_OP_NONE && getenv("HALO_TOPK_REGISTER_PROBES") != nullptr)) &&
+         src0->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_I32 &&
+@@ -16010,2 +16011,8 @@
+             pipeline = ctx->device->pipeline_topk_register;
++        }
++
++        if (k == 512 && getenv("HALO_TOPK_REGISTER_TRACE") != nullptr) {
++            GGML_LOG_INFO("ggml_vulkan: pack route=%s rows=%u cols=%u input=%u implicit=%u\n",
++                          pipeline->name.c_str(), nrows, ncols, num_elements,
++                          unsigned(src0->op == GGML_OP_LIGHTNING_INDEXER));
+         }
+diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
+--- a/tests/test-backend-ops/other.cpp
++++ b/tests/test-backend-ops/other.cpp
+@@ -3988,2 +3988,5 @@
+                         case 8: live = i >= begin && i < begin + 513; break;
++                        case 9: row[i] = float(int(i % 113) - 61); break;
++                        case 10: row[i] = float(i); break;
++                        case 11: row[i] = i % 127 ? -INFINITY : INFINITY; break;
+                     }
+@@ -4016,2 +4019,18 @@
+     };
++    if (std::getenv("HALO_TOPK_REGISTER_PROBES")) {
++        if (perf) {
++            for (int cols : {16384, 65536, 250112, 262144}) {
++                for (int pattern : {0, 2, 9}) add(cols, 1, pattern);
++            }
++            add(8192, 1, 0);
++            add(250432, 2, 1);
++        } else {
++            for (int cols : {16384, 16448, 250112, 262144}) {
++                for (int pattern = 0; pattern <= 11; ++pattern) add(cols, 1, pattern);
++            }
++            for (int cols : {8192, 16320, 16385, 262208}) add(cols, 1, 0);
++            for (int rows : {2, 3, 4}) add(250112, rows, 1);
++        }
++        return;
++    }
+     if (perf) {

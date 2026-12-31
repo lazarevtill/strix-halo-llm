@@ -99,6 +99,12 @@ def charts():
     prefill = runpy.run_path(str(BENCH / "prefill/verify.py"))["results"]()
     selection = runpy.run_path(str(BENCH / "topk-masked/verify.py"))["results"]()
     pooled = runpy.run_path(str(BENCH / "pooled-decode/verify.py"))["results"]()
+    register = runpy.run_path(str(BENCH / "topk-register/verify.py"))["results"](BENCH)
+    packing = []
+    for name, shape in (("Selector", ("picks", 262144, 1, 0)), ("Long graph", ("focus", 250112, 1, 0)),
+                        ("Short control", ("focus", 8192, 1, 0)), ("Two queries", ("focus", 250432, 2, 1))):
+        off1, on1, on2, off2 = register[shape]
+        packing.extend([[f"{name}, first", off1, on1], [f"{name}, reverse", off2, on2]])
     long_graph, short_graph = [], []
     for (keys, n, skew), values in sorted(pooled.items()):
         label = "One query" if n == 1 else f"{n} equal shares"
@@ -115,6 +121,8 @@ def charts():
                             labels=["Control", "Gather build"], rows=long_graph),
         "pooled-short": dict(title="About 33K cache cells", unit="µs",
                              labels=["Control", "Gather build"], rows=short_graph),
+        "register-pack": dict(title="Per-lane top-512 selection", unit="µs",
+                              labels=["Control", "Opt-in"], rows=packing),
         "masked-selection": dict(title="Select 512 of 262,144 scores", unit="µs",
                                  labels=["Original", "Mask check"], rows=masked),
         **{f"prefill-{keys}": dict(title=f"Prompt scoring at {keys:,} keys", unit="µs",

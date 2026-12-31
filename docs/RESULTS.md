@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -23,6 +23,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
 | Running a lookup beside a long history | [Pooled decode](#one-long-history-alongside-short-requests) in microseconds | Total visible cells and wait for the shorter job |
 | Choosing top scores | [Masked top-k selection](#selecting-scores-with-independent-histories) in microseconds | Dense, separate or interleaved visibility |
+| Selecting a single row | [Per-lane top-512](#when-faster-selection-changes-the-whole-graph) in microseconds | Connected graph and unchanged controls |
 | Loading a large prompt | [Wide query batches](#prompt-scoring-at-larger-batch-sizes) in microseconds | Batch width, key count and cost at 256 queries |
 | CPU time preparing each cache step | [Compact bookkeeping](#cpu-work-per-cache-step) in microseconds | Active slots, resident rows and time spent outside the GPU |
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
@@ -221,6 +222,23 @@ Two queries can see the same rows of a cache or entirely different rows. When a 
 A separate span is one contiguous visible range per query. Two interleaved rows keep exactly half the values per tile, so the shortcut misses. Four interleaved rows keep one quarter and benefit. The number of clients alone cannot predict the outcome.
 
 The [masked top-k experiment](../scripts/windows/halo-fair/experimental/bench/topk-masked/README.md) includes all 56 timings and 80 CPU comparisons. Each bar is the mean of two processes per setting. The original order matched on the 37 cases checked for it. Keep `GGML_VK_TOPK_MASKED` unset until a representative request replay shows a benefit.
+
+## When faster selection changes the whole graph
+
+The GPU picks 512 scores, then uses the winning indices to read values. The experimental shader keeps each candidate in its own lane and writes the winners directly. In two separate driver checks, shared memory per workgroup fell from 8,704 to 512 bytes. That removes two barriers, but selection is only one step in a request.
+
+![The dense selector took 8.3% and 9.4% less time. The long graph saved 1.6% and 2.0%. The short control changed direction and the two-query control stayed within 0.5%.](assets/charts/register-pack.svg)
+
+| Synthetic workload | First pair, off → on | Reverse pair, off → on | Which code ran |
+| --- | ---: | ---: | --- |
+| Dense selection, 262,144 scores | 126.46 → 115.97 µs | 128.21 → 116.12 µs | New single-row shader when enabled |
+| One query, 250,112 keys | 339.23 → 333.83 µs | 339.74 → 333.03 µs | New shader within a larger graph |
+| One query, 8,192 keys | 85.22 → 89.54 µs | 88.55 → 86.78 µs | Radix in both runs |
+| Two unequal queries, 250,432 keys | 458.07 → 455.98 µs | 459.86 → 460.85 µs | Original selection in both runs |
+
+**Read both controls.** The short graph varied more than the long graph improved. The two-query graph never used the new path. Each row compares two orders on one adapter and driver. The selector and graph use different inputs, so subtracting their times would give a misleading breakdown.
+
+The [patch, 14 runs, correctness checks and sensor readings](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/topk-register) include masked rows, ties and tails. Only this separate source experiment recognizes `GGML_VK_TOPK_REGISTER=1`. Test longer single-query work first and measure the complete request before adopting it.
 
 ## CPU work per cache step
 

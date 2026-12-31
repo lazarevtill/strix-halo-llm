@@ -1,0 +1,148 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1124,2 +1124,3 @@
+     vk_pipeline pipeline_topk_f32[num_topk_pipelines];
++    vk_pipeline pipeline_topk_register;
+     vk_pipeline pipeline_topk_radix_f32;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4936,2 +4936,11 @@
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_nary_search_f32_len, topk_nary_search_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2}, 1, true, true, device->subgroup_size);
++                if (BLOCK_SIZE == 1024 && device->subgroup_size == 64 && device->uma && device->architecture == AMD_RDNA3) {
++                    const char * option = getenv("GGML_VK_TOPK_REGISTER");
++                    if (option && strcmp(option, "1") == 0) {
++                        ggml_vk_create_pipeline2(device, device->pipeline_topk_register, "topk_register_1024",
++                            topk_register_f32_len, topk_register_f32_data, "main", 2, sizeof(vk_op_topk_push_constants),
++                            {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2},
++                            1, true, true, device->subgroup_size);
++                    }
++                }
+             } else if (2 * sizeof(int) * BLOCK_SIZE <= device->properties.limits.maxComputeSharedMemorySize) {
+@@ -15938,2 +15947,11 @@
+ 
++    // Preserve the original radix selection and every other shape.
++    const bool pack_register = ctx->device->pipeline_topk_register &&
++        src0->op == GGML_OP_LIGHTNING_INDEXER &&
++        src0->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_I32 &&
++        src0->ne[0] == ncols && ncols >= 16384 && ncols <= 262144 && ncols % 64 == 0 &&
++        dst->ne[0] == 512 && ggml_nrows(src0) == 1 && ggml_nrows(dst) == 1 &&
++        ggml_is_contiguous(src0) && ggml_is_contiguous(dst) &&
++        get_misalign_bytes(ctx, src0) == 0 && get_misalign_bytes(ctx, dst) == 0;
++
+     vk_op_topk_push_constants pc { ncols, ncols, ncols, k, nrows, 0, 0 };
+@@ -15988,2 +16006,6 @@
+             pipeline = ctx->device->pipeline_topk_f32[pipeline_idx];
++        }
++
++        if (pack_register && pipeline->wg_denoms[0] == 1024) {
++            pipeline = ctx->device->pipeline_topk_register;
+         }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -912,2 +912,3 @@
+     string_to_spv("topk_nary_search_f32", "topk_nary_search.comp", {{"A_TYPE", "float"}});
++    string_to_spv("topk_register_f32", "topk_nary_search.comp", {{"A_TYPE", "float"}, {"TOPK_REGISTER_PACK", "1"}});
+     string_to_spv("topk_radix_select_f32", "topk_radix_select.comp", {{"A_TYPE", "float"}});
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+@@ -34,3 +34,25 @@
+ // pairs of (gid, value)
++#ifdef TOPK_REGISTER_PACK
++// This variant is dispatched only at k=512. Each selected rank has exactly
++// one writer. Test the destination rank against the tail, not the writer ID.
++void pack_rank(uint row, uint rank, ivec2 winner) {
++    if (rank >= p.k) return;
++    if (p.last_pass != 0) {
++        if (gl_WorkGroupID.x * uint(BLOCK_SIZE) + rank < p.ncols_input) {
++            data_d[row * p.k + rank] = winner.x;
++        }
++    } else {
++        const uint slot = gl_WorkGroupID.x * p.k + rank;
++        if (slot < p.ncols_output) {
++            data_t[row * p.ncols_output + slot] = winner;
++        }
++    }
++}
++#define LOCAL_PAIR lane_pair
++#define STORE_WINNER(rank) pack_rank(row, rank, v)
++#else
+ shared ivec2 dst_row[BLOCK_SIZE];
++#define LOCAL_PAIR dst_row[tid]
++#define STORE_WINNER(rank) dst_row[rank] = v
++#endif
+ 
+@@ -58,2 +80,5 @@
+ 
++#ifdef TOPK_REGISTER_PACK
++    ivec2 lane_pair;
++#endif
+     // initialize indices
+@@ -68,10 +93,11 @@
+             }
+-            dst_row[tid] = ivec2(gl_GlobalInvocationID.x, floatBitsToInt(a));
++            LOCAL_PAIR = ivec2(gl_GlobalInvocationID.x, floatBitsToInt(a));
+         } else {
+             const uint row_offset = row * p.ncols_input;
+-            dst_row[tid] = data_s[row_offset + gl_GlobalInvocationID.x];
++            LOCAL_PAIR = data_s[row_offset + gl_GlobalInvocationID.x];
+         }
+     } else {
+-        dst_row[tid] = ivec2(p.orig_ncols, 0xFF800000); // -inf
+-    }
++        LOCAL_PAIR = ivec2(p.orig_ncols, 0xFF800000); // -inf
++    }
++#ifndef TOPK_REGISTER_PACK
+     barrier();
+@@ -93,3 +119,5 @@
+         }
+-    } else {
++    } else
++#endif
++    {
+         // Do an N-ary search to find the K-th largest value.
+@@ -123,3 +151,3 @@
+             if (tid < p.ncols_input) {
+-                float y = intBitsToFloat(dst_row[tid].y);
++                float y = intBitsToFloat(LOCAL_PAIR.y);
+                 uint fy = f2ui(y);
+@@ -168,3 +196,3 @@
+ 
+-        ivec2 v = dst_row[tid];
++        ivec2 v = LOCAL_PAIR;
+ 
+@@ -196,3 +224,3 @@
+                 // TODO: Copy directly to the output?
+-                dst_row[out_idx + bit_count_ex] = v;
++                STORE_WINNER(out_idx + bit_count_ex);
+             }
+@@ -228,12 +256,15 @@
+                 // TODO: Copy directly to the output?
+-                dst_row[out_idx + bit_count_ex_top] = v;
++                STORE_WINNER(out_idx + bit_count_ex_top);
+             }
+             if (eq_min && eq_min_idx + bit_count_ex_eq_min < p.k) {
+-                dst_row[eq_min_idx + bit_count_ex_eq_min] = v;
+-            }
+-        }
+-
++                STORE_WINNER(eq_min_idx + bit_count_ex_eq_min);
++            }
++        }
++
++#ifndef TOPK_REGISTER_PACK
+         barrier();
+-    }
+-
++#endif
++    }
++
++#ifndef TOPK_REGISTER_PACK
+     if (tid < p.k) {
+@@ -251,2 +282,3 @@
+     }
++#endif
+ }

@@ -1,0 +1,192 @@
+// Both sides use the same packing simulation. The control's scheduling code
+// comes from the original four regions, before applying the optional patch.
+namespace baseline {
+@BASE_TEST@
+}
+
+#include <map>
+static std::map<std::string, std::string> inputs;
+
+static const char * setting_input(const char * key) {
+    auto it = inputs.find(key);
+    return it == inputs.end() ? nullptr : it->second.c_str();
+}
+
+#define SRV_INF(...) ((void) 0)
+#define SRV_ERR(...) ((void) 0)
+struct Settings {
+@FIELDS@
+    struct { bool cont_batching = true; int n_parallel = 4; } params_base;
+
+    bool load(bool has_spec = false) {
+@PARSE@
+        return true;
+    }
+
+    void idle() {
+@RESET@
+    }
+};
+#undef SRV_INF
+#undef SRV_ERR
+
+// Observe eligibility before packing. This permits otherwise unreachable or
+// transient states such as a missing task, without running the rest of a tick.
+struct Probe : Test {
+    Probe() : Test(true, 4) {
+        multi_steps = 2;
+        add(1, 20000);
+        slot_batched = &slots[3];
+    }
+    bool eligible(int count = 1) {
+        batch.tokens.resize(count);
+@GATE@
+        return multi_ready;
+    }
+};
+
+static bool same_schedule(const baseline::Test & a, const Test & b) {
+    if (a.batch.size() != b.batch.size() || a.next_prefill != b.next_prefill ||
+        a.mixed_wait != b.mixed_wait || a.short_turn != b.short_turn ||
+        a.paid_prefill != b.paid_prefill || a.paid_decoder != b.paid_decoder || b.paid_multi) return false;
+    for (size_t i = 0; i < a.batch.tokens.size(); ++i) {
+        if (a.batch.tokens[i].id_slot != b.batch.tokens[i].id_slot) return false;
+    }
+    for (size_t i = 0; i < a.slots.size(); ++i) {
+        if (a.slots[i].state != b.slots[i].state || a.slots[i].prompt.count != b.slots[i].prompt.count) return false;
+    }
+    return true;
+}
+
+int main() {
+    if (exercise_multi() || checks != 328) return 1;
+    Settings s;
+    CHECK(s.load() && s.multi_steps == 0 && s.mixed_steps == 0 && !s.paid_multi);
+    const auto key = "LLAMA_HALO_MULTI_STEPS";
+    inputs[key] = "0";
+    s.params_base = {false, 2};
+    CHECK(s.load(true) && !s.multi_steps);
+    const std::map<std::string, std::string> valid = {
+        {"LLAMA_HALO_MIXED_BATCH", "512"}, {"LLAMA_HALO_ROTATE_PREFILL", "1"},
+        {"LLAMA_HALO_DECODE_STEPS", "4"}, {"LLAMA_HALO_DECODE_BACKLOG", "4096"}, {key, "2"}
+    };
+    inputs = valid;
+    s.params_base = {true, 4};
+    CHECK(s.load() && s.multi_steps == 2 && !s.short_burst && !s.short_hold);
+    s.paid_multi = true;
+    s.mixed_wait = 2;
+    s.short_turn = s.next_prefill = 1;
+    s.idle();
+    CHECK(!s.paid_multi && !s.mixed_wait && !s.short_turn && !s.next_prefill);
+    for (auto bad : {"", " ", "-1", "x", "1x", "1 ", "1.5", "5", "9", "999999999999999999999999"}) {
+        inputs[key] = bad;
+        CHECK(!s.load());
+    }
+    for (auto required : {"MIXED_BATCH", "ROTATE_PREFILL", "DECODE_STEPS", "DECODE_BACKLOG"}) {
+        inputs = valid;
+        inputs.erase(std::string("LLAMA_HALO_") + required);
+        CHECK(!s.load());
+    }
+    inputs = valid;
+    CHECK(!s.load(true));
+    for (int n : {2, 3, 4, 5}) {
+        s.params_base = {true, n};
+        CHECK(s.load() == (n == 3 || n == 4));
+        s.params_base.cont_batching = false;
+        CHECK(!s.load());
+    }
+    s.params_base = {true, 4};
+    inputs[key] = "8";
+    inputs["LLAMA_HALO_DECODE_STEPS"] = "8";
+    CHECK(s.load() && s.multi_steps == 8);
+    inputs.erase(key);
+    CHECK(s.load() && !s.multi_steps && s.mixed_steps == 8);
+
+    // No optional credits. Compare every packed token, cursor and wait count.
+    for (int mode = 0; mode < 6; ++mode) {
+        baseline::Test control;
+        Test candidate;
+        for (int tick = 0; tick < 72; ++tick) {
+            auto step = [&](auto & t) {
+                if (tick == 0) {
+                    t.mixed_cap = mode ? 512 : 0;
+                    t.rotate_prefill = mode != 0;
+                    t.mixed_steps = mode >= 2 ? 4 : 0;
+                    t.decode_backlog = mode >= 3 ? 4096 : 0;
+                    t.short_burst = mode >= 4 ? 7 : 0;
+                    t.short_hold = mode == 5;
+                    t.add(0, 90000);
+                    t.add(1, 90000);
+                }
+                if (tick == 4) t.add(2, 1300, SLOT_STATE_STARTED);
+                if (tick == 9) t.add(2, 0, SLOT_STATE_GENERATING);
+                if (tick == 15) t.slots[1] = {};
+                if (tick == 26) t.slots[2] = {};
+                if (tick == 32) t.add(1, 80000, SLOT_STATE_STARTED);
+                if (tick == 45) t.slots[3] = {};
+                if (tick == 52) t.add(3, 0, SLOT_STATE_GENERATING);
+                t.tick();
+            };
+            step(control);
+            step(candidate);
+            CHECK(same_schedule(control, candidate));
+        }
+    }
+
+    Probe p;
+    CHECK(p.eligible() && !p.eligible(0) && !p.eligible(2));
+    p.short_burst = 7;
+    p.decode_backlog = 1;
+    p.tasks[1].total = 7 * 511;
+    CHECK(!p.eligible());
+    ++p.tasks[1].total;
+    CHECK(p.eligible());
+    p.decode_backlog = 4096;
+    p.tasks[1].total = 4096;
+    CHECK(p.eligible());
+    p.slots[1].prompt.count = 1;
+    CHECK(!p.eligible());
+    p.slots[1].prompt.count = 0;
+    p.add(2, 0, SLOT_STATE_GENERATING);
+    p.slots.resize(3);
+    p.slot_batched = &p.slots[2];
+    CHECK(p.eligible());
+
+    for (int i = 0; i < 28; ++i) {
+        Probe q;
+        auto & b = q.slots[1];
+        switch (i) {
+            case  0: q.multi_steps = 0; break;
+            case  1: q.mixed_cap = 0; break;
+            case  2: q.spec = true; break;
+            case  3: q.params_base.cont_batching = false; break;
+            case  4: q.slots.resize(5); q.slot_batched = &q.slots[3]; break;
+            case  5: q.slot_batched = nullptr; break;
+            case  6: q.slots[3].task = nullptr; break;
+            case  7: b.task = nullptr; break;
+            case  8: b.state = OFF; break;
+            case  9: b.state = SLOT_STATE_STARTED; break;
+            case 10: b.state = SLOT_STATE_PREEMPTED; break;
+            case 11: b.state = WAIT; break;
+            case 12: b.task->type = SERVER_TASK_TYPE_OTHER; break;
+            case 13: b.task->parent = true; break;
+            case 14: b.task->child = true; break;
+            case 15: b.task->tokens.count = 1; break;
+            case 16: b.task->n_tokens_shared = 1; break;
+            case 17: b.n_tokens_split = 0; break;
+            case 18: b.lora.push_back(1); break;
+            case 19: b.split = false; break;
+            case 20: b.embd = true; break;
+            case 21: b.task->id = -1; break;
+            case 22: b.id_slot_donor = 0; break;
+            case 23: b.shares_cells = true; break;
+            case 24: b.unbatch = true; break;
+            case 25: q.slots[3].shares_cells = true; break;
+            case 26: q.n_batch = 1; break;
+            case 27: q.slots[3].id_slot_donor = 0; break;
+        }
+        CHECK(!q.eligible());
+    }
+    std::printf("Verified %d scheduler checks including controls\n", checks);
+    return 0;
+}

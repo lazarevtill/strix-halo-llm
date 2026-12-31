@@ -4,7 +4,7 @@ order: 6
 section: Serve
 title: "Keep streams moving during large prefills"
 description: "Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens."
-keywords: "scheduler continuous batching -cb n_prompt_tokens_processed next_token n_decoded staggered TTFT latency starvation mixed batch LLAMA_HALO_MIXED_BATCH LLAMA_HALO_DECODE_STEPS LLAMA_HALO_ROTATE_PREFILL LLAMA_HALO_SHORT_BURST LLAMA_HALO_SHORT_HOLD LLAMA_HALO_DECODE_BACKLOG subagents"
+keywords: "scheduler continuous batching -cb n_prompt_tokens_processed next_token n_decoded staggered TTFT latency starvation mixed batch LLAMA_HALO_MIXED_BATCH LLAMA_HALO_DECODE_STEPS LLAMA_HALO_ROTATE_PREFILL LLAMA_HALO_SHORT_BURST LLAMA_HALO_SHORT_HOLD LLAMA_HALO_DECODE_BACKLOG LLAMA_HALO_MULTI_STEPS concurrent prefills subagents"
 ---
 
 # Keep streams moving during large prefills
@@ -85,6 +85,18 @@ Use a **fresh** copy of the [Windows build folder](https://github.com/lazarevtil
 | `LLAMA_HALO_DECODE_BACKLOG=4096` | Limit extra decode turns to one continuing prompt with at least 4,096 tokens left and a matching decoder. | Use a positive mixed cap and step count. Add a second large prompt and check the new gaps. |
 
 With a positive step count, a zero backlog removes the restriction on extra turns. To disable extra turns, set both the step count and backlog to zero. The scheduler bypasses these priority rules for incompatible work such as speculative decoding, media inputs and active prefix dependencies. Always check the startup messages for the selected settings.
+
+### When two long inputs compete with a helper
+
+With two prompts still loading, the single-prompt rule above stops granting extra decode turns. If a helper has already started answering, watch how many tokens arrive during the next few seconds. A quick first word can hide a long pause.
+
+The [optional multi-prompt patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/multi) adds `LLAMA_HALO_MULTI_STEPS` to a separate build. It defaults to zero. A qualifying mixed batch must advance a prompt first. The scheduler then lets compatible decoders run for a bounded number of turns. A changed task, cancellation, short tail or shared prefix dependency cancels the allowance.
+
+1. Use three or four slots. Start two independent long inputs. Submit one or two short tasks after both long inputs show progress.
+2. Keep the mixed cap, rotation, single-prompt allowance and backlog fixed. Compare zero, two and four multi-prompt turns on the same binary, then reverse the order.
+3. Check all answers. Record time to visible text, time until **both** helpers reach the same output count and time to the last long answer. Repeat with the slot order reversed and a cancellation. Reject settings that starve a long input or break your completion budget.
+
+The source checks exercise decisions and invalid settings without a GPU. Use [monitored runs](GPU-MONITORING.md) for elapsed time. Leave speculation off for this experiment.
 
 ## Compare the same binary with the cap off and on
 
