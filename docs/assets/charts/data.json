@@ -1,4 +1,74 @@
 {
+  "prefill-32768": {
+    "title": "Prompt scoring at 32,768 keys",
+    "unit": "µs",
+    "labels": [
+      "Separate",
+      "Tile of 8"
+    ],
+    "rows": [
+      [
+        "8 queries",
+        139.86,
+        114.88
+      ],
+      [
+        "16 queries",
+        196.56,
+        166.69
+      ],
+      [
+        "32 queries",
+        305.3,
+        261.43
+      ],
+      [
+        "64 queries",
+        520.48,
+        463.46
+      ],
+      [
+        "256 queries",
+        1845.89,
+        2910.54
+      ]
+    ]
+  },
+  "prefill-262144": {
+    "title": "Prompt scoring at 262,144 keys",
+    "unit": "µs",
+    "labels": [
+      "Separate",
+      "Tile of 8"
+    ],
+    "rows": [
+      [
+        "8 queries",
+        1709.87,
+        591.18
+      ],
+      [
+        "16 queries",
+        2485.88,
+        1087.48
+      ],
+      [
+        "32 queries",
+        3919.1,
+        2136.88
+      ],
+      [
+        "64 queries",
+        6700.33,
+        4412.87
+      ],
+      [
+        "256 queries",
+        22647.62,
+        22053.88
+      ]
+    ]
+  },
   "host-bookkeeping": {
     "title": "CPU work per cache step",
     "unit": "µs",

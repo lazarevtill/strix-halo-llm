@@ -1,0 +1,190 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1172,4 +1172,6 @@
+     vk_pipeline pipeline_lightning_indexer_small[3];
+     vk_pipeline pipeline_lightning_indexer_gather;
++    vk_pipeline pipeline_lightning_indexer_prefill;
++    uint32_t indexer_prefill_tile = 0;
+     bool indexer_small_all = false;
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -996,4 +996,6 @@
+ 
+     string_to_spv("lightning_indexer_gather", "lightning_indexer_gather.comp", {});
++    string_to_spv("lightning_indexer_prefill8", "lightning_indexer_gather.comp", {{"PREFILL_BT", "8"}});
++    string_to_spv("lightning_indexer_prefill16", "lightning_indexer_gather.comp", {{"PREFILL_BT", "16"}});
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_gather.comp
+@@ -28,9 +28,18 @@
+ 
+ shared f16vec4 k_tile[64 * 33];
++#ifdef PREFILL_BT
++shared f16vec4 q_tile[2 * PREFILL_BT * 32];
++#else
+ shared f16vec4 q_tile[4 * 4 * 32];
++#endif
+ 
+ void main() {
+     const uint lane = gl_LocalInvocationID.x;
++#ifdef PREFILL_BT
++    // Adjacent X workgroups reuse the same compressed rows across query tiles.
++    const uint base = gl_WorkGroupID.y * 64;
++#else
+     const uint base = gl_WorkGroupID.x * 64;
++#endif
+     const uvec4 nibble = uvec4(0, 8, 16, 24);
+     const uvec4 high = uvec4(0, 1, 2, 3);
+@@ -60,4 +69,56 @@
+     }
+ 
++#ifdef PREFILL_BT
++    const uint r = lane % 64;
++    const uint t0 = gl_WorkGroupID.x * PREFILL_BT + lane / 64;
++    const uint ik = base + r;
++    const uint count = PREFILL_BT / 4;
++    float score[count];
++    [[unroll]] for (uint u = 0; u < count; ++u) {
++        score[u] = 0.0;
++    }
++
++    // Two heads fit even on a 32 KiB shared-memory device. No early exits
++    // before the last barrier, including tail queries and partial key tiles.
++    [[unroll]] for (uint h = 0; h < 4; h += 2) {
++        if (h != 0) {
++            barrier();
++        }
++        [[unroll]] for (uint i = lane; i < 2 * PREFILL_BT * 32; i += 256) {
++            const uint t = gl_WorkGroupID.x * PREFILL_BT + (i / 32) % PREFILL_BT;
++            const uint head = h + i / (PREFILL_BT * 32);
++            f16vec4 value = f16vec4(0.0);
++            if (t < n_tokens) {
++                const uint a = t * q_nb2 + head * q_nb1 + (i % 32) * 4;
++                value = f16vec4(q[a], q[a + 1], q[a + 2], q[a + 3]);
++            }
++            q_tile[i] = value;
++        }
++        barrier();
++
++        [[unroll]] for (uint hh = 0; hh < 2; ++hh) {
++            float qk[count];
++            [[unroll]] for (uint u = 0; u < count; ++u) {
++                qk[u] = 0.0;
++            }
++            [[unroll]] for (uint j = 0; j < 32; ++j) {
++                const f16vec4 kv = k_tile[r * 33 + j];
++                [[unroll]] for (uint u = 0; u < count; ++u) {
++                    const uint qt = hh * PREFILL_BT + lane / 64 + u * 4;
++                    qk[u] += float(dot(kv, q_tile[qt * 32 + j]));
++                }
++            }
++            [[unroll]] for (uint u = 0; u < count; ++u) {
++                score[u] += max(qk[u], 0.0) * weight;
++            }
++        }
++    }
++    [[unroll]] for (uint u = 0; u < count; ++u) {
++        const uint t = t0 + u * 4;
++        if (t < n_tokens && ik < n_keys) {
++            dst[t * d_nb1 + ik] = score[u] + float(mask[t * m_nb1 + ik]);
++        }
++    }
++#else
+     // Stage all four heads once. Every invocation participates in the barrier.
+     [[unroll]] for (uint i = lane; i < 4 * 4 * 32; i += 256) {
+@@ -85,3 +146,4 @@
+     }
+     dst[t * d_nb1 + ik] = score + float(mask[t * m_nb1 + ik]);
++#endif
+ }
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5128,4 +5128,17 @@
+             lightning_indexer_gather_len, lightning_indexer_gather_data, "main", 5,
+             sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++
++        const auto & lim = device->properties.limits;
++        const char * pref = getenv("GGML_VK_INDEXER_PREFILL");
++        const uint32_t bt = !pref ? 0 : strcmp(pref, "8") == 0 ? 8 : strcmp(pref, "16") == 0 ? 16 : 0;
++        if (bt && lim.maxComputeWorkGroupInvocations >= 256 && lim.maxComputeWorkGroupSize[0] >= 256 &&
++                lim.maxComputeSharedMemorySize >= (64 * 33 + bt * 2 * 32) * 8) {
++            device->indexer_prefill_tile = bt;
++            ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_prefill,
++                bt == 8 ? "lightning_indexer_prefill8" : "lightning_indexer_prefill16",
++                bt == 8 ? lightning_indexer_prefill8_len : lightning_indexer_prefill16_len,
++                bt == 8 ? lightning_indexer_prefill8_data : lightning_indexer_prefill16_data,
++                "main", 5, sizeof(vk_op_indexer_gather_push_constants), {1, 1, 1}, {}, 1, true);
++        }
+     }
+ 
+@@ -14612,8 +14625,31 @@
+         ids->type != GGML_TYPE_I32 || !ggml_is_vector(ids) || !ggml_is_contiguous(ids) ||
+         get->type != GGML_TYPE_F32 || !ggml_is_contiguous(get) ||
+-        q->ne[0] != 128 || q->ne[1] != 4 || q->ne[2] < 1 || q->ne[2] > 4 || q->ne[3] != 1 ||
++        q->ne[0] != 128 || q->ne[1] != 4 || q->ne[2] < 1 || q->ne[2] > 256 || q->ne[3] != 1 ||
+         view->ne[0] != 128 || view->ne[1] != 1 || view->ne[2] != ids->ne[0] || view->ne[3] != 1 ||
+         m->ne[3] != 1 || fill->type != GGML_TYPE_F32) {
+         return false;
++    }
++    if (q->ne[2] > 4) {
++        const uint32_t bt = ctx->device->indexer_prefill_tile;
++        const auto & lim = ctx->device->properties.limits;
++        const int64_t keys = ids->ne[0];
++        const int64_t nt = q->ne[2];
++        const auto matrix = [](const ggml_tensor * t, int64_t cols, int64_t rows) {
++            return t->ne[0] == cols && t->ne[1] == rows && t->ne[2] == 1 && t->ne[3] == 1;
++        };
++        if (!ctx->device->pipeline_lightning_indexer_prefill || (bt != 8 && bt != 16) || keys < 8192 ||
++            (uint64_t) keys > 64ULL * lim.maxComputeWorkGroupCount[1] ||
++            (uint64_t) nt > (uint64_t) bt * lim.maxComputeWorkGroupCount[0] ||
++            get_misalign_bytes(ctx, ids) / 4 > 0xff || get_misalign_bytes(ctx, k) / 24 > 0xffff ||
++            !matrix(ids, keys, 1) || ids->nb[0] != 4 || !matrix(get, 128, keys) ||
++            view->type != GGML_TYPE_F32 || !ggml_is_contiguous(view) || view->view_src != get || view->view_offs != 0 ||
++            !matrix(fill, 4, nt) || !ggml_is_contiguous(fill) ||
++            q->type != GGML_TYPE_F32 || q->nb[0] != 4 || q->nb[1] < 128 * 4 ||
++            q->nb[1] > UINT32_MAX || q->nb[1] % 4 || q->nb[2] < q->nb[1] * 4 ||
++            q->nb[2] > UINT32_MAX || q->nb[2] % 4 ||
++            m->type != GGML_TYPE_F16 || !matrix(m, keys, nt) || !ggml_is_contiguous(m) ||
++            dst->type != GGML_TYPE_F32 || !matrix(dst, keys, nt) || !ggml_is_contiguous(dst)) {
++            return false;
++        }
+     }
+     for (const ggml_tensor * tensor : {k, ids, q, m, dst}) {
+@@ -14642,15 +14678,25 @@
+     static const bool trace = getenv("GGML_VK_INDEXER_TRACE") != nullptr;
+     if (trace) {
+-        static thread_local bool seen[5] = {};
++        static thread_local bool seen[257] = {};
+         if (!seen[pc.n_tokens]) {
+             seen[pc.n_tokens] = true;
+-            GGML_LOG_INFO("ggml_vulkan: gathered indexer tokens=%u\n", pc.n_tokens);
+-        }
+-    }
+-    vk_pipeline pipe = ctx->device->pipeline_lightning_indexer_gather;
++            if (pc.n_tokens > 4) {
++                GGML_LOG_INFO("ggml_vulkan: prefill indexer tokens=%u tile=%u keys=%u\n",
++                              pc.n_tokens, ctx->device->indexer_prefill_tile, pc.n_keys);
++            } else {
++                GGML_LOG_INFO("ggml_vulkan: gathered indexer tokens=%u\n", pc.n_tokens);
++            }
++        }
++    }
++    const bool prefill = pc.n_tokens > 4;
++    const uint32_t groups_k = CEIL_DIV(pc.n_keys, 64);
++    const uint32_t groups_q = prefill ? CEIL_DIV(pc.n_tokens, ctx->device->indexer_prefill_tile) : 1;
++    vk_pipeline pipe = prefill ? ctx->device->pipeline_lightning_indexer_prefill :
++                                 ctx->device->pipeline_lightning_indexer_gather;
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe,
+         {ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k, true), ggml_vk_tensor_subbuffer(ctx, ids, true),
+-         ggml_vk_tensor_subbuffer(ctx, m), ggml_vk_tensor_subbuffer(ctx, dst)}, pc, { CEIL_DIV(pc.n_keys, 64), 1, 1 });
++         ggml_vk_tensor_subbuffer(ctx, m), ggml_vk_tensor_subbuffer(ctx, dst)}, pc,
++        {prefill ? groups_q : groups_k, prefill ? groups_k : 1u, 1u});
+ }
+ 

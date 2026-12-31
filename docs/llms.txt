@@ -6,7 +6,7 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Choose a format
 
-- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Eight comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
+- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Ten comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
 - [Group related workers](https://strix.lazarev.cloud/CACHE.html#group-related-workers-in-one-project) - Reuse exact file prefixes within one project.
 
@@ -28,6 +28,7 @@ Read the operating rules before running commands. Check the installed binary hel
 
 - [Start a Windows Vulkan server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/INSTALL.md) - Download a Windows build, bind to loopback and verify a complete API request.
 - [Connect OpenCode and other coding clients](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CLIENTS.md) - Match the provider schema to your client and verify tools through an API gateway.
+- [Keep project context stable across agent jobs](https://strix.lazarev.cloud/CLIENTS.html#keep-the-project-stable-across-agent-jobs) - Pi RPC, OpenBot, Hermes, Claude Code and Codex. Check job isolation, tool results and session resets.
 - [Troubleshoot a failed request](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/TROUBLESHOOTING.md) - Locate the first failure across the client, gateway, server and memory allocator.
 
 ## Serve

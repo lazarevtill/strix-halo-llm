@@ -1,0 +1,99 @@
+diff --git a/tests/test-backend-ops/fusion.cpp b/tests/test-backend-ops/fusion.cpp
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4437,4 +4437,5 @@
+     int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS, 5 odd pitch
+     // 6 ID view, 7 pitched mask, 8 in-place FILL, 9 visible reshape, 10 shared GET_ROWS
++    // 11 three heads, 12 F32 source, 13 unit row stride, 14 partial tiles and masks
+     ggml_tensor * visible = nullptr;
+     ggml_tensor * result  = nullptr;
+@@ -4470,13 +4471,15 @@
+         visible = nullptr;
+         const int64_t q_width = mode == 1 ? 192 : 128;
+-        ggml_tensor * q = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, q_width, 4, nb);
++        const int64_t heads = mode == 11 ? 3 : 4;
++        ggml_tensor * q = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, q_width, heads, nb);
+         ggml_set_name(q, "query");
+         if (mode == 1) {
+             q = ggml_view_3d(ctx, q, 128, 4, nb, q->nb[1], q->nb[2], 64 * sizeof(float));
+         }
+-        ggml_tensor * cache = ggml_new_tensor_2d(ctx, GGML_TYPE_Q5_1, 256, keys * 4);
++        const ggml_type cache_type = mode == 12 ? GGML_TYPE_F32 : GGML_TYPE_Q5_1;
++        ggml_tensor * cache = ggml_new_tensor_2d(ctx, cache_type, mode == 13 ? 128 : 256, keys * 4);
+         ggml_set_name(cache, "cache");
+         const size_t pitch = mode == 5 ? 188 : cache->nb[1];
+-        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, pitch, ggml_row_size(cache->type, 128));
++        ggml_tensor * k = ggml_view_2d(ctx, cache, 128, keys * 4, pitch, mode == 13 ? 0 : ggml_row_size(cache->type, 128));
+         ggml_tensor * ids = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, keys + (mode == 6));
+         ggml_set_name(ids, "ids");
+@@ -4486,5 +4489,5 @@
+         ggml_tensor * g = ggml_get_rows(ctx, k, ids);
+         ggml_tensor * packed = ggml_reshape_3d(ctx, g, 128, 1, keys);
+-        ggml_tensor * dst = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 4, nb);
++        ggml_tensor * dst = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, heads, nb);
+         const float scale = mode == 1 ? 0.125f : 1.0f / sqrtf(128.0f);
+         ggml_tensor * w = mode == 8 ? ggml_fill_inplace(ctx, dst, scale) : ggml_fill(ctx, dst, scale);
+@@ -4514,4 +4517,12 @@
+             }
+             if (strcmp(t->name, "cache") == 0) {
++                if (t->type == GGML_TYPE_F32) {
++                    std::vector<float> values(ggml_nelements(t));
++                    for (float & value : values) {
++                        value = ((int) (rng() % 8191) - 4095) / 4096.0f;
++                    }
++                    ggml_backend_tensor_set(t, values.data(), 0, ggml_nbytes(t));
++                    continue;
++                }
+                 // Six 32-bit words per Q5_1 block. Bound the host allocation for long cases.
+                 std::vector<uint32_t> data(6 * 16384);
+@@ -4554,5 +4565,6 @@
+                 std::vector<ggml_fp16_t> m(ggml_nelements(t));
+                 for (int64_t i = 0; i < ggml_nelements(t); ++i) {
+-                    const bool dead = i % 19 == 1 || (mode == 1 && i / keys == 2);
++                    const bool dead = i % 19 == 1 || (mode == 1 && i / keys == 2) ||
++                                      (mode == 14 && (i / keys == nb - 1 || (i % keys) > keys / 2 + (i / keys)));
+                     m[i] = ggml_fp32_to_fp16(dead ? -INFINITY : 0.0f);
+                 }
+@@ -4566,4 +4578,42 @@
+ 
+ static void add_gather_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
++    if (const char * profile = std::getenv("HALO_GATHER_PREFILL")) {
++        if (strcmp(profile, "1") == 0) {
++            if (perf) {
++                for (int64_t keys : {32768, 131072, 262144}) {
++                    for (int64_t n : {4, 8, 16, 32, 64, 256}) {
++                        cases.emplace_back(new test_indexer_gather(keys, n, 0));
++                    }
++                }
++                return;
++            }
++            // Every width is unique so a process-local trace is unambiguous.
++            cases.emplace_back(new test_indexer_gather(8192,  4, 0)); // existing decode
++            cases.emplace_back(new test_indexer_gather(8192,  5, 0));
++            cases.emplace_back(new test_indexer_gather(8193,  8, 0));
++            cases.emplace_back(new test_indexer_gather(8193,  9, 1));
++            cases.emplace_back(new test_indexer_gather(8193, 15, 6));
++            cases.emplace_back(new test_indexer_gather(8192, 16, 13));
++            cases.emplace_back(new test_indexer_gather(8193, 17, 14));
++            cases.emplace_back(new test_indexer_gather(16385, 31, 0));
++            cases.emplace_back(new test_indexer_gather(8193, 32, 1));
++            cases.emplace_back(new test_indexer_gather(8193, 64, 0));
++            cases.emplace_back(new test_indexer_gather(8193, 255, 14));
++            cases.emplace_back(new test_indexer_gather(8192, 256, 0));
++            // Rejected layouts and graph dependencies.
++            cases.emplace_back(new test_indexer_gather(8191, 6, 0));
++            cases.emplace_back(new test_indexer_gather(8193, 257, 0));
++            for (int mode : {2, 3, 4, 5, 7, 8, 9, 10, 11, 12}) {
++                cases.emplace_back(new test_indexer_gather(8193, 32 + mode, mode));
++            }
++            return;
++        }
++        if (strcmp(profile, "long") == 0) {
++            for (int64_t n : {8, 16, 17, 64, 256}) {
++                cases.emplace_back(new test_indexer_gather(262144, n, n == 17 ? 1 : 0));
++            }
++            return;
++        }
++    }
+     if (!perf && std::getenv("HALO_GATHER_STRIDE")) {
+         cases.emplace_back(new test_indexer_gather(257, 2, 0));

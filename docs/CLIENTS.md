@@ -4,7 +4,7 @@ order: 2
 section: Start
 title: "Connect OpenCode and other coding clients"
 description: "Match the provider schema to your client and verify tools through an API gateway."
-keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"
+keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Pi RPC OpenBot Hermes new_session agent_settled prefix reuse Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"
 ---
 
 # Connect OpenCode and other coding clients
@@ -94,6 +94,27 @@ A v1 client using a v2 provider block can fail before reaching the gateway. For 
 | Claude Code `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | `"1048576"` on a compatible Anthropic endpoint |
 
 Check [slot sizing](MULTI-USER.md) first. A longer client idle timeout cannot extend a shorter gateway or proxy deadline. Keep streaming enabled for long prompts.
+
+## Keep the project stable across agent jobs
+
+Keep trusted policy and tool definitions in their original roles. Put the changing ticket, question or patch in the user turn after shared project context. A new thread can reuse an exact input prefix. It still needs its own answer and fresh tool results.
+
+| Client | Keep stable | Check at the next job |
+| --- | --- | --- |
+| [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/system-prompt.ts) | Project directory, tools and system addendum. Pi inserts the addendum before project files. | A changing job ID in the addendum can invalidate the project prefix. Move only job data to the user turn. |
+| [OpenBot with Pi](https://github.com/openbot-hub/openbot/blob/48b6f0ffb31427643ed99dec17e3c53e2abcc934/src/backend/pi-client.ts) | The adapter passes developer instructions through an appended system file. | Use a new thread for independent work. Send ticket details in the turn and let the adapter manage Pi. |
+| [Hermes](https://github.com/NousResearch/hermes-agent/blob/v1.1.2/agent/system_prompt.py) | Keep the same project profile and let the client manage conversation timestamps. | Resume a session for a dependent follow-up. Use a separate session for independent questions. |
+| [Claude Code](https://code.claude.com/docs/en/llm-gateway-protocol) | Version 2.1.181 and later keeps the attribution block stable within a conversation on a custom base URL. | Inspect changes before and after the gateway. Check whether a changing first block explains misses before changing client options. |
+
+### Reuse a Pi worker without carrying the transcript
+
+For tasks with the same owner, workspace and permissions, use one running job per worker. With [Pi RPC](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/rpc.md), start `pi --mode rpc --no-session` using the intended provider. Read newline-delimited JSON continuously and match command IDs.
+
+1. Send a prompt. When the disposition is `started`, wait for `agent_settled`. An `agent_end` event can precede a retry or compaction. A `handled` prompt may start no run.
+2. Verify the final answer and completed tool operations. For the next independent task, send [`new_session`](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/rpc-commands.md#new_session) without a parent. Require success and `cancelled` set to false.
+3. Check `get_state` for a new session ID, zero messages, no pending requests and the expected provider. If a reset fails, retire the worker. Run a separate process and profile for each user. Resetting history leaves filesystem permissions unchanged.
+
+Test two tasks that require different file reads. A cache hit is useful only if both tasks retrieve the right file. Check that the second request contains none of the first file's private contents.
 
 ## Reuse a stable Codex setup
 

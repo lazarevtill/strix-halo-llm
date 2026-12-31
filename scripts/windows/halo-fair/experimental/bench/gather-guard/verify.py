@@ -50,6 +50,9 @@ RUNS = {
     "stride-previous":    ("stride", "previous",  ["1", "2", "3"]),
     "stride-candidate":   ("stride", "candidate", ["1", "2"]),
     "original-candidate": ("gather", "candidate", ["1", "2", "3", "4"]),
+    "pitch-control":      ("pitch", "control",   []),
+    "pitch-previous":     ("pitch", "previous",  ["3"]),
+    "pitch-candidate":    ("pitch", "candidate", []),
 }
 
 
@@ -63,12 +66,14 @@ def flags(probe, arm):
            "GGML_VK_INDEXER_TRACE": "1"}
     if arm != "base":
         env["GGML_VK_INDEXER_GATHER"] = "1"
-    if probe == "stride":
+    if probe in ("stride", "pitch"):
         env["HALO_GATHER_STRIDE"] = "1"
     return env
 
 
 def expected_shapes(probe):
+    if probe == "pitch":
+        return {"keys=257,nb=3,mode=5"}
     if probe == "stride":
         shapes = {(257, 2, 0), (257, 3, 5), (257, 1, 6), (257, 4, 7)}
         shapes |= {(257, 3, mode) for mode in (2, 3, 4, 8, 9, 10)}
@@ -101,6 +106,7 @@ def verify(base=None):
     check(packet["interval_s"] == 2 and re.fullmatch(r"\d+(?:\.\d+){3}", packet["driver"]), "Parameters")
     check(set(packet["collector"]) == {"amd-metrics.exe", "amd-metrics.cpp", "memory.ps1"}, "Collectors")
     check(set(packet["recorder"]) == {"original", "expanded"}, "Recorders")
+    check(re.fullmatch("[a-f0-9]{64}", packet["prefill_recorder"]), "Pitch recorder")
     binaries = packet["binaries"]
     check(set(binaries) == {"base", "control", "previous", "candidate"}, "Builds")
     check(binaries["base"] == ref["binaries"], "Original binary set")
@@ -123,6 +129,7 @@ def verify(base=None):
         check(record["start"] >= previous and record["end"] > record["start"], "Clock")
         previous = record["end"]
         check(record["env"] == flags(probe, arm) and record["dispatch"] == hits, "Route "+name)
+        check(record.get("filter") == ("mode=5" if probe == "pitch" else None), "Filter "+name)
         check(record["rc"] == record["overlap"] == record["stale"] == 0, "Run status")
         check(isinstance(record["other_gpu_entries"], int) and record["other_gpu_entries"] >= 0, "Background")
         for series in ("adlx", "memory"):
@@ -141,7 +148,8 @@ def verify(base=None):
         def omit_run(table, target):
             return [{k: v for k, v in r.items() if k != "run"} for r in table if r["run"] == target]
         check(omit_run(data, "original-off") == omit_run(rows(original/file), "gather-test-base01"), "Reference rows")
-    print("Matched 10 three-way and 23 paired output fingerprints")
+    check(by_probe["pitch"].items() <= by_probe["stride"].items(), "Isolated pitch output")
+    print("Matched 10 three-way and 23 paired outputs plus the isolated pitch replay")
 
 
 if __name__ == "__main__":

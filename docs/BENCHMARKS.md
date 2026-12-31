@@ -59,6 +59,13 @@ The direct probe contacts a running service and can displace cached sessions. Ar
 
 Use actual token counts. A request can finish early, and a shorter answer can change the wall rate. Keep the slowest request visible. Exclude unrelated traffic from controlled comparisons and label it in the retained data.
 
+### Find stalls that a token rate can hide
+
+1. Timestamp submission, the first generated delta, the first nonblank answer or tool argument and the validated result. Track reasoning separately. A header, heartbeat or progress message is insufficient evidence that the user saw an answer.
+2. Measure the longest gap between nonblank answer fragments and the delay to the first fragment. Keep the two numbers separate. If the gateway coalesces events, report chunk gaps. Only report token gaps when counters advance by one per event.
+3. Start a long prompt after a second stream emits visible text. Repeat in reverse order, then add two independent streams. Change the expected value in each task and verify every answer. Check how long the arriving job waits and whether the active stream stalls.
+4. Compare request IDs, slot occupancy and completed request counts with the planned workload. Mark the run as shared if another request overlaps, even when the client's own trace looks clean. Keep that result as a load observation and repeat the controlled comparison on a quiet server.
+
 ## Calculate TPS
 
 Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. The fields start blank. Enter one measured run for each combination of slot count and window size. The calculator runs in your browser and sends no requests to an inference server.

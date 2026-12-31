@@ -75,3 +75,6 @@ original-candidate,"keys=4097,nb=2,mode=3",OK,ce2fd95a70064321
 original-candidate,"keys=4097,nb=2,mode=4",OK,ce2fd95a70064321
 original-candidate,"keys=131071,nb=4,mode=0",OK,740420370584f91b
 original-candidate,"keys=262144,nb=1,mode=0",OK,3a99857603bacce0
+pitch-control,"keys=257,nb=3,mode=5",OK,e060dc8577565926
+pitch-previous,"keys=257,nb=3,mode=5",OK,e060dc8577565926
+pitch-candidate,"keys=257,nb=3,mode=5",OK,e060dc8577565926

@@ -184,6 +184,80 @@
       "memory": 3,
       "memory_in_window": 1,
       "other_gpu_entries": 9
+    },
+    "pitch-control": {
+      "start": 1798698667.6449552,
+      "end": 1798698668.1458883,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "control",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "dispatch": [],
+      "probe": "pitch",
+      "filter": "mode=5"
+    },
+    "pitch-previous": {
+      "start": 1798698691.6708283,
+      "end": 1798698692.2413223,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "previous",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "dispatch": [
+        "3"
+      ],
+      "probe": "pitch",
+      "filter": "mode=5"
+    },
+    "pitch-candidate": {
+      "start": 1798698715.8967323,
+      "end": 1798698716.5244453,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 4,
+      "adlx_in_window": 1,
+      "memory": 2,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "candidate",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_STRIDE": "1"
+      },
+      "dispatch": [],
+      "probe": "pitch",
+      "filter": "mode=5"
     }
   },
   "driver": "32.0.32031.5009",
@@ -193,12 +267,13 @@
     "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
   },
   "sha256": {
-    "checks.csv": "d18d7da8c7b045ca3dcdb926eca16a0f46f0955cb1f28def239d34ffc4e85e45",
-    "adlx.csv": "2b7ea8ccc1079bd9c4309228c0e12d33ae23b6c741cb4f99a83f872c3481a53d",
-    "memory.csv": "2533130e20c4efc1858dab4547254e51e460d05595522bc7b262b037fd9a8596",
+    "checks.csv": "fb540b9d28b069a2b236175270fd47d5d1cf780c3c23603d2f11f9c1cd4afe40",
+    "adlx.csv": "303d41945bbf35e71d20dd78079f6361a4d4d6de30662be2fe51d33734cac666",
+    "memory.csv": "2a2a2637a65d1169402343830cb157015de53ed2c512ad67bf8c2007db49bd02",
     "gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
     "gather-guard-fixture.patch": "719039a7125117950ad4b4fa1304f770fb4ca243a9c9b825dc4532ab63bd171d",
     "../gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
     "../gather/fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8"
-  }
+  },
+  "prefill_recorder": "54d567e28e0e098f2957d32691bd3decd0f8814808a565953430eba4e1981024"
 }

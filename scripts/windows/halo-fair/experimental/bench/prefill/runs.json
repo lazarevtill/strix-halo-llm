@@ -1,0 +1,493 @@
+{
+  "adapter": "AMD Radeon 8060S",
+  "backend": "Windows Vulkan",
+  "interval_s": 2,
+  "source": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "server": "24b42523aeb854b2fa127ee5ed95a3eb6cf95156",
+    "fixture": "6d4e28c96cb9112b9eec793361f1b12ea0cf6a4d",
+    "patches": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660",
+      "experimental/bench/gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+      "experimental/bench/compact/compact.patch": "669db149ff1525f19648fc17ffa55a8ff9043acfe0ac436239f71d1689e24bdb",
+      "experimental/bench/gather-guard/gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+      "experimental/bench/gather/fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8",
+      "experimental/bench/gather-guard/gather-guard-fixture.patch": "719039a7125117950ad4b4fa1304f770fb4ca243a9c9b825dc4532ab63bd171d",
+      "prefill.patch": "0fa11a8cc3c32a1705c3fe9860fb05a20b6072558c93f7304ef31474d6e43214",
+      "prefill-fixture.patch": "1c4c6e6dfe52808d9496bd35b4c06f32b6c2ae3f74b5b602f55dcb244e448c54"
+    }
+  },
+  "binaries": {
+    "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+    "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+    "ggml-vulkan.dll": "98ef0cff7f6a93ca401750e2a8b53dc8089741218104cb6a40a603c086b37525",
+    "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+    "test-ops.exe": "4196d5ca3cde22338981b276995c802c359cc7c2c22306172d95c2f2885d338c"
+  },
+  "sha256": {
+    "timings.csv": "974e26c46b589aea18eb36e7137642426a59a6dc62bb8794cb4a49776dc0ccfb",
+    "checks.csv": "79d2998532257d576d8a56cd5b3ad34371f28cc20592ad192fa604b69abd9250",
+    "adlx.csv": "2d35ce9e4fc6633b7628decc01c7cddb393e6d4e5b894b8c13af76464459d52b",
+    "memory.csv": "ce49747c224e6fa227231e84fb40fa1c84b814e53ec58d21d04c00d344c6264b"
+  },
+  "runs": {
+    "test-01-bt0": {
+      "start": 1798698826.127722,
+      "end": 1798698828.1281545,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 5,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "0",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "1"
+      },
+      "dispatch": [
+        "4"
+      ],
+      "wide": []
+    },
+    "test-02-bt8": {
+      "start": 1798698857.4347167,
+      "end": 1798698859.3372686,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 8,
+      "adlx_in_window": 1,
+      "memory": 3,
+      "memory_in_window": 1,
+      "mode": "test",
+      "arm": "8",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "8"
+      },
+      "dispatch": [
+        "4"
+      ],
+      "wide": [
+        [
+          5,
+          8,
+          8192
+        ],
+        [
+          8,
+          8,
+          8193
+        ],
+        [
+          9,
+          8,
+          8193
+        ],
+        [
+          15,
+          8,
+          8193
+        ],
+        [
+          16,
+          8,
+          8192
+        ],
+        [
+          17,
+          8,
+          8193
+        ],
+        [
+          31,
+          8,
+          16385
+        ],
+        [
+          32,
+          8,
+          8193
+        ],
+        [
+          64,
+          8,
+          8193
+        ],
+        [
+          255,
+          8,
+          8193
+        ],
+        [
+          256,
+          8,
+          8192
+        ]
+      ]
+    },
+    "test-03-bt16": {
+      "start": 1798698883.0719028,
+      "end": 1798698885.3903663,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 5,
+      "adlx_in_window": 2,
+      "memory": 3,
+      "memory_in_window": 2,
+      "mode": "test",
+      "arm": "16",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "16"
+      },
+      "dispatch": [
+        "4"
+      ],
+      "wide": [
+        [
+          5,
+          16,
+          8192
+        ],
+        [
+          8,
+          16,
+          8193
+        ],
+        [
+          9,
+          16,
+          8193
+        ],
+        [
+          15,
+          16,
+          8193
+        ],
+        [
+          16,
+          16,
+          8192
+        ],
+        [
+          17,
+          16,
+          8193
+        ],
+        [
+          31,
+          16,
+          16385
+        ],
+        [
+          32,
+          16,
+          8193
+        ],
+        [
+          64,
+          16,
+          8193
+        ],
+        [
+          255,
+          16,
+          8193
+        ],
+        [
+          256,
+          16,
+          8192
+        ]
+      ]
+    },
+    "long-04-bt0": {
+      "start": 1798698911.9485157,
+      "end": 1798698918.4033434,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 7,
+      "adlx_in_window": 4,
+      "memory": 5,
+      "memory_in_window": 3,
+      "mode": "long",
+      "arm": "0",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "long"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "long-05-bt8": {
+      "start": 1798698939.1810427,
+      "end": 1798698945.3639622,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 7,
+      "adlx_in_window": 3,
+      "memory": 5,
+      "memory_in_window": 3,
+      "mode": "long",
+      "arm": "8",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "long",
+        "GGML_VK_INDEXER_PREFILL": "8"
+      },
+      "dispatch": [],
+      "wide": [
+        [
+          8,
+          8,
+          262144
+        ],
+        [
+          16,
+          8,
+          262144
+        ],
+        [
+          17,
+          8,
+          262144
+        ],
+        [
+          64,
+          8,
+          262144
+        ],
+        [
+          256,
+          8,
+          262144
+        ]
+      ]
+    },
+    "long-06-bt16": {
+      "start": 1798698968.824275,
+      "end": 1798698975.4640572,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 7,
+      "adlx_in_window": 4,
+      "memory": 5,
+      "memory_in_window": 3,
+      "mode": "long",
+      "arm": "16",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "HALO_GATHER_PREFILL": "long",
+        "GGML_VK_INDEXER_PREFILL": "16"
+      },
+      "dispatch": [],
+      "wide": [
+        [
+          8,
+          16,
+          262144
+        ],
+        [
+          16,
+          16,
+          262144
+        ],
+        [
+          17,
+          16,
+          262144
+        ],
+        [
+          64,
+          16,
+          262144
+        ],
+        [
+          256,
+          16,
+          262144
+        ]
+      ]
+    },
+    "perf-07-bt0": {
+      "start": 1798699001.8014326,
+      "end": 1798699021.8214395,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 10,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "0",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "perf-08-bt8": {
+      "start": 1798699043.0087886,
+      "end": 1798699063.1000848,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "8",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "8"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "perf-09-bt16": {
+      "start": 1798699084.6918132,
+      "end": 1798699105.0402746,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "16",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "16"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "perf-10-bt16": {
+      "start": 1798699124.2577107,
+      "end": 1798699144.4489684,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "16",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "16"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "perf-11-bt8": {
+      "start": 1798699163.4721303,
+      "end": 1798699183.6071684,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 11,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "8",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1",
+        "GGML_VK_INDEXER_PREFILL": "8"
+      },
+      "dispatch": [],
+      "wide": []
+    },
+    "perf-12-bt0": {
+      "start": 1798699205.3596609,
+      "end": 1798699225.5335028,
+      "other_gpu_entries": 9,
+      "rc": 0,
+      "overlap": 0,
+      "stale": 0,
+      "adlx": 13,
+      "adlx_in_window": 10,
+      "memory": 10,
+      "memory_in_window": 9,
+      "mode": "perf",
+      "arm": "0",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "HALO_GATHER_PROBES": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PREFILL": "1"
+      },
+      "dispatch": [],
+      "wide": []
+    }
+  },
+  "prefill_recorder": "54d567e28e0e098f2957d32691bd3decd0f8814808a565953430eba4e1981024",
+  "driver": "32.0.32031.5009",
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  }
+}

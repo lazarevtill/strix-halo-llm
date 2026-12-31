@@ -66,9 +66,15 @@ def charts():
     crossover = [[f"{n:,} pooled keys", float(a), float(b)] for (op, n, q), (a, b) in graphs.items()
                  if op == "cross" and q == 2]
     host = runpy.run_path(str(BENCH / "compact/verify.py"))["verify"]()
+    prefill = runpy.run_path(str(BENCH / "prefill/verify.py"))["results"]()
     compact = [[f"{n} active slot" + ("s" if n > 1 else ""), *host[4194304, 1, n, 131073, 131073, 4]]
                for n in (1, 2, 4)]
     return {
+        **{f"prefill-{keys}": dict(title=f"Prompt scoring at {keys:,} keys", unit="µs",
+                                    labels=["Separate", "Tile of 8"],
+                                    rows=[[f"{q} queries", float(round(a, 2)), float(round(b, 2))]
+                                          for (k, q), (a, b, _) in prefill.items() if k == keys and q > 4])
+           for keys in (32768, 262144)},
         "host-bookkeeping": dict(title="CPU work per cache step", unit="µs", labels=["Control", "Compact"], rows=compact),
         "tile-crossover": dict(title="Two queries on expanded keys", unit="µs", labels=["Eight positions", "Two positions"], rows=crossover),
         "direct-gather": dict(title="Gather and score two queries", unit="µs", labels=["Separate", "Fused"], rows=gather),

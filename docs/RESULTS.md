@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER charts grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -21,6 +21,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
+| Loading a large prompt | [Wide query batches](#prompt-scoring-at-larger-batch-sizes) in microseconds | Batch width, key count and cost at 256 queries |
 | CPU time preparing each cache step | [Compact bookkeeping](#cpu-work-per-cache-step) in microseconds | Active slots, resident rows and time spent outside the GPU |
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
 
@@ -168,7 +169,7 @@ The original graph writes a temporary table of expanded keys and reads it back. 
 
 The [direct gather records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) include 23 checks per arm and 80 graph timings. All 23 output fingerprints matched. The four performance passes had 40 in-window ADLX and 36 Windows memory samples. The first short correctness pair was repeated because one run fell between sensor readings. Only the complete pair appears in the dataset.
 
-**Use the [layout guard](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-guard) when building the server.** A row pitch or starting offset that splits a 24-byte block can change which bytes the shader reads. The guard keeps these layouts on the original path. All ten extra cases matched across three libraries and the guarded build matched the original 23 fingerprints. Several cases used the same query width, so a trace recorded once per width cannot identify which individual case took a shortcut. The timing table predates the guard.
+**Use the [layout guard](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather-guard) when building the server.** A row pitch or starting offset that splits a 24-byte block can change which bytes the shader reads. The guard keeps these layouts on the original path. All ten extra cases matched across three libraries and the guarded build matched the original 23 fingerprints. A separate three-way replay isolated the 188-byte pitch. Only the previous library fused it. The guarded library correctly kept the standard gather. The timing table predates the guard.
 
 ## When a smaller tile loses
 
@@ -183,6 +184,16 @@ A [separate experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/
 With two queries, the smaller tile cut time by 35.4% at 57,344 keys and 20.3% at 65,536. At 81,920 keys it took 10.7% longer. At that same size, three and four queries still benefited. The [140 crossover timings](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/gather) do not establish a single cutoff. All four passes had complete coverage with 76 in-window ADLX and 63 Windows samples. Nine other GPU applications were visible to the collector.
 
 The three GPU charts above use two passes per setting on a Windows Radeon 8060S. The control ran first and last, with the two candidate passes between them. Pooled keys count table entries. Queries count rows of work. Neither axis specifies a context length or a number of users. Check which path ran and measure complete requests before enabling a switch.
+
+## Prompt scoring at larger batch sizes
+
+At 262,144 pooled keys, a tile of eight cut scoring time by **65.4% for eight queries** and **34.1% for 64**. At 256 queries the saving fell to 2.6%. With 32,768 keys, the same 256-query operation took **57.7% longer**. Leave the wide path off unless a replay of your batch sizes shows an improvement.
+
+![With 32,768 keys an eight-query tile saved time through 64 queries. At 256 it cost 57.7% more.](assets/charts/prefill-32768.svg)
+
+![With 262,144 keys the time saving fell from 65.4% at eight queries to 2.6% at 256.](assets/charts/prefill-262144.svg)
+
+Each bar averages two runs of one graph. All three paths matched on 29 shapes. The [fixture and full table](../scripts/windows/halo-fair/experimental/bench/prefill/README.md) cover the 16-query tile, a four-query control, 131,072 keys and the sensor records. The results measure the gather and scoring operations. Check end-to-end prompt latency separately.
 
 ## CPU work per cache step
 
