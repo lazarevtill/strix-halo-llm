@@ -47,4 +47,38 @@ Measure planning time, fresh input tokens, first useful tool response and comple
 
 ## Reject incomplete work
 
+If a ticket asks for four facts, put the exact format after the shared files and the ticket. For example, ask the worker to return one line in this form.
+
+```text
+Replace each placeholder with its value and omit the angle brackets.
+<lowercase_identifier> <TEST_LABEL> <RETRY_LIMIT> <BUILD_ID>
+```
+
+Check the field count, order and values against that ticket's current revision. Keep expected answers outside the prompt.
+
+For tickets with a known answer, use the optional [field check](pi-fields.mjs). Prepare the checks from trusted facts before planning. Send only the task and the template. This variant uses the same imports, workers and host checks as the dispatcher above. Have `verifyResult` reject any permission, revision or tool mismatch.
+
+```js
+import { fieldTemplate, expectPiFields } from "./scripts/pi/pi-fields.mjs";
+
+async function dispatchChecked(tickets) {
+  if (tickets.length !== runs.length) throw new Error("Worker count changed");
+  const checks = tickets.map(t => expectPiFields(t.expected));
+  const jobs = tickets.map(({ scope, files, task }) => {
+    if (typeof task !== "string" || !task.trim()) throw new TypeError("Missing task");
+    return { scope, files, task: task + fieldTemplate };
+  });
+  const planned = await planPiJobs(scope, jobs, pythonExecutable);
+  await verifyDispatch(scope, tickets, planned);
+  return Promise.allSettled(planned.map(async (job, i) => {
+    const transcript = await runs[i](job);
+    const result = await verifyResult(tickets[i], transcript);
+    checks[i](transcript);
+    return result;
+  }));
+}
+```
+
+Each `expected` object needs a lowercase `identifier`, a case-sensitive `testLabel`, a `retryLimit` and a `buildId`. Use decimal strings to preserve leading zeros. The check requires a final assistant message with a normal stop and exactly four values separated by single spaces. It ignores thinking blocks and outer whitespace. A mismatch rejects that job. Run `node scripts/pi/pi-fields.test.mjs` for offline checks.
+
 An assistant can stop normally after omitting a requested field. Compare each value with the current files, including small edits near the start of a shared header. Verify the allowed tool sequence at execution time. If a task permits one read, block any repeat before it executes. Keep failures in the report and leave elapsed time out of the comparison when either group fails.

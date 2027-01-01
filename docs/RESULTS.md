@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -284,6 +284,16 @@ At 262,144 pooled keys, a tile of eight cut scoring time by **65.4% for eight qu
 
 Each bar averages two runs of one graph. All three paths matched on 29 shapes. The [fixture and full table](../scripts/windows/halo-fair/experimental/bench/prefill/README.md) cover the 16-query tile, a four-query control, 131,072 keys and the sensor records. The results measure the gather and scoring operations. Check end-to-end prompt latency separately.
 
+### Reuse a tile across 32 queries
+
+A different approach helped the 256-query case. One workgroup loads 64 keys and uses them for four groups of eight queries. This keeps the separate gather into F32 and cuts repeated loads in the scorer. At 262,144 keys the whole gather and score graph fell from **23.29 to 13.70 ms**. The reduction was 39.92% in the forward sweep and 42.37% in reverse.
+
+![With four spans the 256-query graph took less time at all three lengths. The 128-query control kept the original route.](assets/charts/spans.svg)
+
+The bars average two processes per setting. With 128 queries the ordinary scorer ran throughout and changed by less than 1% in each comparison. These are pooled keys and rows of one graph. Measure full request latency separately.
+
+To reproduce this path, follow the [four-span patch and dispatch checks](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/spans). Remove `GGML_VK_INDEXER_PREFILL` from the environment, even if set to zero. Compare `GGML_VK_INDEXER_SPANS=4` with the same build and both variables absent. Confirm dispatch in a separate run with tracing enabled.
+
 ## Selecting scores with independent histories
 
 Two queries can see the same rows of a cache or entirely different rows. When a 1,024-value tile has fewer than 512 eligible scores, the cutoff for its top 512 entries is already known. The shader skips the histogram rounds and keeps the original ordering for ties. Counting eligible values still takes time.
@@ -417,6 +427,14 @@ The chart uses paired ratios. Divide the time at 80 by the time at 16 for each p
 | Decode | 128 | 0.00% | 0.30% |
 
 The [fixture, checks and 1,056 timing pairs](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/compact-offsets) include 352 more pairs for input filling alone. Eight pairs share a process. The grouped decode results vary by less than 1% in either direction across alignments. The test excludes GPU work and server requests. Measure the whole request before changing a serving configuration.
+
+### Skip a copy of pool positions
+
+At one query per sequence, the CPU spent **25.98% less time filling inputs** with 80 inline marks. The old code copied the last position of every complete pool into a temporary array. The new code looks up that position only when a search needs it. At 16 marks the reduction was 25.88%. Each figure is the median reduction across 264 paired measurements.
+
+![Four contiguous sequences of 1,048,576 positions took 5,364.50 µs per fill with the copy and 3,360.60 µs reading in place.](assets/charts/pool-end.svg)
+
+The bars show median times from eight pairs per contiguous layout at limit 80. The [patch, fixture and all 1,056 pairs](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/pool-end) also cover shared, reordered and tied positions. At 256 total queries the median saving fell to 10.57% at limit 80 and 6.79% at 16. Of 528 wide pairs, 87 got slower. Run both orders on your layouts. This test excludes GPU work and request handling.
 
 ## When graph width changes
 

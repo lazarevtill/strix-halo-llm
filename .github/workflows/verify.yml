@@ -101,6 +101,7 @@ jobs:
       - name: Verify Pi session boundaries offline
         run: |
           node scripts/pi/pi-jobs.test.mjs
+          node scripts/pi/pi-fields.test.mjs
           node scripts/pi/pi-snapshots.test.mjs "$(python -c 'import sys; print(sys.executable)')"
       - name: Verify Windows release tooling and synthetic benchmark data offline
         run: |
@@ -118,6 +119,9 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/gather-guard/verify.py --base scripts/windows/halo-fair
           python scripts/windows/halo-fair/experimental/bench/compact/verify.py
           python scripts/windows/halo-fair/experimental/bench/compact-offsets/verify.py
+          python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/pool-end/verify.py
+          python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/spans/verify.py
+          python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/spans/check_dispatch.py --self-test
           python scripts/windows/halo-fair/experimental/bench/prefill/verify.py
           python scripts/windows/halo-fair/experimental/bench/topk-masked/verify.py
           python scripts/windows/halo-fair/experimental/bench/topk-register/verify.py --bench scripts/windows/halo-fair/experimental/bench

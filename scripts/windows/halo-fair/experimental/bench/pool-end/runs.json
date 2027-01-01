@@ -1,0 +1,135 @@
+{
+  "compiler": "MSVC 14.44.35207",
+  "fixture": {
+    "base.inc": "2d155e469bf2809f3569fa2878ae42c95df44d30e76798dacaa7160f5d3ea920",
+    "candidate.inc": "12592756dfc6af3a1bb90eabb2ae87589c703cd84a51c630d41d813bb76d77e4",
+    "shim.inc": "b04320b9f440ecaa1682c8dd5ffdca9461ac19a0a498d343450453bc25a7d21e",
+    "test.cpp": "46defcaee89242196e4234102b4e8a3b125d987bb6f854bf44fcb00ccff2d3d1"
+  },
+  "probe_sha256": "e85c8ce0a638d229311b1bf71c8fe6ae43145ccea9e3fbcb337be116c30165a4",
+  "collectors": {
+    "adlx_cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "adlx_exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "windows_ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "period_us": 2000000,
+  "windows_delay_us": 490000,
+  "runs": [
+    {
+      "mode": "check16",
+      "pass": "PASS,check,16,450",
+      "end_us": 18326480,
+      "adlx": {
+        "samples": 12,
+        "in_window": 10,
+        "first_us": 169424,
+        "last_us": 18272424,
+        "max_gap_us": 2016000,
+        "max_inside_gap_us": 2016000
+      },
+      "windows": {
+        "samples": 11,
+        "in_window": 9,
+        "first_us": 323424,
+        "last_us": 17305424,
+        "max_gap_us": 2205000,
+        "max_inside_gap_us": 2205000
+      }
+    },
+    {
+      "mode": "bench16",
+      "pass": "PASS,bench,16,66",
+      "end_us": 22382101,
+      "adlx": {
+        "samples": 14,
+        "in_window": 12,
+        "first_us": 170079,
+        "last_us": 22223079,
+        "max_gap_us": 2016000,
+        "max_inside_gap_us": 2011000
+      },
+      "windows": {
+        "samples": 13,
+        "in_window": 11,
+        "first_us": 259079,
+        "last_us": 21459079,
+        "max_gap_us": 2157000,
+        "max_inside_gap_us": 2157000
+      }
+    },
+    {
+      "mode": "check80",
+      "pass": "PASS,check,80,450",
+      "end_us": 17160934,
+      "adlx": {
+        "samples": 11,
+        "in_window": 9,
+        "first_us": 183836,
+        "last_us": 16227836,
+        "max_gap_us": 2014000,
+        "max_inside_gap_us": 2014000
+      },
+      "windows": {
+        "samples": 10,
+        "in_window": 9,
+        "first_us": 277836,
+        "last_us": 16862836,
+        "max_gap_us": 2129000,
+        "max_inside_gap_us": 2129000
+      }
+    },
+    {
+      "mode": "bench80",
+      "pass": "PASS,bench,80,66",
+      "end_us": 21289885,
+      "adlx": {
+        "samples": 14,
+        "in_window": 11,
+        "first_us": 216677,
+        "last_us": 20288677,
+        "max_gap_us": 2015000,
+        "max_inside_gap_us": 2015000
+      },
+      "windows": {
+        "samples": 12,
+        "in_window": 10,
+        "first_us": 209677,
+        "last_us": 19245677,
+        "max_gap_us": 2224000,
+        "max_inside_gap_us": 2224000
+      }
+    },
+    {
+      "mode": "check0",
+      "pass": "PASS,check,0,450",
+      "end_us": 19427971,
+      "adlx": {
+        "samples": 13,
+        "in_window": 10,
+        "first_us": 248155,
+        "last_us": 18320155,
+        "max_gap_us": 2016000,
+        "max_inside_gap_us": 2015000
+      },
+      "windows": {
+        "samples": 11,
+        "in_window": 10,
+        "first_us": 179155,
+        "last_us": 19244155,
+        "max_gap_us": 2224000,
+        "max_inside_gap_us": 2224000
+      }
+    }
+  ],
+  "sha256": {
+    "fixture.py": "06f5c4e1adbd29fd23b303696e2cdaed67c445a3dc0a0a116d302b12decab2ce",
+    "verify.py": "c0a065b0114c0653daa83f9957ad9158248b7cd3e54cb87a20e0db48d35a91e9",
+    "limit.patch": "f9fda502c738e5394bcd6f9b24113efd295893da174d69b3419cd741d8859e7c",
+    "pool-end.patch": "ad0924d03b1444eb471afccecaae512d1c4accacb540fc781a2f2ff9dabe9533",
+    "cases.inc": "33cf5c7a7527c12f9500b5ca180f704bdd9e9af98e23152b4c3b63e5992cb4a7",
+    "timings.csv": "2c7283fe5863577ad4c7762fb2c2b999df0f1efbcb05974b311475261347fb07",
+    "adlx.csv": "3720683e07464f688653c114c35c60cebb186f75896474a8b2f225182473f3fb",
+    "memory.csv": "24697a369b15dcc05522d130dc76e661644c62e15e1558df6ec0a477af490ad5",
+    "results.md": "7eb93123aac83e68b6614a10951cab465092465b92f4c51b8a21304c8405700e"
+  }
+}

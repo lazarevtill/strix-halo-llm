@@ -8,6 +8,8 @@ Read the operating rules before running commands. Check the installed binary hel
 
 - [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Measured comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
+- [Score 256 queries](https://strix.lazarev.cloud/RESULTS.html#reuse-a-tile-across-32-queries) - Compare Vulkan tile reuse with a 128-query control.
+- [Read pool ends in place](https://strix.lazarev.cloud/RESULTS.html#skip-a-copy-of-pool-positions) - Inspect 1,056 CPU input-fill pairs and the layouts that got slower.
 - [Group related workers](https://strix.lazarev.cloud/CACHE.html#group-related-workers-in-one-project) - Reuse exact file prefixes within one project.
 - [Two known revisions](https://strix.lazarev.cloud/CACHE.html#put-the-later-edit-first) - Use align_pair for a pair of modified snapshots.
 - [Four related revisions](https://strix.lazarev.cloud/CACHE.html#pair-four-related-revisions) - Use split_four when four file snapshots are ready. [Compare 204 windows](https://strix.lazarev.cloud/RESULTS.html#pairing-four-consecutive-revisions) across two Git histories.

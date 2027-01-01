@@ -176,6 +176,33 @@ def full_table_rows():
     return rows
 
 
+def pool_end_rows():
+    root = BENCH / "pool-end"
+    runpy.run_path(str(root / "verify.py"))["verify"](root, BENCH)
+    with (root / "timings.csv").open(encoding="utf-8") as src:
+        pairs = list(csv.DictReader(src))
+    rows = []
+    for n in (135094, 1048576):
+        for width in (1, 2, 4):
+            group = [p for p in pairs if p["limit"] == "80" and p["layout"] == "0"
+                     and int(p["n"]) == n and int(p["queries"]) == int(p["sequences"]) == width]
+            if len(group) != 8:
+                raise ValueError("Incomplete CPU input comparison")
+            times = [median(float(p[key]) for p in group) / 1000 for key in ("base_ns", "changed_ns")]
+            rows.append([f"{width} × {n:,} positions", *[round(t, 2) for t in times]])
+    return rows
+
+
+def span_rows():
+    root = BENCH / "spans"
+    pairs = runpy.run_path(str(root / "verify.py"))["verify"](root, BENCH)
+    rows = []
+    for p in pairs:
+        a, _, b, c, _, d = p["us"]
+        rows.append([f"{p['tokens']} queries · {p['keys']:,} keys", round((a + d) / 2, 2), round((b + c) / 2, 2)])
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -240,11 +267,13 @@ def charts():
                               labels=["Control", "Opt-in"], rows=packing),
         "masked-selection": dict(title="Select 512 of 262,144 scores", unit="µs",
                                  labels=["Original", "Mask check"], rows=masked),
+        "spans": dict(title="Reusing a Vulkan key tile", unit="µs", labels=["Original", "Four spans"], rows=span_rows()),
         **{f"prefill-{keys}": dict(title=f"Prompt scoring at {keys:,} keys", unit="µs",
                                     labels=["Separate", "Tile of 8"],
                                     rows=[[f"{q} queries", float(round(a, 2)), float(round(b, 2))]
                                           for (k, q), (a, b, _) in prefill.items() if k == keys and q > 4])
            for keys in (32768, 262144)},
+        "pool-end": dict(title="CPU input fill at limit 80", unit="µs", labels=["Copy", "Read in place"], rows=pool_end_rows()),
         "host-bookkeeping": dict(title="CPU work per cache step", unit="µs", labels=["Control", "Compact"], rows=compact),
         "inline-marks": dict(title="CPU time by batch and state", unit="% of 16", labels=["16 marks", "80 marks"], rows=marks),
         "tile-crossover": dict(title="Two queries on expanded keys", unit="µs", labels=["Eight positions", "Two positions"], rows=crossover),

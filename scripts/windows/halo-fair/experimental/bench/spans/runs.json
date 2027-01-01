@@ -1,0 +1,592 @@
+{
+  "parent": {
+    "revision": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+    "server": "24b42523aeb854b2fa127ee5ed95a3eb6cf95156",
+    "fixture": "6d4e28c96cb9112b9eec793361f1b12ea0cf6a4d",
+    "patches": {
+      "01-base.patch": "dc0535861762e408cafd9a4ab1fb83d67f16572a93e3a412c78e2bc7695be223",
+      "02-fair.patch": "18664f4c21da40cdb41e47e4e1ddf5570a7ee36c51a997cd524c0a0bba79babd",
+      "experimental/03-prefix.patch": "5ac5599939f63b066a84f10bf888b4d489607d66fc061b18121485cd80e369c9",
+      "experimental/04-vulkan.patch": "225088edcb788ef2ab8b08b5f4376bf1819706e64bf0a8c2b63ae80b5f178660",
+      "experimental/bench/gather/indexer.patch": "b735d055f9befbc361d2838b7af17a56024ad1f06642ddc36579dd438d37a967",
+      "experimental/bench/compact/compact.patch": "669db149ff1525f19648fc17ffa55a8ff9043acfe0ac436239f71d1689e24bdb",
+      "experimental/bench/gather-guard/gather-guard.patch": "f66470f03b847f5a3fd6345a666d42c469d88437a47a633813779f6a39f39783",
+      "experimental/bench/gather/fixture.patch": "5ed086d0776ec73bd9d58351dbf436b9af29d2d5029f712e84424c5bc9c508c8",
+      "experimental/bench/gather-guard/gather-guard-fixture.patch": "719039a7125117950ad4b4fa1304f770fb4ca243a9c9b825dc4532ab63bd171d",
+      "prefill.patch": "0fa11a8cc3c32a1705c3fe9860fb05a20b6072558c93f7304ef31474d6e43214",
+      "prefill-fixture.patch": "1c4c6e6dfe52808d9496bd35b4c06f32b6c2ae3f74b5b602f55dcb244e448c54"
+    }
+  },
+  "changes": {
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": [
+      "4c6b2930f14e013292f8ef8cd7215bb8b9bad1db02fe2210761a0b20002a8fcf",
+      "a25ea9739f457461dc6df82ba2913f7a1eed8d4cc94f98a6880fd5b7be6f1137"
+    ],
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": [
+      "591db1a377767267f23b4006992a6d314c2e85c50b3b283c0f904068a198a5a9",
+      "c422a3c704ba6657fdf1efee80796eec84e42b2e02ca7ffd4afb2c706fa29276"
+    ],
+    "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp": [
+      "d35717a68a4b3830a237bb0bae947abf9eb20d037f5a0c138bae3a98209aae13",
+      "de7e3d9d6687d753b3858a386d04a5a523af4d439f01237fac60bc804ee91177"
+    ],
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": [
+      "1d47bb84aa94f004206bed8c18965430e4edee672b05109bc9eb29f24f3659f1",
+      "ad52ec5adc458778c0f8f46c1cc0b35ccc39c906a6bda2f495b29d71c5e2b3ad"
+    ],
+    "tests/test-backend-ops/fusion.cpp": [
+      "0a0cf27c4ced1d09b8b5bce7b446ea51ba9a45a7ffc399f52920e8db0cca8028",
+      "0fbf6cffc41016a4bea3d766dba8f4c0e51cde0e91764ba6431078b27a6befdb"
+    ]
+  },
+  "build": {
+    "control": {
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-vulkan.dll": "98ef0cff7f6a93ca401750e2a8b53dc8089741218104cb6a40a603c086b37525",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "test-ops.exe": "b4ed73a37db4e943e2ece25cc5b3e343a00bebc87a2726942cd573746ce70f23"
+    },
+    "candidate": {
+      "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+      "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+      "ggml-vulkan.dll": "89f59afb20a84b8be28289250e065d5356ac182a370a03217271d5eae3f998d1",
+      "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+      "test-ops.exe": "b4ed73a37db4e943e2ece25cc5b3e343a00bebc87a2726942cd573746ce70f23"
+    },
+    "modules": {
+      "stock-fp32": {
+        "digest": "023873dcc338b66fc8cf7add9becf170419e192fd3819a9c83492225844c9e4d",
+        "disassembly": "ffc3dc13ea155504e6fe874b73203f4826220f2f4872ccb338fc450877fd269c",
+        "bytes": 26148,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      },
+      "fp32": {
+        "digest": "023873dcc338b66fc8cf7add9becf170419e192fd3819a9c83492225844c9e4d",
+        "disassembly": "ffc3dc13ea155504e6fe874b73203f4826220f2f4872ccb338fc450877fd269c",
+        "bytes": 26148,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      },
+      "stock-fp16": {
+        "digest": "e302b609f3a08c81d80b27c2f1ba44116646b8f0822a8e3c043d5475d78b8988",
+        "disassembly": "31461659a55f9f7d5cfc5de009ebe9cfa683c98c0723f77f8aa7f9f0aea45137",
+        "bytes": 27284,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      },
+      "fp16": {
+        "digest": "e302b609f3a08c81d80b27c2f1ba44116646b8f0822a8e3c043d5475d78b8988",
+        "disassembly": "31461659a55f9f7d5cfc5de009ebe9cfa683c98c0723f77f8aa7f9f0aea45137",
+        "bytes": 27284,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      },
+      "stock-bt1": {
+        "digest": "6e37e84579f46fe714daf6f5d83c8b91253c2e82be7a21102dbc2473264c9d7c",
+        "disassembly": "4575c74644d8bc94adaa6135b187b5433ba5a28bbd68d54f201c68a1e03826dc",
+        "bytes": 23480,
+        "barriers": 3,
+        "dots": 32,
+        "width": 64
+      },
+      "bt1": {
+        "digest": "6e37e84579f46fe714daf6f5d83c8b91253c2e82be7a21102dbc2473264c9d7c",
+        "disassembly": "4575c74644d8bc94adaa6135b187b5433ba5a28bbd68d54f201c68a1e03826dc",
+        "bytes": 23480,
+        "barriers": 3,
+        "dots": 32,
+        "width": 64
+      },
+      "stock-bt2": {
+        "digest": "702a5dd11a7ad0bd7f871774daf7fd625379000c110473682dd92fbc43a937ed",
+        "disassembly": "e48a1cad57ea812485daa5fd5a22c2f33e19d6a27a3d7ab470276bcf9d161919",
+        "bytes": 23516,
+        "barriers": 3,
+        "dots": 32,
+        "width": 128
+      },
+      "bt2": {
+        "digest": "702a5dd11a7ad0bd7f871774daf7fd625379000c110473682dd92fbc43a937ed",
+        "disassembly": "e48a1cad57ea812485daa5fd5a22c2f33e19d6a27a3d7ab470276bcf9d161919",
+        "bytes": 23516,
+        "barriers": 3,
+        "dots": 32,
+        "width": 128
+      },
+      "stock-bt4": {
+        "digest": "e29ad2c5c3dafa302bbb1982d6896c4654676c9884f28f5726d9bc105c3e1b06",
+        "disassembly": "083c7ccb4a868a1c9f303c7532d2afad37e43c76639c1af1b67a445c2ce0038d",
+        "bytes": 23532,
+        "barriers": 3,
+        "dots": 32,
+        "width": 256
+      },
+      "bt4": {
+        "digest": "e29ad2c5c3dafa302bbb1982d6896c4654676c9884f28f5726d9bc105c3e1b06",
+        "disassembly": "083c7ccb4a868a1c9f303c7532d2afad37e43c76639c1af1b67a445c2ce0038d",
+        "bytes": 23532,
+        "barriers": 3,
+        "dots": 32,
+        "width": 256
+      },
+      "spans2": {
+        "digest": "b4e91d02b38cf45aa3cea367f6822510a84968e8bb2a7dbc3d691217a9264ef5",
+        "disassembly": "efd114f63d0930adfaa731fa895286acc53c327181e000a9ae6e6607363ff94b",
+        "bytes": 27432,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      },
+      "spans4": {
+        "digest": "5fd933568f9546f9255673f022f5dea325c36c23a02f3aad066197a5d3d37ecd",
+        "disassembly": "8edacbba89d28912f21797ae7b899ac4b460685679b33427bddb1319967d47b8",
+        "bytes": 27432,
+        "barriers": 3,
+        "dots": 64,
+        "width": 256
+      }
+    },
+    "tools": {
+      "cl.exe": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+      "link.exe": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6",
+      "cmake.exe": "3a329667300846abc8dffccbdcb1c8c2d4a6cebe342d499181825205ea8c766c",
+      "vulkan-1.lib": "dd768491a91c365e3c487427915413e6c40b394f06357008d9d250556cf8c813",
+      "glslc.exe": "93898530ea4f2e809733ea8a839d09d4b947bd6e853c84670923ac4414f41eb3",
+      "spirv-val.exe": "556f42595acb5c144f94eb6c15f8e5b75b412bac7b326f828725b3368767afa7",
+      "spirv-dis.exe": "1848582c22f378a22c330cd8e4d9c97aeca1bd79c2b15a3a5e2eeb89dfa93d64"
+    }
+  },
+  "backend": "Windows Vulkan",
+  "driver": "32.0.32031.5009",
+  "interval_s": 2,
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "runs": {
+    "test-01-s0": {
+      "mode": "test",
+      "arm": 0,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "end_us": 2737796,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [
+        4
+      ],
+      "adlx": {
+        "total": 4,
+        "inside": 2,
+        "first_us": 145302,
+        "last_us": 2156302,
+        "max_gap_us": 2012000,
+        "max_inside_gap_us": 2011000
+      },
+      "memory": {
+        "total": 3,
+        "inside": 2,
+        "first_us": 318302,
+        "last_us": 2506302,
+        "max_gap_us": 2188000,
+        "max_inside_gap_us": 2188000,
+        "process_gpu_inside": 1
+      }
+    },
+    "test-02-s2": {
+      "mode": "test",
+      "arm": 2,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "GGML_VK_INDEXER_SPANS": "2"
+      },
+      "end_us": 2525483,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [
+        4
+      ],
+      "adlx": {
+        "total": 4,
+        "inside": 2,
+        "first_us": 172525,
+        "last_us": 2183525,
+        "max_gap_us": 2014000,
+        "max_inside_gap_us": 2011000
+      },
+      "memory": {
+        "total": 3,
+        "inside": 2,
+        "first_us": 259525,
+        "last_us": 2432525,
+        "max_gap_us": 2173000,
+        "max_inside_gap_us": 2173000,
+        "process_gpu_inside": 1
+      }
+    },
+    "test-03-s4": {
+      "mode": "test",
+      "arm": 4,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "GGML_VK_INDEXER_SPANS": "4"
+      },
+      "end_us": 2534450,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [
+        4
+      ],
+      "adlx": {
+        "total": 4,
+        "inside": 2,
+        "first_us": 192541,
+        "last_us": 2204541,
+        "max_gap_us": 2013000,
+        "max_inside_gap_us": 2012000
+      },
+      "memory": {
+        "total": 3,
+        "inside": 2,
+        "first_us": 362541,
+        "last_us": 2533541,
+        "max_gap_us": 2171000,
+        "max_inside_gap_us": 2171000,
+        "process_gpu_inside": 1
+      }
+    },
+    "long-04-s0": {
+      "mode": "long",
+      "arm": 0,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "long",
+        "GGML_VK_INDEXER_TRACE": "1"
+      },
+      "end_us": 6787093,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 6,
+        "inside": 4,
+        "first_us": 155635,
+        "last_us": 6168635,
+        "max_gap_us": 2013000,
+        "max_inside_gap_us": 2006000
+      },
+      "memory": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 291635,
+        "last_us": 4767635,
+        "max_gap_us": 2260000,
+        "max_inside_gap_us": 2260000,
+        "process_gpu_inside": 2
+      }
+    },
+    "long-05-s2": {
+      "mode": "long",
+      "arm": 2,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "long",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "GGML_VK_INDEXER_SPANS": "2"
+      },
+      "end_us": 6339481,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 6,
+        "inside": 4,
+        "first_us": 155051,
+        "last_us": 6166051,
+        "max_gap_us": 2012000,
+        "max_inside_gap_us": 2006000
+      },
+      "memory": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 251051,
+        "last_us": 4622051,
+        "max_gap_us": 2234000,
+        "max_inside_gap_us": 2234000,
+        "process_gpu_inside": 2
+      }
+    },
+    "long-06-s4": {
+      "mode": "long",
+      "arm": 4,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "long",
+        "GGML_VK_INDEXER_TRACE": "1",
+        "GGML_VK_INDEXER_SPANS": "4"
+      },
+      "end_us": 6638047,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 6,
+        "inside": 4,
+        "first_us": 186785,
+        "last_us": 6204785,
+        "max_gap_us": 2014000,
+        "max_inside_gap_us": 2011000
+      },
+      "memory": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 313785,
+        "last_us": 4793785,
+        "max_gap_us": 2288000,
+        "max_inside_gap_us": 2288000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-07-s0": {
+      "mode": "perf",
+      "arm": 0,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1"
+      },
+      "end_us": 5214380,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 173012,
+        "last_us": 4196012,
+        "max_gap_us": 2015000,
+        "max_inside_gap_us": 2015000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 226012,
+        "last_us": 4982012,
+        "max_gap_us": 2489000,
+        "max_inside_gap_us": 2489000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-08-s2": {
+      "mode": "perf",
+      "arm": 2,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_SPANS": "2"
+      },
+      "end_us": 5312410,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 156035,
+        "last_us": 4166035,
+        "max_gap_us": 2007000,
+        "max_inside_gap_us": 2007000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 200035,
+        "last_us": 4781035,
+        "max_gap_us": 2349000,
+        "max_inside_gap_us": 2349000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-09-s4": {
+      "mode": "perf",
+      "arm": 4,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_SPANS": "4"
+      },
+      "end_us": 5261674,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 172872,
+        "last_us": 4182872,
+        "max_gap_us": 2013000,
+        "max_inside_gap_us": 2005000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 200872,
+        "last_us": 4644872,
+        "max_gap_us": 2280000,
+        "max_inside_gap_us": 2280000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-10-s4": {
+      "mode": "perf",
+      "arm": 4,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_SPANS": "4"
+      },
+      "end_us": 5300942,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 169606,
+        "last_us": 4175606,
+        "max_gap_us": 2010000,
+        "max_inside_gap_us": 2005000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 149606,
+        "last_us": 4695606,
+        "max_gap_us": 2301000,
+        "max_inside_gap_us": 2301000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-11-s2": {
+      "mode": "perf",
+      "arm": 2,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1",
+        "GGML_VK_INDEXER_SPANS": "2"
+      },
+      "end_us": 5305026,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 170431,
+        "last_us": 4181431,
+        "max_gap_us": 2011000,
+        "max_inside_gap_us": 2008000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 180431,
+        "last_us": 4803431,
+        "max_gap_us": 2379000,
+        "max_inside_gap_us": 2379000,
+        "process_gpu_inside": 2
+      }
+    },
+    "perf-12-s0": {
+      "mode": "perf",
+      "arm": 0,
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_INDEXER_GATHER": "1",
+        "HALO_GATHER_PROBES": "1",
+        "HALO_GATHER_SPANS": "1"
+      },
+      "end_us": 5310512,
+      "rc": 0,
+      "stale": 0,
+      "other_names": 9,
+      "narrow": [],
+      "adlx": {
+        "total": 5,
+        "inside": 3,
+        "first_us": 156329,
+        "last_us": 4171329,
+        "max_gap_us": 2013000,
+        "max_inside_gap_us": 2013000
+      },
+      "memory": {
+        "total": 4,
+        "inside": 3,
+        "first_us": 276329,
+        "last_us": 5173329,
+        "max_gap_us": 2563000,
+        "max_inside_gap_us": 2563000,
+        "process_gpu_inside": 2
+      }
+    }
+  },
+  "sha256": {
+    "source.py": "04b0cf5db8b46b46ac7b140de3ae5f290f849972407ce9b029b673a0f32a54ca",
+    "verify.py": "6218216e6200cd4a71ca1d1b7e209479e8a2f86b3979ccd4aeb9e9ae44124ddf",
+    "check_dispatch.py": "6f152b802b2b38030b6eab70a91d8aab2316f7872bb3f3e349a628866b7dea58",
+    "lanes.py": "3cecf628d0de2654ec37a6ad79888cb5df5f301910f448fafc24e51fcc63b3cf",
+    "spans.patch": "8c60939ca36802bc15d25cad9484982c7a53c297a74afebfb11191a455f024f3",
+    "spans-fixture.patch": "bd306059d5c19f20f3766bec676206989f555dab56d1a4e7e5f0f169cbae657f",
+    "checks.csv": "1afec187ae86c4f0e58f2febce28a5bb7592810c7766d1cd44f0b8376b901bc9",
+    "timings.csv": "17c6e1b2d139f43a79c4bc12274abd45f7072d9024e1b92f36932beb7eecf10b",
+    "adlx.csv": "9ed94b5b840b8b9eedc3c137e7fe80b302609d8d89cb3abfef7c98c6d828b872",
+    "memory.csv": "479ff0983bc4064f0f0dde8f90b6cae7a625356c1e213ef0c029af7aa95e6eea",
+    "results.md": "4dd2316d29a482b11296a0ac5856dfafbafdae07874b09f9368e5b10a58942a7"
+  }
+}

@@ -1,0 +1,101 @@
+diff --git a/tests/test-backend-ops/fusion.cpp b/tests/test-backend-ops/fusion.cpp
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4437,6 +4437,8 @@
+     int mode; // 0 normal, 1 exact and scrambled, 2 shared FILL, 3 visible FILL, 4 visible GET_ROWS, 5 odd pitch
+     // 6 ID view, 7 pitched mask, 8 in-place FILL, 9 visible reshape, 10 shared GET_ROWS
+     // 11 three heads, 12 F32 source, 13 unit row stride, 14 partial tiles and masks
++    // 15 unequal per-head weights, pitched F16 mask with finite bias, fully masked and tail rows
++    // 16 F16 keys to force the original path
+     ggml_tensor * visible = nullptr;
+     ggml_tensor * result  = nullptr;
+ 
+@@ -4490,10 +4492,20 @@
+         ggml_tensor * packed = ggml_reshape_3d(ctx, g, 128, 1, keys);
+         ggml_tensor * dst = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, heads, nb);
+         const float scale = mode == 1 ? 0.125f : 1.0f / sqrtf(128.0f);
+-        ggml_tensor * w = mode == 8 ? ggml_fill_inplace(ctx, dst, scale) : ggml_fill(ctx, dst, scale);
+-        ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys + (mode == 7 ? 7 : 0), nb);
++        ggml_tensor * w;
++        if (mode == 15) {
++            ggml_tensor * weights = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 11, nb);
++            ggml_set_name(weights, "weights");
++            w = ggml_view_2d(ctx, weights, heads, nb, weights->nb[1], 0);
++        } else {
++            w = mode == 8 ? ggml_fill_inplace(ctx, dst, scale) : ggml_fill(ctx, dst, scale);
++        }
++        if (mode == 16) {
++            packed = ggml_cast(ctx, packed, GGML_TYPE_F16);
++        }
++        ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, keys + (mode == 7 || mode == 15 ? 7 : 0), nb);
+         ggml_set_name(m, "mask");
+-        if (mode == 7) {
++        if (mode == 7 || mode == 15) {
+             m = ggml_view_2d(ctx, m, keys, nb, m->nb[1], 0);
+         }
+         result = ggml_lightning_indexer(ctx, q, packed, w, m);
+@@ -4561,8 +4573,27 @@
+                     }
+                 }
+                 ggml_backend_tensor_set(t, ids.data(), 0, ggml_nbytes(t));
++            } else if (strcmp(t->name, "weights") == 0) {
++                std::vector<float> values(ggml_nelements(t), 4.0f);
++                for (int64_t u = 0; u < nb; ++u) {
++                    for (int64_t j = 0; j < 4; ++j) {
++                        values[u*11 + j] = (1 + ((u*5 + j*3) % 13)) / 64.0f;
++                    }
++                }
++                ggml_backend_tensor_set(t, values.data(), 0, ggml_nbytes(t));
+             } else if (strcmp(t->name, "mask") == 0) {
+                 std::vector<ggml_fp16_t> m(ggml_nelements(t));
++                if (mode == 15) {
++                    for (int64_t u = 0; u < nb; ++u) {
++                        for (int64_t j = 0; j < keys + 7; ++j) {
++                            const bool live = (u != 31 && u != 255 && j < keys - (nb - 1 - u)/4 && (j + u) % 19 != 1);
++                            const float bias = (int((j + 3*u) % 9) - 4) / 32.0f;
++                            m[u*(keys + 7) + j] = ggml_fp32_to_fp16(j >= keys ? 7.0f : live ? bias : -INFINITY);
++                        }
++                    }
++                    ggml_backend_tensor_set(t, m.data(), 0, ggml_nbytes(t));
++                    continue;
++                }
+                 for (int64_t i = 0; i < ggml_nelements(t); ++i) {
+                     const bool dead = i % 19 == 1 || (mode == 1 && i / keys == 2) ||
+                                       (mode == 14 && (i / keys == nb - 1 || (i % keys) > keys / 2 + (i / keys)));
+@@ -4577,6 +4608,36 @@
+ };
+ 
+ static void add_gather_cases(std::vector<std::unique_ptr<test_case>> & cases, bool perf) {
++    if (const char * profile = std::getenv("HALO_GATHER_SPANS")) {
++        if (strcmp(profile, "1") == 0) {
++            if (perf) {
++                for (int64_t keys : {32768, 131072, 262144}) {
++                    cases.emplace_back(new test_indexer_gather(keys, 256, 0));
++                }
++                // Ordinary scorer control to expose drift.
++                cases.emplace_back(new test_indexer_gather(131072, 128, 0));
++            } else {
++                cases.emplace_back(new test_indexer_gather(8192, 4, 0));
++                cases.emplace_back(new test_indexer_gather(8192, 128, 0));
++                cases.emplace_back(new test_indexer_gather(8192, 255, 14));
++                cases.emplace_back(new test_indexer_gather(8192, 257, 14));
++                cases.emplace_back(new test_indexer_gather(8191, 256, 0));
++                cases.emplace_back(new test_indexer_gather(8194, 256, 11));
++                cases.emplace_back(new test_indexer_gather(8257, 256, 16));
++                cases.emplace_back(new test_indexer_gather(8192, 256, 0));
++                cases.emplace_back(new test_indexer_gather(8193, 256, 15));
++                cases.emplace_back(new test_indexer_gather(8255, 256, 1));
++                cases.emplace_back(new test_indexer_gather(32768, 256, 14));
++            }
++            return;
++        }
++        if (strcmp(profile, "long") == 0 && !perf) {
++            cases.emplace_back(new test_indexer_gather(131072, 256, 0));
++            cases.emplace_back(new test_indexer_gather(262144, 256, 0));
++            return;
++        }
++        GGML_ABORT("Unsupported span test profile");
++    }
+     if (const char * profile = std::getenv("HALO_GATHER_PREFILL")) {
+         if (strcmp(profile, "1") == 0) {
+             if (perf) {

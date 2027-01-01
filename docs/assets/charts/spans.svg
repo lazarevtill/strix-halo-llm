@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="418" viewBox="0 0 448 418" role="img" aria-labelledby="t d">
+<title id="t">Reusing a Vulkan key tile (µs)</title>
+<desc id="d">Original versus Four spans. 256 queries · 32,768 keys 1,914.87 vs 1,698.88. 256 queries · 131,072 keys 11,666.73 vs 6,904.41. 256 queries · 262,144 keys 23,288.13 vs 13,701.8. 128 queries · 131,072 keys 6,158.93 vs 6,140.59.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Reusing a Vulkan key tile</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Four spans</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">256 queries · 32,768 keys</text>
+<text x="432" y="92" text-anchor="end">11.3% less</text>
+<rect x="16" y="102" width="24.668" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">1,914.87</text>
+<rect x="16" y="123" width="21.885" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">1,698.88</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">256 queries · 131,072 keys</text>
+<text x="432" y="176" text-anchor="end">40.8% less</text>
+<rect x="16" y="186" width="150.292" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">11,666.73</text>
+<rect x="16" y="207" width="88.943" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">6,904.41</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">256 queries · 262,144 keys</text>
+<text x="432" y="260" text-anchor="end">41.2% less</text>
+<rect x="16" y="270" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">23,288.13</text>
+<rect x="16" y="291" width="176.508" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">13,701.80</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">128 queries · 131,072 keys</text>
+<text x="432" y="344" text-anchor="end">0.3% less</text>
+<rect x="16" y="354" width="79.340" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">6,158.93</text>
+<rect x="16" y="375" width="79.104" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">6,140.59</text>
+</g>
+</svg>

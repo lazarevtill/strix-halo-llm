@@ -1,0 +1,48 @@
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -342,9 +342,16 @@
+ 
++static uint32_t kpool_compact_limit() {
++    static const uint32_t limit = [] {
++        const char * value = std::getenv("GGML_KPOOL_COMPACT");
++        if (value && std::strcmp(value, "80") == 0) {
++            return 80u;
++        }
++        return value && std::strcmp(value, "1") == 0 ? 16u : 0u;
++    }();
++    return limit;
++}
++
+ static bool kpool_compact_enabled() {
+-    static const bool enabled = [] {
+-        const char * value = std::getenv("GGML_KPOOL_COMPACT");
+-        return value && std::strcmp(value, "1") == 0;
+-    }();
+-    return enabled;
++    return kpool_compact_limit() != 0;
+ }
+ 
+@@ -762,5 +769,7 @@
+         st.generation = 1;
+     }
+-    st.compact = kpool_compact_enabled();
++    const uint32_t limit = kpool_compact_limit();
++    GGML_ASSERT(limit <= st.marks.size());
++    st.compact = limit != 0;
+     auto dense = [&] {
+         st.is_new.resize(lay.n_pool_real, 0);
+@@ -785,10 +794,12 @@
+                 }
+             }
+-            if (st.n_new < st.marks.size()) {
++            if (st.n_new < limit) {
+                 st.marks[st.n_new++] = {pool_start[s] + (uint32_t) k, rep};
+                 return;
+             }
+             dense();
+-            for (const auto & m : st.marks) {
++            // Only the active prefix is initialized for this generation.
++            for (uint32_t i = 0; i < st.n_new; ++i) {
++                const auto & m = st.marks[i];
+                 st.rep_gen[m.rep] = st.is_new[m.pool] = st.generation;
+             }

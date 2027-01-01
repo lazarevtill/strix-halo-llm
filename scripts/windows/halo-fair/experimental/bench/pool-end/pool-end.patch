@@ -1,0 +1,54 @@
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -990,6 +990,5 @@
+     // pools are laid out per sequence
+     std::vector<uint32_t>  seq_pool_start(LLAMA_MAX_SEQ, 0);
+-    std::vector<llama_pos> pool_end;
+-    pool_end.reserve(n_pool);
++    uint32_t n_pool_real = 0;
+ 
+     int32_t * pcell = (int32_t *) pool_cells->data;
+@@ -1022,5 +1021,5 @@
+     for (llama_seq_id s = 0; s < LLAMA_MAX_SEQ; ++s) {
+         const auto & sq = lay.seqs[s];
+-        seq_pool_start[s] = (uint32_t) pool_end.size();
++        seq_pool_start[s] = n_pool_real;
+         if (st.compact && !scan_reps && !seq_in_ub[s] &&
+             (i_new == n_new || st.marks[i_new].pool >= ip_all + sq.pools.size())) {
+@@ -1060,5 +1059,5 @@
+             }
+ 
+-            const uint32_t ip = (uint32_t) pool_end.size();
++            const uint32_t ip = n_pool_real++;
+             GGML_ASSERT(ip + 1 < n_pool);
+ 
+@@ -1068,9 +1067,8 @@
+             }
+ 
+-            pool_end.push_back(sq.cells[j + kpool - 1].first);
+         }
+     }
+     GGML_ASSERT(i_new == n_new);
+-    GGML_ASSERT(ip_all == st.n_pool_real && pool_end.size() == st.n_pool_ub);
++    GGML_ASSERT(ip_all == st.n_pool_real && n_pool_real == st.n_pool_ub);
+ 
+     // Padded entries re-pool cells whose pooled slot is never read: only the reps of complete pools are read.
+@@ -1091,5 +1089,4 @@
+     }
+ 
+-    const uint32_t n_pool_real = (uint32_t) pool_end.size();
+     for (uint32_t ip = n_pool_real; ip < n_pool; ++ip) {
+         pcell[ip] = (int32_t) dummy_cell; // pool_cells always addresses the K storage
+@@ -1113,7 +1110,9 @@
+ 
+             const uint32_t p0 = seq_pool_start[s];
+-            const uint32_t p1 = p0 + (uint32_t) lay.seqs[s].pools.size();
+-            const uint32_t nv = by_order ? std::min(p1 - p0, (uint32_t) ((rank[i] + 1)/kpool)) :
+-                (uint32_t) (std::upper_bound(pool_end.begin() + p0, pool_end.begin() + p1, p) - (pool_end.begin() + p0));
++            const auto & sq = lay.seqs[s];
++            // The last positions of complete pools are already sorted in this sequence's layout.
++            const uint32_t nv = by_order ? std::min((uint32_t) sq.pools.size(), (uint32_t) ((rank[i] + 1)/kpool)) :
++                (uint32_t) (std::upper_bound(sq.pools.begin(), sq.pools.end(), p,
++                        [&](llama_pos pos, uint32_t j) { return pos < sq.cells[j + kpool - 1].first; }) - sq.pools.begin());
+             std::fill(row + p0, row + p0 + nv, keep);
+ 

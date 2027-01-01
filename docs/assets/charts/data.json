@@ -164,6 +164,36 @@
       ]
     ]
   },
+  "spans": {
+    "title": "Reusing a Vulkan key tile",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Four spans"
+    ],
+    "rows": [
+      [
+        "256 queries · 32,768 keys",
+        1914.87,
+        1698.88
+      ],
+      [
+        "256 queries · 131,072 keys",
+        11666.73,
+        6904.41
+      ],
+      [
+        "256 queries · 262,144 keys",
+        23288.13,
+        13701.8
+      ],
+      [
+        "128 queries · 131,072 keys",
+        6158.93,
+        6140.59
+      ]
+    ]
+  },
   "prefill-32768": {
     "title": "Prompt scoring at 32,768 keys",
     "unit": "µs",
@@ -231,6 +261,46 @@
         "256 queries",
         22647.62,
         22053.88
+      ]
+    ]
+  },
+  "pool-end": {
+    "title": "CPU input fill at limit 80",
+    "unit": "µs",
+    "labels": [
+      "Copy",
+      "Read in place"
+    ],
+    "rows": [
+      [
+        "1 × 135,094 positions",
+        116.14,
+        87.7
+      ],
+      [
+        "2 × 135,094 positions",
+        228.62,
+        174.47
+      ],
+      [
+        "4 × 135,094 positions",
+        466.7,
+        344.6
+      ],
+      [
+        "1 × 1,048,576 positions",
+        1368.0,
+        845.05
+      ],
+      [
+        "2 × 1,048,576 positions",
+        2843.35,
+        1762.65
+      ],
+      [
+        "4 × 1,048,576 positions",
+        5364.5,
+        3360.6
       ]
     ]
   },

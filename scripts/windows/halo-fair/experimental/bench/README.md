@@ -64,15 +64,17 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 
 ## Pooled key experiments
 
-| Start from | Change to test | Result for two queries at 262,144 keys |
+| Start from | Change to test | Measured effect |
 | --- | --- | --- |
 | Packed Q5_1 rows | [Gather and score directly](gather/README.md) | 1,750.650 → 267.965 µs for the graph |
 | Three or four queries | [Reuse a key across four scoring heads](gather-heads/README.md) | 6.45% to 9.88% less graph time across both orders. Check two queries separately. |
 | Mixed query counts | [Keep the original loop for two queries](gather-heads-34/README.md) | All eight eligible layouts improved in both orders. Six controls kept the same route. |
 | Full table with shared and separate histories | [Check 4,194,304 backing rows](gather-full-table/README.md) | Includes 45 comparisons. At 135,168 cells per lane, three and four shared queries improved in both orders. Two shared queries varied. |
 | Shared physical rows | [Check row IDs on every replay](gather-reuse/README.md) | Three balanced graphs saved 10.77% to 17.59% on smaller tables. Both guards exclude 4,194,304 backing rows. |
+| 256 prompt queries | [Reuse one F32 key tile](spans/README.md) | At 262,144 keys four spans cut the full graph time by 39.92% to 42.37%. |
+| CPU input preparation | [Read pool ends in place](pool-end/README.md) | With one query per sequence the CPU fill took about 26% less time. Short wide cases varied. |
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |
 
-The two rows time different work. Compare each candidate only with its own control. The patch sets are alternatives on top of the four base patches. Each directory has a standalone `verify.py`, a build recipe, raw data and telemetry.
+Each row measures a different operation or shape. Compare each candidate only with its own control. Follow each directory's patch order and prerequisites. Each directory has a standalone `verify.py`, a build recipe, raw data and telemetry.
 
 The [crossover sweep](gather/README.md) adds 140 timings on already expanded keys. The [layout checks](gather-guard/README.md) test whole-block addressing and fallback across three libraries. Include the guard in a server build. The [pooled decode test](pooled-decode/README.md) follows the selected rows through attention. Its 44 timings compare balanced and uneven histories. The separate [wide prompt experiment](prefill/README.md) compares eight and sixteen queries per tile in 108 timings. At the largest batch it can slow down scoring. The [masked top-k experiment](topk-masked/README.md) checks what happens after scoring. It helped separate visibility ranges and cost time on dense rows. The [CPU comparison](compact/README.md) covers 96 paired samples across 12 cache layouts without running a GPU workload. See the [seven-patch recipe](../README.md#build-the-guarded-gather-and-cpu-changes) to combine the guarded shader with the host change.

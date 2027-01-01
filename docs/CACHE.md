@@ -147,7 +147,7 @@ assert len(prompts) == 4 and all(f"version = {i}" in p for i, p in enumerate(pro
 
 Send each prompt to its original worker. The helper keeps whole-file grouping unless a pairing strictly reduces distinct prefix bytes. It can reorder files but never substitutes a previous edit or reuses an answer. It keeps no state between calls.
 
-For Pi, [plan two to four independent jobs](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/pi/SNAPSHOTS.md) before calling the workers. The dispatcher verifies that each file still belongs to its original job. It leaves tools, transcripts and follow-up requests to Pi.
+For Pi, [plan two to four independent jobs](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/pi/SNAPSHOTS.md) before calling the workers. The dispatcher verifies that each file still belongs to its original job. It leaves tools, transcripts and follow-up requests to Pi. For a structured reply, [give the exact field order](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/pi/SNAPSHOTS.md#reject-incomplete-work) and check each answer against the right revision.
 
 The extra comparisons cost CPU time. Across [204 groups of four revisions](RESULTS.md#pairing-four-consecutive-revisions), 143 tied. Avoid delaying an independent request to wait for a fourth job. Measure first-token time and verify the answer against the current edit.
 
