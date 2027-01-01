@@ -6,6 +6,7 @@ Read the operating rules before running commands. Check the installed binary hel
 
 ## Choose a format
 
+- [Time spent planning Pi jobs](https://strix.lazarev.cloud/RESULTS.html#time-spent-planning-pi-jobs) - File planning in Node.js and Python with 240 matched comparisons and a replay script.
 - [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Measured comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
 - [Score 256 queries](https://strix.lazarev.cloud/RESULTS.html#reuse-a-tile-across-32-queries) - Compare Vulkan tile reuse with a 128-query control.

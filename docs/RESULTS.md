@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -18,6 +18,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | What you want to improve | Measurement | What to check next |
 | --- | --- | --- |
 | A wide graph following a narrow one | [Vulkan submission counts and times](#when-graph-width-changes) | Time both graphs including the return to narrow work |
+| Dispatch delay before the first call | [Pi planning time](#time-spent-planning-pi-jobs) | Confirm the pairing and time complete jobs |
 | Repeated edits in one workspace | [Unmatched text across two Git histories](#file-order-across-edits) | Response time and correct current files |
 | Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
@@ -32,6 +33,26 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | Compiling a shader for first use | [Compiler and pipeline work](#reuse-shader-compiler-output) in milliseconds | End-to-end startup and later calls |
 
 Run `python scripts/benchmark_charts.py --check` to compare the charts with the saved inputs and repeat the offline four-worker test. The [raw Vulkan records](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) include the slower prototypes and monitoring data.
+
+## Time spent planning Pi jobs
+
+**For two workers reading 116 scripts, median planning time fell from 71.48 ms to 2.55 ms.** The dispatcher now orders each pair in the Node.js process that already holds the files. This saves starting Python and sending the complete snapshots through a pipe. It also puts the ordering work on the Node.js event loop.
+
+![Pi planning on one CPU host. The Python and Node.js medians are 48.98 and 0.06 ms for one file, 71.48 and 2.55 ms for 116 scripts, and 101.76 and 6.39 ms after editing every script.](assets/charts/pi-planning.svg)
+
+| Files per worker | Jobs | Combined bytes | Python median | Node.js median |
+| --- | ---: | ---: | ---: | ---: |
+| One changed module | 2 | 7,357 | 48.98 ms | 0.06 ms |
+| Pi folder | 2 | 81,141 | 50.77 ms | 0.19 ms |
+| All 116 scripts | 2 | 1,738,581 | 71.48 ms | 2.55 ms |
+| All 116 with different endings | 2 | 1,742,794 | 101.76 ms | 6.39 ms |
+| Two folders, 10 files each | 4 | 162,362 | 60.41 ms | 0.32 ms |
+
+**Use the four-job shortcut only when the two pairs are known.** The last row compares automatic grouping against planning two existing pairs separately. Both produced the same records in this test. For an arbitrary set of three or four jobs, keep the full planner so it can compare the available groupings.
+
+Each median covers 48 measurements on one Windows host with Node.js 26.12.1 and Python 3.12. The two runs split launch order evenly. Timing starts with the files in memory and ends when the planner returns. The check verifies the exact serialized bytes for every worker outside the clock. File reads, API calls and generation are outside the measurement. One earlier run overlapped unrelated traffic and is excluded. One accepted run had an extra sample after the process exited. Both accepted runs passed a separate check of the samples inside the process lifetime.
+
+[Repeat the file-only test](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/pi/SNAPSHOTS.md#repeat-the-planning-test) or inspect the [240 paired timings](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/pi/planning.csv). For a real coding task, also time the first useful tool result and the last correct answer.
 
 ## Four workers with different files
 

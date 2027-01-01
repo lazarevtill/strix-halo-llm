@@ -90,3 +90,17 @@ async function dispatchChecked(tickets) {
 Each `expected` object needs a lowercase `identifier`, a case-sensitive `testLabel`, a `retryLimit` and a `buildId`. Use decimal strings to preserve leading zeros. The check requires a final assistant message with a normal stop and exactly four values separated by single spaces. It ignores thinking blocks and outer whitespace. A mismatch rejects that job. Run `node scripts/pi/pi-fields.test.mjs` for offline checks.
 
 An assistant can stop normally after omitting a requested field. Compare each value with the current files, including small edits near the start of a shared header. Verify the allowed tool sequence at execution time. If a task permits one read, block any repeat before it executes. Keep failures in the report and leave elapsed time out of the comparison when either group fails.
+
+## Repeat the planning test
+
+Use a trusted full checkout of the [public guide repository](https://github.com/lazarevtill/strix-halo-llm) with both revisions available. The commands below use Git Bash or another POSIX shell. Choose two unused paths in the parent directory. No service, client profile or API key is needed.
+
+```sh
+git -c core.autocrlf=false worktree add --detach ../pi-before 482cc3e650f91559f999a11e04a7abe0574bf862
+git -c core.autocrlf=false worktree add --detach ../pi-after 6c82a4465147ff1e4caf7250bfd204b8ccf7e6b8
+node scripts/pi/replay-planning.mjs "$(python -c 'import sys; print(sys.executable)')" ../pi-before/scripts ../pi-after/scripts
+```
+
+The replay checks the UTF-8 contents of the two script trees before loading their planners. Keep the worktrees clean. It warms up each input once, times 24 pairs per input and compares the bytes returned to each worker. Run it twice to match the [timing file](planning.csv), which adds a run number. A `first` value of 0 means the Python path ran first. A value of 1 means Node.js ran first.
+
+The first three inputs use consecutive revisions of a module, the Pi folder and the complete set of 116 script and guide files. One stress case adds a different ending to every file. The final case puts the two Pi versions under two directory names. It compares finding all four jobs’ groups with a caller that already knows the pairs. The timing excludes file reads, verification and network calls. Check the Node.js event loop separately if the dispatcher also serves requests.

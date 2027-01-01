@@ -223,6 +223,28 @@ def span_rows():
     return rows
 
 
+def planning_rows():
+    labels = {"module": "One file", "package": "Pi package", "scripts": "116 scripts",
+              "every-file-edit": "Every script edited", "two-folders": "Four jobs in two folders"}
+    with (SCRIPTS / "pi/planning.csv").open(encoding="utf-8") as f:
+        times = list(csv.DictReader(f))
+    if len(times) != 240 or {r["run"] for r in times} != {"1", "2"}:
+        raise ValueError("Expected two complete planning runs")
+    rows = []
+    for name, label in labels.items():
+        samples = [r for r in times if r["input"] == name]
+        for run in ("1", "2"):
+            group = [r for r in samples if r["run"] == run]
+            if (sorted(int(v["round"]) for v in group) != list(range(24))
+                    or sorted(v["first"] for v in group) != ["0"] * 12 + ["1"] * 12):
+                raise ValueError(f"Incomplete order reversal for {name}")
+        values = [[Decimal(r[k]) for r in samples] for k in ("python_ms", "node_ms")]
+        if not all(t.is_finite() and t > 0 for series in values for t in series):
+            raise ValueError(f"Invalid planner duration for {name}")
+        rows.append([label, *(float(round(median(v), 2)) for v in values)])
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -279,6 +301,8 @@ def charts():
     compact = [[f"{n} active slot" + ("s" if n > 1 else ""), *host[4194304, 1, n, 131073, 131073, 4]]
                for n in (1, 2, 4)]
     return {
+        "pi-planning": dict(title="Pi snapshot planning", unit="ms",
+                            labels=["Python helper", "Node.js"], rows=planning_rows()),
         "pooled-long": dict(title="One million cache cells", unit="µs",
                             labels=["Control", "Gather build"], rows=long_graph),
         "pooled-short": dict(title="About 33K cache cells", unit="µs",

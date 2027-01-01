@@ -1,4 +1,39 @@
 {
+  "pi-planning": {
+    "title": "Pi snapshot planning",
+    "unit": "ms",
+    "labels": [
+      "Python helper",
+      "Node.js"
+    ],
+    "rows": [
+      [
+        "One file",
+        48.98,
+        0.06
+      ],
+      [
+        "Pi package",
+        50.77,
+        0.19
+      ],
+      [
+        "116 scripts",
+        71.48,
+        2.55
+      ],
+      [
+        "Every script edited",
+        101.76,
+        6.39
+      ],
+      [
+        "Four jobs in two folders",
+        60.41,
+        0.32
+      ]
+    ]
+  },
   "pooled-long": {
     "title": "One million cache cells",
     "unit": "µs",
