@@ -1117,6 +1117,33 @@
     "url": "/RESULTS.html#reuse-shader-compiler-output",
     "direction": "lower"
   },
+  "checkpoint-gaps": {
+    "title": "Total gap on return",
+    "unit": "positions",
+    "labels": [
+      "Original",
+      "Spread"
+    ],
+    "rows": [
+      [
+        "4 checkpoints",
+        28195520,
+        5721092
+      ],
+      [
+        "8 checkpoints",
+        11880528,
+        2371000
+      ],
+      [
+        "32 checkpoints",
+        5262576,
+        11160
+      ]
+    ],
+    "url": "/RESULTS.html#returning-from-a-side-branch",
+    "direction": "lower"
+  },
   "helper-batches": {
     "title": "Rows before the helper can reply",
     "unit": "rows",

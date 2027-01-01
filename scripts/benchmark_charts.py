@@ -17,6 +17,13 @@ BENCH = SCRIPTS / "windows/halo-fair/experimental/bench"
 OUT = SCRIPTS.parent / "docs/assets/charts"
 
 
+def checkpoint_rows():
+    folder = BENCH / "scheduler/checkpoints"
+    summary = runpy.run_path(str(folder / "replay.py"))["summarize"](folder / "branches.csv")
+    return [[f"{cap} checkpoints", summary[cap, "stock"][3], summary[cap, "spread"][3]]
+            for cap in (4, 8, 32)]
+
+
 def helper_batches():
     """Read the helper and cumulative backfill counts checked by the CPU fixture."""
     source = (BENCH / "scheduler/policy.cpp.in").read_text(encoding="utf-8")
@@ -389,6 +396,8 @@ def charts():
         "rope-phase": dict(title="Error at position 1,048,000", unit="RMS %",
                            labels=["Rounding", "Next change"], rows=phase_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
+        "checkpoint-gaps": dict(title="Total gap on return", unit="positions",
+                                labels=["Original", "Spread"], rows=checkpoint_rows()),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),
         "file-prefixes": dict(title="Distinct file prefixes", unit="bytes", labels=["By name", "Grouped"], rows=list(file_cases())),
@@ -433,7 +442,7 @@ def svg(title, unit, labels, rows):
                   f'<text x="432" y="{y}" text-anchor="end">{escape(delta)}</text>']
         for j, val in enumerate((a, b)):
             top = y + 10 + j * 21
-            value = f"{val:,}" if unit in ("bytes", "rows") else f"{val:,.2f}"
+            value = f"{val:,}" if unit in ("bytes", "rows", "positions") else f"{val:,.2f}"
             parts += [f'<rect x="16" y="{top}" width="{300 * val / limit:.3f}" height="11" fill="{colors[j]}"/>',
                       f'<text x="432" y="{top + 11}" text-anchor="end">{value}</text>']
     return "\n".join(parts + ["</g>", "</svg>", ""])

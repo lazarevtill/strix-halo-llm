@@ -168,6 +168,24 @@ python scripts/replay_snapshots.py guide .
 python scripts/replay_snapshots.py upstream /path/to/llama.cpp
 ```
 
+## Returning from a side branch
+
+A reviewer reads a long side branch. When the parent resumes, the server needs a checkpoint at or before the shared prefix. The **gap** is the distance from that checkpoint to the return point. With no checkpoint, the entire prefix counts as a gap.
+
+**Keep the original policy for comparison.** At a four-entry limit, spreading out older checkpoints cut the total gap by 79.7%. It also lost up to 122,880 positions on a short branch. Run a mix of short detours and long reviews before changing the policy.
+
+![Across 576 branches per limit, the four-entry total fell from 28.2 million to 5.7 million positions. Larger lists also reduced the total.](assets/charts/checkpoint-gaps.svg)
+
+| Capacity | Forward better / worse | Spread better / worse | No checkpoint, original → spread |
+| ---: | ---: | ---: | ---: |
+| 4 | 0 / 120 | 299 / 82 | 312 → 28 |
+| 8 | 18 / 168 | 189 / 65 | 96 → 0 |
+| 32 | 50 / 144 | 96 / 36 | 0 → 0 |
+
+The CPU test supplies 576 synthetic histories per limit to the extracted C++ retention loop. Forward spaces older entries from the previous checkpoint kept. Spread keeps the latest existing entry when possible and removes the older entry that costs the least over uniformly distributed return points. The chart sums positions across cases. Timing, state compatibility and actual GPU reuse require separate checks.
+
+A separate refresh test exposed an avoidable eviction. A full list can drop its oldest entry before noticing the new checkpoint replaces one already there. [Replay the cases and check the small refresh patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/checkpoints). It left all 1,728 branch results unchanged and preserved unrelated entries during repeated refreshes.
+
 ## Staggered coding requests
 
 **The existing streams had shorter pauses. The new client waited longer.** In the earlier two-client and four-client trials, a code review prompt arrived while one or three clients were generating. Each test ran twice per setting. Both repetitions at each client count showed this trade-off with the 512-token cap.

@@ -1,0 +1,106 @@
+#include <algorithm>
+#include <cassert>
+#include <cinttypes>
+#include <cstdio>
+#include <iterator>
+#include <list>
+#include <memory>
+#include <vector>
+#ifdef NDEBUG
+#error The fixture requires assertions.
+#endif
+
+struct state { int64_t n_tokens; int id_task; };
+struct prompt_t {
+    int64_t n = 0;
+    int64_t n_tokens() const { return n; }
+    std::list<std::shared_ptr<state>> checkpoints;
+};
+struct request { int id; };
+struct server_slot { request *task; prompt_t prompt; };
+struct limits { int n_ctx_checkpoints; int checkpoint_min_step; };
+#define SLT_TRC(...) ((void)0)
+#define SLT_WRN(...) ((void)cur)
+
+struct replay {
+    limits params_base;
+    request req{};
+    server_slot held{&req, {}};
+
+    // Extracted up to allocation. No KV state, tokens, inference or clocks are involved.
+@POLICIES@
+
+    void save(int which, int task, int64_t n) {
+        req.id = task;
+        auto & p = held.prompt;
+        auto & list = p.checkpoints;
+        assert(n > 0 && (list.empty() || n >= list.back()->n_tokens));
+        const int64_t added = 19;
+        p.n = n + added;
+        switch (which) {
+@SELECT@
+            default: assert(false);
+        }
+        assert(list.size() < size_t(params_base.n_ctx_checkpoints));
+        if (!list.empty()) assert(list.back()->n_tokens < n);
+        list.push_back(std::make_shared<state>(state{n,task}));
+    }
+
+    int64_t hit(int64_t prefix) const {
+        for (auto it = held.prompt.checkpoints.rbegin(); it != held.prompt.checkpoints.rend(); ++it) {
+            if ((*it)->n_tokens <= prefix) return (*it)->n_tokens;
+        }
+        return 0;
+    }
+};
+
+static constexpr int policies = @COUNT@;
+static void duplicates() {
+    for (int c = 1; c <= 32; ++c) for (int which = 0; which < policies; ++which) {
+        replay r{{c,8192}};
+        for (int i = 1; i <= c; ++i) r.save(which, i, 64LL*i);
+        for (int j = 1; j <= 10; ++j) {
+            r.save(which, 50+j, 64LL*c);
+            const bool gap = c > 1 && which < 2;
+            assert(r.held.prompt.checkpoints.size() == size_t(c - gap));
+            assert(r.hit(64) == (gap ? 0 : 64));
+            assert(r.hit(64LL*c) == 64LL*c);
+            assert(r.held.prompt.checkpoints.back()->id_task == 50+j);
+        }
+    }
+}
+
+// Inputs are positions at which a checkpoint is offered. Each turn has a
+// prompt-end pair. A user turn also offers the start of its new message.
+static int64_t run(int which, int cap, int span, int step, int turns, int side, int depth, int users) {
+    replay r{{cap,8192}};
+    int64_t n = span;
+    int64_t fork = 0;
+    for (int t = 0; t < turns + depth; ++t) {
+        if (t == turns) fork = n;
+        if (users) r.save(which,t,t ? n : 256);
+        n += t < turns ? step : side / depth;
+        r.save(which,t,n-260);
+        r.save(which,t,n-4);
+    }
+    assert(fork && n == fork + side);
+    return fork - r.hit(fork);
+}
+
+int main() {
+    duplicates();
+    std::puts("cap,initial,step,turns,branch,depth,user,@HEADER@");
+    for (int cap : {4,8,32})
+    for (int span : {1024,16384,131072})
+    for (int step : {320,512,2048,8192})
+    for (int side : {2048,8192,16384,65536})
+    for (int depth : {1,2,4})
+    for (int turns : {4,24})
+    for (int users : {1,0}) {
+        std::printf("%d,%d,%d,%d,%d,%d,%d",cap,span,step,turns,side,depth,users);
+        for (int p = 0; p < policies; ++p) {
+            std::printf(",%" PRId64, run(p,cap,span,step,turns,side,depth,users));
+        }
+        std::puts("");
+    }
+}

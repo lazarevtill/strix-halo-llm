@@ -254,6 +254,8 @@ The following details apply to the [Halo Fair build](BUILD.md) at its pinned [se
 
 Test the same two independent sessions twice. First alternate turns. Then overlap them with a long identical prefix and different final instructions. Repeat with four sessions, add an unrelated short job, then resume the first session. Use separate private markers to check isolation. A copy between slots, a warm follow-up in one slot and a saved prompt restored from RAM are three different events.
 
+After a side branch, compare the first changed token with the newest compatible checkpoint **at or before** that position. Repeat a short detour and a long one. Check the number of older entries that survive each. The [retention replay](RESULTS.md#returning-from-a-side-branch) shows why a different eviction rule can help long reviews and hurt short ones. The separate refresh patch only addresses replacement of a position already in a full list.
+
 ## Diagnose a cache-reuse flag that appears to do nothing
 
 Ordinary prefix reuse and `--cache-reuse N` exercise different paths. The flag sets a minimum chunk length for attempting KV shifting. It depends on prompt caching and support for shifting in the active context.
