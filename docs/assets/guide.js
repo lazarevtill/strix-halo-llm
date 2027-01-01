@@ -27,7 +27,7 @@ document.addEventListener("keydown", event => {
 });
 
 function recipeMatch(guide, query, terms) {
-  let best;
+  const hits = [];
   for (const section of guide.sections) {
     const title = section.title.toLowerCase();
     const body = section.text.toLowerCase();
@@ -41,15 +41,17 @@ function recipeMatch(guide, query, terms) {
       if (/^\w+$/.test(query) && (body.includes(query + "(") || body.includes(", " + query))) score += 0.5;
       else score += 0.25 / (position + 1);
     }
-    if (best && best.score >= score) continue;
     const index = position < 0 ? Math.max(0, body.indexOf(terms[0])) : position;
     const start = index > 60 ? body.lastIndexOf(" ", index - 40) + 1 : 0;
     const excerpt = section.text.slice(start, start + 160);
     const end = start + excerpt.length < body.length;
-    best = { score, title: section.title, url: section.url,
-      text: (start ? "…" : "") + (end ? excerpt.replace(/\s+\S*$/, "") + "…" : excerpt) };
+    hits.push({ score, title: section.title, url: section.url,
+      text: (start ? "…" : "") + (end ? excerpt.replace(/\s+\S*$/, "") + "…" : excerpt) });
   }
-  if (best) return best;
+  if (hits.length) {
+    const [best, ...more] = hits.sort((a, b) => b.score - a.score);
+    return { ...best, more };
+  }
   if (terms.every(term => guide.terms.includes(term))) {
     return { score: 0, title: guide.title, url: guide.url, text: guide.description };
   }
@@ -166,6 +168,20 @@ if (search) {
       body.append(title, excerpt);
       link.append(source, body);
       matches.append(link);
+      if (hit.more?.length) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        const count = hit.more.length;
+        summary.textContent = count + (count === 1 ? " more section in " : " more sections in ") + hit.source;
+        details.append(summary);
+        for (const section of hit.more) {
+          const extra = document.createElement("a");
+          extra.href = section.url;
+          extra.textContent = section.title;
+          details.append(extra);
+        }
+        matches.append(details);
+      }
     }
     status.textContent = hits.length ?
       hits.length + (hits.length === 1 ? " guide" : " guides") + " matching " + scope + ". Enter opens the first match." :
@@ -199,10 +215,73 @@ if (search) {
   }).catch(() => { /* The static directory still contains titles, summaries and keywords. */ });
 }
 
+const chartIndex = document.getElementById("read-the-benchmark-charts");
+if (chartIndex) {
+  fetch("/assets/charts/data.json").then(response => response.json()).then(data => {
+    const directions = {
+      lower: "Lower is better for this measurement.",
+      higher: "Higher means more shared text.",
+      tradeoff: "Fewer rows for the helper defer work for the long request."
+    };
+    const picker = document.createElement("label");
+    picker.className = "chart-picker";
+    picker.textContent = "Compare measurements";
+    const select = document.createElement("select");
+    select.add(new Option("Choose an experiment", ""));
+    for (const [key, chart] of Object.entries(data).sort((a, b) => a[1].title.localeCompare(b[1].title, "en"))) {
+      if (!/^\/(RESULTS|SCHEDULING)\.html#[\w-]+$/.test(chart.url) || !directions[chart.direction]) return;
+      select.add(new Option(chart.title, key));
+    }
+    picker.append(select);
+    const table = document.createElement("table");
+    table.className = "comparison";
+    table.hidden = true;
+    table.tabIndex = 0;
+    const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 12 });
+    const percent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", maximumFractionDigits: 2 });
+    select.addEventListener("change", () => {
+      const chart = data[select.value];
+      table.hidden = !chart;
+      if (!chart) return;
+      table.replaceChildren();
+      const caption = table.createCaption();
+      caption.textContent = chart.title + " (" + chart.unit + "). " + directions[chart.direction] + " ";
+      const finding = document.createElement("a");
+      finding.href = chart.url;
+      finding.textContent = "Read the finding";
+      caption.append(finding);
+      const header = table.createTHead().insertRow();
+      for (const label of ["Input", ...chart.labels, "Change"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      for (const [input, control, candidate] of chart.rows) {
+        const row = body.insertRow();
+        const name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = input;
+        row.append(name);
+        row.insertCell().textContent = number.format(control);
+        row.insertCell().textContent = number.format(candidate);
+        row.insertCell().textContent = percent.format((candidate - control) / control);
+      }
+    });
+    chartIndex.nextElementSibling.after(picker, table);
+  }).catch(() => { /* The decision table, charts and JSON link remain available offline. */ });
+}
+
 const toc = document.getElementById("toc");
 if (toc) {
   const toggle = document.getElementById("toc-toggle");
-  for (const heading of document.querySelectorAll("article h2[id], article h3[id]")) {
+  const contents = document.createElement("div");
+  contents.className = "contents";
+  toggle.parentElement.append(contents);
+  contents.append(toggle, toc);
+  const headings = Array.from(document.querySelectorAll("article h2[id], article h3[id]"));
+  for (const heading of headings) {
     const link = document.createElement("a");
     link.href = "#" + heading.id;
     link.textContent = heading.textContent;
@@ -211,25 +290,61 @@ if (toc) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       toggle.setAttribute("aria-expanded", "false");
       heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
     });
     toc.append(link);
   }
   toggle.hidden = !toc.childElementCount;
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+    if (toggle.getAttribute("aria-expanded") === "true" &&
+        innerHeight - toggle.getBoundingClientRect().bottom < 2 * toggle.offsetHeight) {
+      toggle.scrollIntoView({ block: "start" });
+    }
+    fitContents();
+    revealCurrent();
   });
-  toc.parentElement.addEventListener("keydown", event => {
+  contents.addEventListener("keydown", event => {
     if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
       toggle.setAttribute("aria-expanded", "false");
       toggle.focus();
     }
   });
-  function markSection() {
-    for (const link of toc.children) {
-      if (link.hash === location.hash) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+  contents.addEventListener("focusout", event => {
+    if (event.relatedTarget && !contents.contains(event.relatedTarget)) toggle.setAttribute("aria-expanded", "false");
+  });
+  let current;
+  function fitContents() {
+    if (toggle.getAttribute("aria-expanded") === "true") {
+      toc.style.setProperty("--toc-top", toggle.getBoundingClientRect().bottom + "px");
     }
   }
+  function revealCurrent() {
+    if (!current || !toc.clientHeight || toc.contains(document.activeElement)) return;
+    const bounds = toc.getBoundingClientRect();
+    const row = current.getBoundingClientRect();
+    if (row.top < bounds.top) toc.scrollTop += row.top - bounds.top;
+    else if (row.bottom > bounds.bottom) toc.scrollTop += row.bottom - bounds.bottom;
+  }
+  function markSection() {
+    fitContents();
+    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 1;
+    let index = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= top);
+    // Short final sections cannot scroll all the way to the top.
+    if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight) {
+      const target = headings.findIndex(heading => heading.id === location.hash.slice(1));
+      index = target >= index ? target : headings.length - 1;
+    }
+    const link = toc.children[index];
+    if (link === current) return;
+    current?.removeAttribute("aria-current");
+    current = link;
+    current?.setAttribute("aria-current", "location");
+    revealCurrent();
+  }
+  window.addEventListener("scroll", markSection, { passive: true });
   window.addEventListener("hashchange", markSection);
+  window.addEventListener("resize", markSection);
+  window.addEventListener("load", markSection);
   markSection();
 }

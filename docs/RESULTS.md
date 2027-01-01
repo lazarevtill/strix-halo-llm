@@ -280,7 +280,7 @@ The long query can see 1,000,415 cache cells. Each additional short query can se
 
 The same optimization helped less with shorter histories. To check whether it helps your application, replay a real file review alongside a short lookup and measure [first output and stalls](BENCHMARKS.md#check-whether-a-short-request-can-get-through).
 
-Both builds matched CPU scores and selected rows for all 11 layouts. Attention outputs passed the numerical tolerance check. Each bar averages two processes. We ran the control first and last, with the two candidate runs between them. This compares builds. The [test patch and 44 timings](../scripts/windows/halo-fair/experimental/bench/pooled-decode/README.md) include per-layout monitoring and reproduction steps.
+Both builds matched CPU scores and selected rows for all 11 layouts. Attention outputs passed the numerical tolerance check. Each bar averages two processes. We ran the control first and last, with the two candidate runs between them. This compares builds. The [test patch and 44 timings](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/pooled-decode/README.md) include per-layout monitoring and reproduction steps.
 
 ## When a smaller tile loses
 
@@ -304,7 +304,7 @@ At 262,144 pooled keys, a tile of eight cut scoring time by **65.4% for eight qu
 
 ![With 262,144 keys the time saving fell from 65.4% at eight queries to 2.6% at 256.](assets/charts/prefill-262144.svg)
 
-Each bar averages two runs of one graph. All three paths matched on 29 shapes. The [fixture and full table](../scripts/windows/halo-fair/experimental/bench/prefill/README.md) cover the 16-query tile, a four-query control, 131,072 keys and the sensor records. The results measure the gather and scoring operations. Check end-to-end prompt latency separately.
+Each bar averages two runs of one graph. All three paths matched on 29 shapes. The [fixture and full table](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/prefill/README.md) cover the 16-query tile, a four-query control, 131,072 keys and the sensor records. The results measure the gather and scoring operations. Check end-to-end prompt latency separately.
 
 ### Reuse a tile across 32 queries
 
@@ -334,7 +334,7 @@ Two queries can see the same rows of a cache or entirely different rows. When a 
 
 A separate span is one contiguous visible range per query. Two interleaved rows keep exactly half the values per tile, so the shortcut misses. Four interleaved rows keep one quarter and benefit. The number of clients alone cannot predict the outcome.
 
-The [masked top-k experiment](../scripts/windows/halo-fair/experimental/bench/topk-masked/README.md) includes all 56 timings and 80 CPU comparisons. Each bar is the mean of two processes per setting. The original order matched on the 37 cases checked for it. Keep `GGML_VK_TOPK_MASKED` unset until a representative request replay shows a benefit.
+The [masked top-k experiment](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/topk-masked/README.md) includes all 56 timings and 80 CPU comparisons. Each bar is the mean of two processes per setting. The original order matched on the 37 cases checked for it. Keep `GGML_VK_TOPK_MASKED` unset until a representative request replay shows a benefit.
 
 ## When faster selection changes the whole graph
 

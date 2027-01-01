@@ -2,12 +2,18 @@
 
 > Public field guide for Windows Vulkan inference on AMD Ryzen AI Max+ 395 and Radeon 8060S (gfx1151). All examples use placeholders.
 
-Read the operating rules before running commands. Check the installed binary help. Never start or stop services for documentation changes. Search by flag or symptom using the full-text JSON index. Each guide includes a raw source link in `markdown_url`. Match `sections[].title` and `sections[].text`, then resolve `sections[].url` against https://strix.lazarev.cloud to cite the matching heading.
+Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md) before running commands. Check the installed binary help. Never start or stop services for documentation changes.
 
 ## Choose a format
 
+- [Full-text search index](https://strix.lazarev.cloud/search.json) - Match a flag or symptom in `sections[].title` and `sections[].text`. Resolve `sections[].url` against https://strix.lazarev.cloud to cite the heading. Each guide includes a raw source link in `markdown_url`.
+- [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
+- [Verify an existing API](https://strix.lazarev.cloud/CLIENTS.html#establish-the-route) - Check access and a small completion with the client’s identity.
+- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - The [chart data](https://strix.lazarev.cloud/assets/charts/data.json) gives each input, control and candidate in the stated unit. Follow `url` for the experiment and its limits. These comparisons do not predict tokens per second.
+
+## Explore the experiments
+
 - [Time spent planning Pi jobs](https://strix.lazarev.cloud/RESULTS.html#time-spent-planning-pi-jobs) - File planning in Node.js and Python with 240 matched comparisons and a replay script.
-- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Measured comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
 - [Score 256 queries](https://strix.lazarev.cloud/RESULTS.html#reuse-a-tile-across-32-queries) - Compare Vulkan tile reuse with a 128-query control.
 - [When smaller key tables lose](https://strix.lazarev.cloud/RESULTS.html#when-smaller-key-tables-lose) - Check 128 through 262,144 pooled keys before lowering the experimental span threshold.
@@ -22,7 +28,6 @@ Read the operating rules before running commands. Check the installed binary hel
 - [Successive edits](https://strix.lazarev.cloud/CACHE.html#carry-file-order-across-edits) - Use advance_snapshot when the next revision is unknown.
 - [Tool calls and cache hits](https://strix.lazarev.cloud/CACHE.html#run-a-three-turn-comparison) - Check the file, tool arguments and call ID before comparing token counts.
 
-- [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Why use Halo Fair](https://strix.lazarev.cloud/BUILD.html#why-use-halo-fair) - Compare stock and custom scheduling, platform requirements and trade-offs.
 - [Experimental prefix scheduling and Vulkan results](https://strix.lazarev.cloud/RESULTS.html#experimental-prefix-and-vulkan-results) - Check paired row selection and direct cache reads separately from server throughput.
 - [Which Strix Halo guides transfer to Windows Vulkan?](https://strix.lazarev.cloud/GOING-FASTER.html#which-strix-halo-guides-transfer-to-windows-vulkan) - Compare backends, driver state, agent cache reuse and batch boundaries.
@@ -30,8 +35,6 @@ Read the operating rules before running commands. Check the installed binary hel
 - [Synthetic benchmark files](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) - Operation timings, ADLX and Windows memory samples, run provenance and offline checks.
 - [Vulkan kernel measurements](https://strix.lazarev.cloud/RESULTS.html#vulkan-kernel-comparison) - Separate operator timings from application latency.
 - [Source and releases](https://github.com/lazarevtill/strix-halo-llm) - Public code, patches, licenses and issue tracker.
-- [Operating rules](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/AGENTS.md)
-- [Full-text search index](https://strix.lazarev.cloud/search.json)
 - [Context and TPS calculator](https://strix.lazarev.cloud/#planner) - Enter a measured run to calculate total, per-slot and wall TPS. The benchmark guide explains the formulas and example inputs.
 - [Launcher effects](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/scripts/README.md)
 - [Evaluation harness](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/evals/README.md)

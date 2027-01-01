@@ -46,7 +46,7 @@
 <text x="432" y="470" text-anchor="end">216,999</text>
 <path d="M16 490H432" stroke="#d9d9de"/>
 <text x="16" y="512" font-weight="600">Examples</text>
-<text x="432" y="512" text-anchor="end">0.0% more</text>
+<text x="432" y="512" text-anchor="end">&lt;0.1% more</text>
 <rect x="16" y="522" width="1.437" height="11" fill="#232327"/>
 <text x="432" y="533" text-anchor="end">697,547</text>
 <rect x="16" y="543" width="1.437" height="11" fill="#d9132a"/>

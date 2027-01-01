@@ -422,10 +422,11 @@ def svg(title, unit, labels, rows):
     for i, (key, a, b) in enumerate(rows):
         y = 92 + 84 * i
         change = (b / a - 1) * 100
-        delta = "Unchanged" if a == b else f"{abs(change):.1f}% " + ("less" if b < a else "more")
+        amount = "<0.1%" if abs(change) < 0.05 else f"{abs(change):.1f}%"
+        delta = "Unchanged" if a == b else amount + (" less" if b < a else " more")
         parts += [f'<path d="M16 {y - 22}H432" stroke="#d9d9de"/>',
                   f'<text x="16" y="{y}" font-weight="600">{escape(key)}</text>',
-                  f'<text x="432" y="{y}" text-anchor="end">{delta}</text>']
+                  f'<text x="432" y="{y}" text-anchor="end">{escape(delta)}</text>']
         for j, val in enumerate((a, b)):
             top = y + 10 + j * 21
             value = f"{val:,}" if unit in ("bytes", "rows") else f"{val:,.2f}"
@@ -440,6 +441,19 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data = charts()
     assets = {key + ".svg": svg(**chart) for key, chart in data.items()}
+    # The rendered guide check verifies the fragments against Jekyll's heading IDs.
+    for guide in ("RESULTS", "SCHEDULING"):
+        source = (OUT.parents[1] / (guide + ".md")).read_text(encoding="utf-8")
+        section = ""
+        for heading, key in re.findall(r"^#{2,3} (.+)$|\]\(assets/charts/([\w-]+)\.svg\)", source, re.M):
+            if heading:
+                section = re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+            elif section:
+                data[key]["url"] = f"/{guide}.html#{section}"
+    for key, chart in data.items():
+        if "url" not in chart:
+            raise ValueError(f"Missing chart reference: {key}")
+        chart["direction"] = {"edit-prefix": "higher", "helper-batches": "tradeoff"}.get(key, "lower")
     assets["data.json"] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if not args.check:
         OUT.mkdir(parents=True, exist_ok=True)

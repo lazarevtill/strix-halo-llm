@@ -1,9 +1,39 @@
 """Check guide discovery from a checkout or a built GitHub Pages directory."""
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
+
+
+class PageLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.targets = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name == "id":
+                self.ids.add(value)
+            elif name in ("href", "src") and value:
+                self.targets.append(value)
+
+    def check(self, url, host, files, pages):
+        for target in self.targets:
+            link = urlsplit(urljoin("https://" + host + url, target))
+            if link.netloc != host:
+                continue
+            path = unquote(link.path) or "/"
+            if path == "/index.html":
+                path = "/"
+            if path != "/" and path not in files:
+                raise SystemExit(f"Missing local file from {url}: {target}")
+            if path in pages and link.fragment and unquote(link.fragment) not in pages[path].ids:
+                raise SystemExit(f"Missing fragment from {url}: {target}")
+
 
 docs = Path(__file__).resolve().parents[1] / "docs"
 index = (docs / "README.md").read_text(encoding="utf-8")
@@ -35,7 +65,8 @@ if len(sys.argv) > 1:
     home = (site / "index.html").read_text(encoding="utf-8")
     if len(entries) != len(guides) or {entry["source"] for entry in entries} != set(guides):
         raise SystemExit("Search index and guide files differ")
-    base = "https://" + (docs / "CNAME").read_text().strip()
+    host = (docs / "CNAME").read_text().strip()
+    base = "https://" + host
     full = (site / "llms-full.txt").read_text(encoding="utf-8")
     urls = {"/", "/README.html"} | {entry["url"] for entry in entries}
     sitemap = ElementTree.parse(site / "sitemap.xml")
@@ -43,8 +74,11 @@ if len(sys.argv) > 1:
         raise SystemExit("Sitemap and public HTML pages differ")
     if not (site / "assets/preview.png").is_file():
         raise SystemExit("Missing social preview")
+    pages = {}
     for url in urls:
         page = (site / (url.lstrip("/") or "index.html")).read_text(encoding="utf-8")
+        pages[url] = PageLinks()
+        pages[url].feed(page)
         canonical = base + url
         if (page.count('rel="canonical"') != 1 or f'rel="canonical" href="{canonical}"' not in page
                 or f'property="og:url" content="{canonical}"' not in page
@@ -54,6 +88,12 @@ if len(sys.argv) > 1:
         schema, = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
         if json.loads(schema)["@graph"][-1]["url"] != canonical:
             raise SystemExit(f"Structured data URL differs for {url}")
+    files = {"/" + path.relative_to(site).as_posix() for path in site.rglob("*") if path.is_file()}
+    charts = json.loads((site / "assets/charts/data.json").read_text(encoding="utf-8"))
+    pages["/RESULTS.html"].targets.extend(chart["url"] for chart in charts.values())
+    pages["/"].targets.extend(re.findall(r"\]\(([^)]+)\)", agents))
+    for url, page in pages.items():
+        page.check(url, host, files, pages)
     for entry in entries:
         url = entry["url"]
         if not entry["text"].strip() or f'href="{url}"' not in home or not (site / url.lstrip("/")).is_file():
