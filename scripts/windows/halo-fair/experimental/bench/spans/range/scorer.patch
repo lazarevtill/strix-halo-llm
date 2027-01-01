@@ -1,0 +1,208 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1170,6 +1170,8 @@
+     vk_pipeline pipeline_gated_linear_attn_f32;
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
+     vk_pipeline pipeline_lightning_indexer_small[3];
++    vk_pipeline pipeline_lightning_indexer_spans;
++    uint32_t indexer_key_spans = 0;
+     vk_pipeline pipeline_lightning_indexer_gather;
+     bool indexer_small_all = false;
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5108,6 +5108,23 @@
+         const size_t li_len  = device->fp16 ? lightning_indexer_f32_len  : lightning_indexer_f32_fp32_len;
+         const char * li_data = device->fp16 ? lightning_indexer_f32_data : lightning_indexer_f32_fp32_data;
+         ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_f32[k_type], name.c_str(), li_len, li_data, "main", 5, sizeof(vk_op_lightning_indexer_push_constants), {1, 1, 1}, {(uint32_t)k_type, fa_block_bytes(k_type)}, 1, true);
++    }
++    // Separate materialized-key scorer only. Do not compete with a direct prefill gather.
++    const char * li_spans = getenv("GGML_VK_INDEXER_SPANS");
++    if (li_spans && (strcmp(li_spans, "2") == 0 || strcmp(li_spans, "4") == 0) &&
++            !getenv("GGML_VK_INDEXER_PREFILL") && !device->disable_fusion &&
++            device->fp16 && device->uma && device->architecture == AMD_RDNA3 &&
++            device->properties.limits.maxComputeWorkGroupInvocations >= 256 &&
++            device->properties.limits.maxComputeWorkGroupSize[0] >= 256 &&
++            ggml_vk_lightning_indexer_shmem_support(device)) {
++        const bool two = li_spans[0] == '2';
++        device->indexer_key_spans = two ? 2 : 4;
++        ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_spans,
++            two ? "lightning_indexer_spans2" : "lightning_indexer_spans4",
++            two ? lightning_indexer_spans2_len : lightning_indexer_spans4_len,
++            two ? lightning_indexer_spans2_data : lightning_indexer_spans4_data,
++            "main", 5, sizeof(vk_op_lightning_indexer_push_constants), {1, 1, 1},
++            {GGML_TYPE_F32, fa_block_bytes(GGML_TYPE_F32)}, 1, true);
+     }
+     const char * li_small = getenv("GGML_VK_INDEXER_SMALL");
+     device->indexer_small_all = li_small && strcmp(li_small, "all") == 0;
+@@ -14531,6 +14548,44 @@
+         pc, { (uint32_t)(n_seqs * n_heads), 1, 1 });
+ }
+ 
++// A single stream of 256 queries. Same five independent bindings and identical score order.
++static bool ggml_vk_li_spans_ok(ggml_backend_vk_context * ctx, const ggml_tensor * dst) {
++    const auto & d = ctx->device;
++    if (!d->pipeline_lightning_indexer_spans || (d->indexer_key_spans != 2 && d->indexer_key_spans != 4)) {
++        return false;
++    }
++    const auto & lim = d->properties.limits;
++    const ggml_tensor * q = dst->src[0];
++    const ggml_tensor * k = dst->src[1];
++    const ggml_tensor * w = dst->src[2];
++    const ggml_tensor * m = dst->src[3];
++    const int64_t keys = k->ne[2];
++    if (keys < 8192 || keys > 1048640 ||
++        (uint64_t) keys > 64ULL * lim.maxComputeWorkGroupCount[0] ||
++        32u / d->indexer_key_spans > lim.maxComputeWorkGroupCount[1] ||
++        q->type != GGML_TYPE_F32 || q->ne[0] != 128 || q->ne[1] != 4 || q->ne[2] != 256 || q->ne[3] != 1 ||
++        k->type != GGML_TYPE_F32 || k->ne[0] != 128 || k->ne[1] != 1 || k->ne[3] != 1 || !ggml_is_contiguous(k) ||
++        w->type != GGML_TYPE_F32 || w->ne[0] != 4 || w->ne[1] != 256 || !ggml_is_matrix(w) ||
++        m->type != GGML_TYPE_F16 || m->ne[0] != keys || m->ne[1] != 256 || !ggml_is_matrix(m) ||
++        dst->type != GGML_TYPE_F32 || dst->ne[0] != keys || dst->ne[1] != 256 ||
++        !ggml_is_matrix(dst) || !ggml_is_contiguous(dst) || dst->view_src) {
++        return false;
++    }
++    for (const ggml_tensor * t : {q, k, w, m, dst}) {
++        const size_t elem = ggml_type_size(t->type);
++        if (get_misalign_bytes(ctx, t) || t->nb[0] != elem || ggml_nbytes(t) > lim.maxStorageBufferRange) {
++            return false;
++        }
++        for (int j = 1; j < 4; ++j) {
++            if (t->nb[j] > UINT32_MAX || t->nb[j] % elem ||
++                (t->ne[j] > 1 && t->nb[j] < t->nb[j-1] * t->ne[j-1])) {
++                return false;
++            }
++        }
++    }
++    return true;
++}
++
+ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_tensor * dst) {
+     const ggml_tensor * q = dst->src[0];
+     const ggml_tensor * k = dst->src[1];
+@@ -14538,6 +14593,16 @@
+     const ggml_tensor * m = dst->src[3];
+ 
+     vk_pipeline pipeline = ggml_vk_op_get_pipeline(ctx, q, k, w, dst, dst->op);
++    const bool reuse_keys = ctx->device->indexer_key_spans && ggml_vk_li_spans_ok(ctx, dst);
++    if (reuse_keys) {
++        pipeline = ctx->device->pipeline_lightning_indexer_spans;
++        static const bool trace = getenv("GGML_VK_INDEXER_TRACE") != nullptr;
++        if (trace && getenv("HALO_GATHER_SPANS")) {
++            GGML_LOG_INFO("ggml_vulkan: indexer spans=%u keys=%u tokens=256 w_pitch=%u m_pitch=%u\n",
++                          ctx->device->indexer_key_spans, (uint32_t) k->ne[2],
++                          (uint32_t) (w->nb[1] / sizeof(float)), (uint32_t) (m->nb[1] / sizeof(ggml_fp16_t)));
++        }
++    }
+     GGML_ASSERT(pipeline != nullptr);
+ 
+     ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
+@@ -14550,7 +14615,7 @@
+ 
+     // The short variants cover all queries in one tile. Other batches use eight tokens per tile.
+     const uint32_t n_tiles_kv = CEIL_DIV(n_kv, 64);
+-    const uint32_t n_tiles_t  = CEIL_DIV(n_tokens, 8);
++    const uint32_t n_tiles_t  = reuse_keys ? 32u / ctx->device->indexer_key_spans : CEIL_DIV(n_tokens, 8);
+ 
+     // q, w and dst are f32 and m is f16, so their strides are passed in elements;
+     // k may be quantized, so its strides stay in bytes
+@@ -14578,6 +14643,30 @@
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline,
+         {ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k), ggml_vk_tensor_subbuffer(ctx, w), ggml_vk_tensor_subbuffer(ctx, m), ggml_vk_tensor_subbuffer(ctx, dst)},
+         pc, {n_tiles_kv, n_tiles_t, n_streams});
++    // Numeric, post-recording diagnostic. No per-layer spam during a long prefill.
++    static const bool witness = [] {
++        const char * s = getenv("GGML_VK_INDEXER_SPAN_WITNESS");
++        return s && strcmp(s, "1") == 0;
++    }();
++    if (witness && n_tokens == 256) {
++        static thread_local uint32_t seen = 0;
++        const uint32_t bucket = (n_kv >= 8192u) + (n_kv >= 16384u) +
++                                (n_kv >= 32768u) + (n_kv >= 65536u) +
++                                (n_kv >= 131072u) + (n_kv >= 262144u);
++        const uint32_t bit = 1u << (bucket + (reuse_keys ? 8u : 0u));
++        if ((seen & bit) == 0) {
++            seen |= bit;
++            const uint32_t layout = q->type == GGML_TYPE_F32 && q->ne[0] == 128 && n_heads == 4 &&
++                k->type == GGML_TYPE_F32 && k->ne[0] == 128 && k->ne[1] == 1 && k->ne[3] == 1 &&
++                ggml_is_contiguous(k) && w->type == GGML_TYPE_F32 && w->ne[0] == 4 && w->ne[1] == 256 &&
++                ggml_is_matrix(w) && m->type == GGML_TYPE_F16 && m->ne[0] == n_kv && m->ne[1] == 256 &&
++                ggml_is_matrix(m) && dst->type == GGML_TYPE_F32 && dst->ne[0] == n_kv &&
++                dst->ne[1] == 256 && ggml_is_matrix(dst) && ggml_is_contiguous(dst);
++            GGML_LOG_INFO("ggml_vulkan: li256 recorded keys=%u tokens=%u layout=%u wp=%u mp=%u spans=%u grid=%u,%u,%u\n",
++                          n_kv, n_tokens, layout, w_nb1, m_nb1,
++                          reuse_keys ? ctx->device->indexer_key_spans : 0u, n_tiles_kv, n_tiles_t, n_streams);
++        }
++    }
+ }
+ 
+ static constexpr std::initializer_list<ggml_op> indexer_gather_pattern {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp
+@@ -70,7 +70,9 @@
+ void main() {
+     const uint tid = gl_LocalInvocationID.x;
+     const uint ik0 = gl_WorkGroupID.x * BK;
++#ifndef LI_KEY_SPANS
+     const uint t0  = gl_WorkGroupID.y * BT;
++#endif
+     const uint s   = gl_WorkGroupID.z;
+ 
+     if (fa_type_needs_shmem(FaTypeK)) {
+@@ -108,6 +110,15 @@
+     const uint kl = tid % BK;
+     const uint tl = tid / BK;
+ 
++#ifdef LI_KEY_SPANS
++#if defined(LI_QUERY_TILE) || (LI_KEY_SPANS != 2 && LI_KEY_SPANS != 4) || !defined(FLOAT16)
++#error Invalid key reuse configuration
++#endif
++    // Keep K resident across consecutive groups of eight queries. Uniform trip count.
++    // The first head barrier of the next span protects the previous Q and weight reads.
++    [[dont_unroll]] for (uint span = 0; span < LI_KEY_SPANS; ++span) {
++    const uint t0 = (gl_WorkGroupID.y * LI_KEY_SPANS + span) * BT;
++#endif
+     float score[TPI];
+     [[unroll]] for (uint j = 0; j < TPI; ++j) {
+         score[j] = 0.0;
+@@ -156,9 +167,14 @@
+     }
+ 
+     const uint ik = ik0 + kl;
++#ifdef LI_KEY_SPANS
++    // Out-of-range lanes still participate in every subsequent workgroup barrier.
++    if (ik < n_kv) {
++#else
+     if (ik >= n_kv) {
+         return;
+     }
++#endif
+ 
+     [[unroll]] for (uint j = 0; j < TPI; ++j) {
+         const uint t = t0 + tl + j * TS;
+@@ -167,4 +183,8 @@
+             dst[ik + t * d_nb1 + s * d_nb3] = score[j] + float(mask[mask_offset]);
+         }
+     }
++#ifdef LI_KEY_SPANS
++    }
++    }
++#endif
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -987,6 +987,10 @@
+         }
+         string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict, fp16);
+         if (fp16) {
++            for (int spans : {2, 4}) {
++                const auto n = std::to_string(spans);
++                string_to_spv("lightning_indexer_spans" + n, "lightning_indexer.comp", merge_maps(li_dict, {{"LI_KEY_SPANS", n}}));
++            }
+             for (int tile : {1, 2, 4}) {
+                 const auto bt = std::to_string(tile);
+                 string_to_spv("lightning_indexer_bt" + bt, "lightning_indexer.comp", merge_maps(li_dict, {{"LI_QUERY_TILE", bt}}));

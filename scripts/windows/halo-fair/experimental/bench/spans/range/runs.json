@@ -1,0 +1,673 @@
+{
+  "backend": "Windows Vulkan",
+  "driver": "32.0.32031.5009",
+  "interval_s": 2,
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "sweeps": {
+    "extended": {
+      "binaries": {
+        "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+        "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+        "ggml-vulkan.dll": "14b539e2c5cde99380ff429c5e789bfcb98325ab9f55a2e33c43c9208dfc8300",
+        "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+        "test-ops.exe": "b4ed73a37db4e943e2ece25cc5b3e343a00bebc87a2726942cd573746ce70f23"
+      },
+      "runs": {
+        "test-01-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1"
+          },
+          "end_us": 2120964,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 4,
+            "inside": 1,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 3,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2059000
+          }
+        },
+        "test-02-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 2260168,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 4,
+            "inside": 1,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 3,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2124000
+          }
+        },
+        "test-03-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 2318445,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 4,
+            "inside": 2,
+            "max_gap_us": 2014001
+          },
+          "memory": {
+            "cpu_readings": 3,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 2,
+            "max_gap_us": 2096000
+          }
+        },
+        "long-04-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1"
+          },
+          "end_us": 6278182,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 6,
+            "inside": 3,
+            "max_gap_us": 2008001
+          },
+          "memory": {
+            "cpu_readings": 5,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2252999
+          }
+        },
+        "long-05-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 6137190,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 6,
+            "inside": 3,
+            "max_gap_us": 2014000
+          },
+          "memory": {
+            "cpu_readings": 5,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2147000
+          }
+        },
+        "long-06-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 6058495,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2016000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2180001
+          }
+        },
+        "perf-07-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1"
+          },
+          "end_us": 5573088,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 2,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2295000
+          }
+        },
+        "perf-08-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 5673806,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2013000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 2,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2313000
+          }
+        },
+        "perf-09-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 5676684,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2014000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2239000
+          }
+        },
+        "perf-10-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 5997314,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 6,
+            "inside": 3,
+            "max_gap_us": 2013000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2380000
+          }
+        },
+        "perf-11-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 6188483,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 6,
+            "inside": 3,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 5,
+            "process_gpu_readings": 3,
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2226000
+          }
+        },
+        "perf-12-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1"
+          },
+          "end_us": 5414736,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 5,
+            "inside": 3,
+            "max_gap_us": 2013000
+          },
+          "memory": {
+            "cpu_readings": 4,
+            "process_gpu_readings": 2,
+            "total": 4,
+            "inside": 3,
+            "max_gap_us": 2455000
+          }
+        }
+      }
+    },
+    "small": {
+      "binaries": {
+        "ggml-base.dll": "cb22fb02d3077c249991816c7fcbd11035dd9bfa30c4592012322d43dd3ffb0b",
+        "ggml-cpu.dll": "12b97f7728bfae9a5d01942e369c6c2669438767c9ea7118d57f3b87644e3264",
+        "ggml-vulkan.dll": "0312423031963d2c73f246eb4293b34998c2c496eb45874bf8a61da6441bf2f8",
+        "ggml.dll": "9d5f51687d3ad1af25bdc2816f48411cc0a9cc5de690bad966322e7d7ab118fe",
+        "test-ops.exe": "ae1101ae978f6daac56283f0cebdf7156c4fd11dbb8d63446552b648397b830e"
+      },
+      "runs": {
+        "test-01-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1"
+          },
+          "end_us": 957073,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2011000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 0,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2011000
+          }
+        },
+        "test-02-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 988814,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 0,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2031000
+          }
+        },
+        "test-03-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 913300,
+          "other_names": 7,
+          "narrow": [
+            4
+          ],
+          "adlx": {
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 0,
+            "total": 2,
+            "inside": 1,
+            "max_gap_us": 2033000
+          }
+        },
+        "long-04-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1"
+          },
+          "end_us": 1632337,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2007000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2085000
+          }
+        },
+        "long-05-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 1891917,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2012000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2110000
+          }
+        },
+        "long-06-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "long",
+            "GGML_VK_INDEXER_TRACE": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 2070772,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 4,
+            "inside": 1,
+            "max_gap_us": 2006000
+          },
+          "memory": {
+            "cpu_readings": 2,
+            "process_gpu_readings": 1,
+            "total": 3,
+            "inside": 1,
+            "max_gap_us": 2229000
+          }
+        },
+        "perf-07-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1"
+          },
+          "end_us": 13523482,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 10,
+            "inside": 7,
+            "max_gap_us": 2011000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 6,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2177000
+          }
+        },
+        "perf-08-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 13637252,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2016000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 6,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2142999
+          }
+        },
+        "perf-09-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 13749238,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 10,
+            "inside": 7,
+            "max_gap_us": 2014000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 7,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2132000
+          }
+        },
+        "perf-10-s4": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "4"
+          },
+          "end_us": 13660441,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 10,
+            "inside": 7,
+            "max_gap_us": 2015000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 6,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2144000
+          }
+        },
+        "perf-11-s2": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1",
+            "GGML_VK_INDEXER_SPANS": "2"
+          },
+          "end_us": 13646638,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 10,
+            "inside": 7,
+            "max_gap_us": 2013000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 6,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2143000
+          }
+        },
+        "perf-12-s0": {
+          "env": {
+            "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+            "GGML_VK_INDEXER_GATHER": "1",
+            "HALO_GATHER_PROBES": "1",
+            "HALO_GATHER_SPANS": "1"
+          },
+          "end_us": 13649055,
+          "other_names": 7,
+          "narrow": [],
+          "adlx": {
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2011000
+          },
+          "memory": {
+            "cpu_readings": 8,
+            "process_gpu_readings": 7,
+            "total": 9,
+            "inside": 7,
+            "max_gap_us": 2107000
+          }
+        }
+      }
+    }
+  },
+  "patches": {
+    "scorer.patch": {
+      "ggml/src/ggml-vulkan/ggml-vulkan-types.h": [
+        "8da18014fd14686b3f18d5a237f1264a5357645ef16de5022d39719eebd54d31",
+        "da47fa723e66b469919c7deef9122ab7d59ef09694e930ba1b1fdd5c4be3bd41"
+      ],
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": [
+        "d7554d0dcc6f296a6c78a51a066a490855d7cfcdc46fa25d8ff68eed3b497dd2",
+        "ed7a891de196ea121949361f6168b7fcfba95b9e0470aec41d0514abb0a1d114"
+      ],
+      "ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer.comp": [
+        "d35717a68a4b3830a237bb0bae947abf9eb20d037f5a0c138bae3a98209aae13",
+        "de7e3d9d6687d753b3858a386d04a5a523af4d439f01237fac60bc804ee91177"
+      ],
+      "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": [
+        "dae89c29baba56adcb3d598f5721aed71591dfcf80f0354605fa28c90bfee0f9",
+        "995a5ac21b7cd24fe25ae11ccf7e62fa96a736c59602d37171f2cdc66f0e0662"
+      ]
+    },
+    "small-guard.patch": {
+      "ggml/src/ggml-vulkan/ggml-vulkan.cpp": [
+        "ed7a891de196ea121949361f6168b7fcfba95b9e0470aec41d0514abb0a1d114",
+        "c1950df76fab12333658e8fcd02b0bb69264c41561ac5eed1dcc34b6d4a634b0"
+      ]
+    },
+    "small-cases.patch": {
+      "tests/test-backend-ops/fusion.cpp": [
+        "0fbf6cffc41016a4bea3d766dba8f4c0e51cde0e91764ba6431078b27a6befdb",
+        "e36efcf13be4d1bf0f83decd6a0f20625c990d705524dcf56ff96730e1df5e66"
+      ]
+    }
+  },
+  "sha256": {
+    "extended/checks.csv": "1afec187ae86c4f0e58f2febce28a5bb7592810c7766d1cd44f0b8376b901bc9",
+    "extended/timings.csv": "5418d655cbf9d484c3e72c78b8901c03f03ee652bea30819b9cd193e9bbbd6f4",
+    "extended/adlx.csv": "eb7a779d31fa14434bddf2848398aacb081249bb2cd7be31b13789fa5091fc3d",
+    "extended/memory.csv": "a8141a1d49c17a7fdfacdc9f506ecc12c9c3b50e00af9ac68e972d7a3af64008",
+    "extended/results.md": "91be03ec26891d95a6b67dad9b1cf6d545da19d3846b958a42bfbf326ce192d7",
+    "small/checks.csv": "a4d46b54a761f7f7a59487f6b47d97d4925d6f0fb23907fc8019a7b43bb432b1",
+    "small/timings.csv": "41d3fb3dc21e5f64d70230ad10befad4879456399d8f36870076f18f9212ef01",
+    "small/adlx.csv": "b30668124c9d21aedb0feb10942b5414542a297746bf1122ced59af32c92c17f",
+    "small/memory.csv": "ae059fec874c7e08846a1b0f9acb6ad1a19bd49d192b14688a66e0ca944a72d8",
+    "small/results.md": "ab9b33b4b3315b66008219793b6b32e3d9453e646ff0f0b351ddc917a75b420b",
+    "scorer.patch": "11adedbc7372e92ee8162bd64fe6194161c440bcf0c61811c53d539ed290e0a9",
+    "small-guard.patch": "889748a10f0c3c5581976fed546fff1a63327985ba53958fafdcef0b63fd7f5f",
+    "small-cases.patch": "5c558c123748f691d71e1d210ab3bbd7383d812f31ad0fe9842cda498f38173f"
+  }
+}

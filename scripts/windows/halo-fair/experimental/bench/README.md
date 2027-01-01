@@ -76,6 +76,7 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 | Full table with shared and separate histories | [Check 4,194,304 backing rows](gather-full-table/README.md) | Includes 45 comparisons. At 135,168 cells per lane, three and four shared queries improved in both orders. Two shared queries varied. |
 | Shared physical rows | [Check row IDs on every replay](gather-reuse/README.md) | Three balanced graphs saved 10.77% to 17.59% on smaller tables. Both guards exclude 4,194,304 backing rows. |
 | 256 prompt queries | [Reuse one F32 key tile](spans/README.md) | At 262,144 keys four spans cut the full graph time by 39.92% to 42.37%. |
+| Lower bound for tile reuse | [Compare 128 through 262,144 keys](spans/range/README.md) | Four spans cost 50% to 64% more at 128 keys and saved about 9% at 4,096. |
 | CPU input preparation | [Read pool ends in place](pool-end/README.md) | With one query per sequence the CPU fill took about 26% less time. Short wide cases varied. |
 | CPU batch setup and input fill | [Four long histories](pool-integration/README.md) | Compare both orders at widths 1, 2 and 4. Two builds each check 594 recorded batches. The original CPU stages took 22.51% and 24.51% less time at four full histories. Some short cases got slower. |
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |

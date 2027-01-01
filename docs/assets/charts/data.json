@@ -229,6 +229,56 @@
       ]
     ]
   },
+  "span-range": {
+    "title": "Smaller key tables",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Four spans"
+    ],
+    "rows": [
+      [
+        "256 queries · 128 keys",
+        53.78,
+        84.34
+      ],
+      [
+        "256 queries · 256 keys",
+        77.44,
+        84.66
+      ],
+      [
+        "256 queries · 512 keys",
+        91.03,
+        94.04
+      ],
+      [
+        "256 queries · 768 keys",
+        102.56,
+        103.58
+      ],
+      [
+        "256 queries · 1,024 keys",
+        110.34,
+        122.37
+      ],
+      [
+        "256 queries · 2,048 keys",
+        170.59,
+        171.85
+      ],
+      [
+        "256 queries · 3,072 keys",
+        219.88,
+        212.39
+      ],
+      [
+        "256 queries · 4,096 keys",
+        287.31,
+        261.9
+      ]
+    ]
+  },
   "prefill-32768": {
     "title": "Prompt scoring at 32,768 keys",
     "unit": "µs",

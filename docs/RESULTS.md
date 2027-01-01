@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan RoPE FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan RoPE FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -315,6 +315,16 @@ A different approach helped the 256-query case. One workgroup loads 64 keys and 
 The bars average two processes per setting. With 128 queries the ordinary scorer ran throughout and changed by less than 1% in each comparison. These are pooled keys and rows of one graph. Measure full request latency separately.
 
 To reproduce this path, follow the [four-span patch and dispatch checks](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/spans). Remove `GGML_VK_INDEXER_PREFILL` from the environment, even if set to zero. Compare `GGML_VK_INDEXER_SPANS=4` with the same build and both variables absent. Confirm dispatch in a separate run with tracing enabled.
+
+### When smaller key tables lose
+
+At **128 keys**, four spans took 84.34 µs on average, up from 53.78 µs. At **4,096 keys**, the same change cut time from 287.31 to 261.90 µs. Between those two sizes, the result sometimes changed sign when we reversed the run order.
+
+![For 256 queries, four spans lost at 128 and 1,024 keys and won in both directions at 4,096 keys. Each bar averages two processes.](assets/charts/span-range.svg)
+
+Both span counts saved time at every sampled size from 4,096 keys upward in this test. Keep the experimental 8,192-key minimum for application trials. A separate sweep on the seven-patch backend saved **38.15% and 39.61%** at 262,144 keys with four spans. These reductions apply to one gather and score graph. The 128-query control kept its original path and still varied by up to 7.08%.
+
+The [small and extended sweeps](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/spans/range) include all 108 correctness checks, 102 timings, the test-only guard change and the sensor records for 24 processes.
 
 ## Selecting scores with independent histories
 

@@ -1,0 +1,71 @@
+diff --git a/tests/test-backend-ops/fusion.cpp b/tests/test-backend-ops/fusion.cpp
+--- a/tests/test-backend-ops/fusion.cpp
++++ b/tests/test-backend-ops/fusion.cpp
+@@ -4611,29 +4611,47 @@
+     if (const char * profile = std::getenv("HALO_GATHER_SPANS")) {
+         if (strcmp(profile, "1") == 0) {
+             if (perf) {
+-                for (int64_t keys : {32768, 131072, 262144}) {
+-                    cases.emplace_back(new test_indexer_gather(keys, 256, 0));
+-                }
+-                // Ordinary scorer control to expose drift.
+-                cases.emplace_back(new test_indexer_gather(131072, 128, 0));
++                cases.emplace_back(new test_indexer_gather(128, 256, 0));
++                cases.emplace_back(new test_indexer_gather(256, 256, 0));
++                cases.emplace_back(new test_indexer_gather(512, 256, 0));
++                cases.emplace_back(new test_indexer_gather(768, 256, 0));
++                cases.emplace_back(new test_indexer_gather(1024, 256, 0));
++                cases.emplace_back(new test_indexer_gather(2048, 256, 0));
++                cases.emplace_back(new test_indexer_gather(3072, 256, 0));
++                cases.emplace_back(new test_indexer_gather(4096, 256, 0));
++                cases.emplace_back(new test_indexer_gather(6144, 256, 0));
++                cases.emplace_back(new test_indexer_gather(8192, 256, 0));
++                cases.emplace_back(new test_indexer_gather(16384, 256, 0));
++                cases.emplace_back(new test_indexer_gather(32768, 256, 0));
++                cases.emplace_back(new test_indexer_gather(2048, 128, 0));
+             } else {
+                 cases.emplace_back(new test_indexer_gather(8192, 4, 0));
+-                cases.emplace_back(new test_indexer_gather(8192, 128, 0));
+-                cases.emplace_back(new test_indexer_gather(8192, 255, 14));
+-                cases.emplace_back(new test_indexer_gather(8192, 257, 14));
+-                cases.emplace_back(new test_indexer_gather(8191, 256, 0));
+-                cases.emplace_back(new test_indexer_gather(8194, 256, 11));
+-                cases.emplace_back(new test_indexer_gather(8257, 256, 16));
++                cases.emplace_back(new test_indexer_gather(128, 128, 0));
++                cases.emplace_back(new test_indexer_gather(128, 255, 14));
++                cases.emplace_back(new test_indexer_gather(128, 257, 14));
++                cases.emplace_back(new test_indexer_gather(127, 256, 0));
++                cases.emplace_back(new test_indexer_gather(130, 256, 11));
++                cases.emplace_back(new test_indexer_gather(193, 256, 16));
++                cases.emplace_back(new test_indexer_gather(128, 256, 0));
++                cases.emplace_back(new test_indexer_gather(129, 256, 15));
++                cases.emplace_back(new test_indexer_gather(191, 256, 1));
++                cases.emplace_back(new test_indexer_gather(8192, 256, 14));
++            }
++            return;
++        }
++        if (strcmp(profile, "long") == 0 && !perf) {
++                cases.emplace_back(new test_indexer_gather(256, 256, 0));
++                cases.emplace_back(new test_indexer_gather(512, 256, 0));
++                cases.emplace_back(new test_indexer_gather(768, 256, 0));
++                cases.emplace_back(new test_indexer_gather(1024, 256, 0));
++                cases.emplace_back(new test_indexer_gather(2048, 256, 0));
++                cases.emplace_back(new test_indexer_gather(3072, 256, 0));
++                cases.emplace_back(new test_indexer_gather(4096, 256, 0));
++                cases.emplace_back(new test_indexer_gather(6144, 256, 0));
+                 cases.emplace_back(new test_indexer_gather(8192, 256, 0));
+-                cases.emplace_back(new test_indexer_gather(8193, 256, 15));
+-                cases.emplace_back(new test_indexer_gather(8255, 256, 1));
+-                cases.emplace_back(new test_indexer_gather(32768, 256, 14));
+-            }
+-            return;
+-        }
+-        if (strcmp(profile, "long") == 0 && !perf) {
+-            cases.emplace_back(new test_indexer_gather(131072, 256, 0));
+-            cases.emplace_back(new test_indexer_gather(262144, 256, 0));
++                cases.emplace_back(new test_indexer_gather(16384, 256, 0));
++                cases.emplace_back(new test_indexer_gather(32768, 256, 0));
++                cases.emplace_back(new test_indexer_gather(2048, 128, 0));
+             return;
+         }
+         GGML_ABORT("Unsupported span test profile");

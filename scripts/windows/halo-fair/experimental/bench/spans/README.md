@@ -2,7 +2,7 @@
 
 Four spans reduced the time of the synthetic gather and score graph by **39.9% to 42.4%** at 131,072 and 262,144 pooled keys. At 32,768 keys the reduction was **10.4% to 12.2%**. The 128-query control stayed on the ordinary scorer and differed by less than 1% in each comparison.
 
-[Both timing directions](results.md) · [Individual runs](timings.csv) · [Correctness and dispatch](checks.csv) · [Source and coverage](runs.json)
+[Both timing directions](results.md) · [Individual runs](timings.csv) · [Correctness and dispatch](checks.csv) · [Source and coverage](runs.json) · [When small tables lose](range/README.md)
 
 These numbers cover a single graph on a Radeon 8060S. They do not measure prompt processing, token generation, queues or application latency. Key counts are table columns. Query counts are rows in one operation. Neither axis counts users or gives a context limit.
 

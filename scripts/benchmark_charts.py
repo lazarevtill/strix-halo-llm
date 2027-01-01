@@ -213,9 +213,14 @@ def pool_integration_rows():
     return rows
 
 
-def span_rows():
+def span_rows(small=False):
     root = BENCH / "spans"
-    pairs = runpy.run_path(str(root / "verify.py"))["verify"](root, BENCH)
+    if small:
+        sweep = runpy.run_path(str(root / "range" / "verify.py"))["verify"]()["small"]
+        pairs = [p for p in sweep if p["tokens"] == 256 and p["keys"] <= 4096]
+        assert [p["keys"] for p in pairs] == [128, 256, 512, 768, 1024, 2048, 3072, 4096]
+    else:
+        pairs = runpy.run_path(str(root / "verify.py"))["verify"](root, BENCH)
     rows = []
     for p in pairs:
         a, _, b, c, _, d = p["us"]
@@ -332,6 +337,7 @@ def charts():
         "masked-selection": dict(title="Select 512 of 262,144 scores", unit="µs",
                                  labels=["Original", "Mask check"], rows=masked),
         "spans": dict(title="Reusing a Vulkan key tile", unit="µs", labels=["Original", "Four spans"], rows=span_rows()),
+        "span-range": dict(title="Smaller key tables", unit="µs", labels=["Original", "Four spans"], rows=span_rows(small=True)),
         **{f"prefill-{keys}": dict(title=f"Prompt scoring at {keys:,} keys", unit="µs",
                                     labels=["Separate", "Tile of 8"],
                                     rows=[[f"{q} queries", float(round(a, 2)), float(round(b, 2))]

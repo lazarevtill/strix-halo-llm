@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="754" viewBox="0 0 448 754" role="img" aria-labelledby="t d">
+<title id="t">Smaller key tables (µs)</title>
+<desc id="d">Original versus Four spans. 256 queries · 128 keys 53.78 vs 84.34. 256 queries · 256 keys 77.44 vs 84.66. 256 queries · 512 keys 91.03 vs 94.04. 256 queries · 768 keys 102.56 vs 103.58. 256 queries · 1,024 keys 110.34 vs 122.37. 256 queries · 2,048 keys 170.59 vs 171.85. 256 queries · 3,072 keys 219.88 vs 212.39. 256 queries · 4,096 keys 287.31 vs 261.9.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Smaller key tables</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Four spans</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">256 queries · 128 keys</text>
+<text x="432" y="92" text-anchor="end">56.8% more</text>
+<rect x="16" y="102" width="56.155" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">53.78</text>
+<rect x="16" y="123" width="88.065" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">84.34</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">256 queries · 256 keys</text>
+<text x="432" y="176" text-anchor="end">9.3% more</text>
+<rect x="16" y="186" width="80.860" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">77.44</text>
+<rect x="16" y="207" width="88.399" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">84.66</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">256 queries · 512 keys</text>
+<text x="432" y="260" text-anchor="end">3.3% more</text>
+<rect x="16" y="270" width="95.051" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">91.03</text>
+<rect x="16" y="291" width="98.194" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">94.04</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">256 queries · 768 keys</text>
+<text x="432" y="344" text-anchor="end">1.0% more</text>
+<rect x="16" y="354" width="107.090" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">102.56</text>
+<rect x="16" y="375" width="108.155" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">103.58</text>
+<path d="M16 406H432" stroke="#d9d9de"/>
+<text x="16" y="428" font-weight="600">256 queries · 1,024 keys</text>
+<text x="432" y="428" text-anchor="end">10.9% more</text>
+<rect x="16" y="438" width="115.214" height="11" fill="#232327"/>
+<text x="432" y="449" text-anchor="end">110.34</text>
+<rect x="16" y="459" width="127.775" height="11" fill="#d9132a"/>
+<text x="432" y="470" text-anchor="end">122.37</text>
+<path d="M16 490H432" stroke="#d9d9de"/>
+<text x="16" y="512" font-weight="600">256 queries · 2,048 keys</text>
+<text x="432" y="512" text-anchor="end">0.7% more</text>
+<rect x="16" y="522" width="178.125" height="11" fill="#232327"/>
+<text x="432" y="533" text-anchor="end">170.59</text>
+<rect x="16" y="543" width="179.440" height="11" fill="#d9132a"/>
+<text x="432" y="554" text-anchor="end">171.85</text>
+<path d="M16 574H432" stroke="#d9d9de"/>
+<text x="16" y="596" font-weight="600">256 queries · 3,072 keys</text>
+<text x="432" y="596" text-anchor="end">3.4% less</text>
+<rect x="16" y="606" width="229.592" height="11" fill="#232327"/>
+<text x="432" y="617" text-anchor="end">219.88</text>
+<rect x="16" y="627" width="221.771" height="11" fill="#d9132a"/>
+<text x="432" y="638" text-anchor="end">212.39</text>
+<path d="M16 658H432" stroke="#d9d9de"/>
+<text x="16" y="680" font-weight="600">256 queries · 4,096 keys</text>
+<text x="432" y="680" text-anchor="end">8.8% less</text>
+<rect x="16" y="690" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="701" text-anchor="end">287.31</text>
+<rect x="16" y="711" width="273.468" height="11" fill="#d9132a"/>
+<text x="432" y="722" text-anchor="end">261.90</text>
+</g>
+</svg>

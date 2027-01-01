@@ -1,0 +1,12 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14560,7 +14560,7 @@
+     const ggml_tensor * w = dst->src[2];
+     const ggml_tensor * m = dst->src[3];
+     const int64_t keys = k->ne[2];
+-    if (keys < 8192 || keys > 1048640 ||
++    if (keys < 128 || keys > 1048640 ||
+         (uint64_t) keys > 64ULL * lim.maxComputeWorkGroupCount[0] ||
+         32u / d->indexer_key_spans > lim.maxComputeWorkGroupCount[1] ||
+         q->type != GGML_TYPE_F32 || q->ne[0] != 128 || q->ne[1] != 4 || q->ne[2] != 256 || q->ne[3] != 1 ||

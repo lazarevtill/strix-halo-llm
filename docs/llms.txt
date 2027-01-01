@@ -10,6 +10,7 @@ Read the operating rules before running commands. Check the installed binary hel
 - [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - Measured comparisons with [data in JSON](https://strix.lazarev.cloud/assets/charts/data.json). Each row gives the input label, control value and candidate value in the stated unit.
 - [Guarded Vulkan gather and CPU cache updates](https://strix.lazarev.cloud/BUILD.html#build-the-guarded-gather-and-cpu-changes) - Rebuild the seven-patch source experiment, verify dispatch and compare it with the four-patch baseline.
 - [Score 256 queries](https://strix.lazarev.cloud/RESULTS.html#reuse-a-tile-across-32-queries) - Compare Vulkan tile reuse with a 128-query control.
+- [When smaller key tables lose](https://strix.lazarev.cloud/RESULTS.html#when-smaller-key-tables-lose) - Check 128 through 262,144 pooled keys before lowering the experimental span threshold.
 - [Read pool ends in place](https://strix.lazarev.cloud/RESULTS.html#skip-a-copy-of-pool-positions) - Inspect 1,056 CPU input-fill pairs and the layouts that got slower.
 - [Vulkan RoPE rounding](https://strix.lazarev.cloud/RESULTS.html#vulkan-rope-rounding) - Check the two-line shader patch, exact comparisons and timing reversals on Radeon 8060S.
 - [Four histories through the cache](https://strix.lazarev.cloud/RESULTS.html#four-histories-through-the-cache) - Compare full CPU input stages in both orders. Rebuild the synthetic probe without weights or a server.
