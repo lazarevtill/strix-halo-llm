@@ -1,4 +1,4 @@
-// One offline Python planner per successful batch. No Pi SDK, provider or client process.
+// Two jobs run in Node. Larger batches use the isolated Python planner. No Pi SDK, provider or client process.
 import assert from "node:assert/strict";
 import { bindIndependentJobs } from "./pi-jobs.mjs";
 import { planPiJobs } from "./pi-snapshots.mjs";
@@ -73,6 +73,30 @@ for (const [i,job] of second.entries()) {
   assert.equal(clients[i].session,1);
   assert.ok(!clients[i].history[0].content.includes("__proto__"));
 }
+
+// Exercise different code point and UTF-16 sort orders and a partial UTF-8 match.
+// The missing executable also checks that two-worker jobs don't spawn a helper.
+const absent = python + ".missing";
+for (const swap of [0, 1]) {
+  const rows = [0, 1].map(i => [
+    ["a", "a" + i], ["b", "b" + (i ? "🙂" : "🙃")], ["c", "cc" + i],
+    ["d", "dddd" + i], ["\u{10000}", ""], ["\ue000", ""],
+  ]);
+  const planned = await planPiJobs(scope, rows.map((_, i) => ({
+    scope, task: "Check", files: new Map(rows[i ^ swap].slice().reverse()),
+  })), absent);
+  for (const [i, job] of planned.entries()) {
+    assert.equal(job.records, [5,4,3,0,1,2].map(n => record(...rows[i ^ swap][n])).join(""));
+  }
+}
+const tie = await planPiJobs(scope, ["🙂", "🙃"].map((emoji, i) => ({
+  scope, task: "Check", files: new Map([["b", "b" + emoji], ["a", "a" + i]]),
+})), absent);
+assert.ok(tie.every(job => job.records.startsWith('["a", ')));
+const empty = await planPiJobs(scope, [[], [common]].map(files => ({
+  scope, task: "Check", files: new Map(files),
+})), absent);
+assert.deepEqual(empty.map(job => job.records), ["", record(...common)]);
 
 const three = await planPiJobs(scope, [[],[common],[common]].map(files => ({
   scope, files:new Map(files), task:"Read",

@@ -39,11 +39,19 @@ Each authorized ticket supplies its original scope object, a `Map` of file names
 
 ## What changes
 
-One isolated Python process per batch orders the file records. Supply the absolute path of a trusted interpreter from the host. Never let a ticket choose the executable or worker. File data travels through a local pipe. Only per-worker indices come back. Each index must appear exactly once in its own snapshot. The adapter builds each worker's JSON lines from that worker's original strings, keeps its task last and returns the jobs in caller order. The planner receives no questions, credentials or transcripts.
+For two jobs, `planPiJobs` orders the files inside Node.js. It puts identical records first, then picks the two remaining records with the longest matching start. It compares complete Unicode characters and counts their UTF-8 bytes. It uses the same tie breaker as [the Python helper](../shared_context.py). Every worker still gets every byte of its own files.
 
-Two jobs use `align_pair`, three use `group_related` and four use [`split_four`](../four_snapshots.py). Planning leaves message roles, tool schemas and follow-up requests to Pi. Use the ordinary session for follow-ups or order-sensitive work. Rebuild snapshots after edits. A change of workspace or authorization requires a new scope and workers.
+Three jobs use `group_related`. Four use [`split_four`](../four_snapshots.py) to compare the possible pairings. For those batches the adapter starts one isolated Python process. Only file records go in and only local file indices come back. Supply a trusted, absolute Python path for all batch sizes. Only the host chooses the executable.
 
-Measure planning time, fresh input tokens, first useful tool response and completion time against the same jobs in filename order. Rotate the order and verify changed facts. A longer textual prefix may still miss because of template formatting, placement or checkpoint retention. Count the local planning process in end-to-end time.
+The adapter checks every index and returns jobs in caller order, with the task last. Pi keeps control of message roles, tools and follow-ups. Use the ordinary session for order-sensitive work. Rebuild snapshots after an edit. A change of workspace or authorization requires a new scope and workers.
+
+### Choose a batch size
+
+- Submit all four together if the dispatcher needs to discover which jobs share files.
+- If two independent pairs already have separate queues, plan each pair as soon as both jobs are ready. Check that all four results still go to the original tickets.
+- If the second job needs the first job’s result, keep that dependency explicit. Never reuse another worker’s tool result to save a call.
+
+Measure from the start of planning through the last verified answer. Record the time to send the first request, fresh input tokens, generated tokens, the first useful tool result and whether the answer used the current revision. Swap the launch order and repeat. Compare the exact file order when isolating planning time. A longer text match can still miss after tokenization or slot placement.
 
 ## Reject incomplete work
 

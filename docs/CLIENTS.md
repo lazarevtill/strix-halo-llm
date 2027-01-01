@@ -4,7 +4,7 @@ order: 2
 section: Start
 title: "Connect OpenCode and other coding clients"
 description: "Match the provider schema to your client and verify tools through an API gateway."
-keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Pi RPC OpenBot Hermes new_session agent_settled prefix reuse Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"
+keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Pi RPC OpenBot Hermes new_session agent_settled prefix reuse session affinity planPiJobs Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"
 ---
 
 # Connect OpenCode and other coding clients
@@ -116,6 +116,19 @@ Use two independent jobs in the same authorized project. Put stable project note
 4. Record fresh tokens, time to the first request, first visible output and time to a verified answer. Repeat with the changing line first. Count an incorrect answer as a failure even if the server reported a large cache hit.
 
 For independent reads, compare one turn containing both calls with two separate turns. Check the call IDs, paths and results in each order. An extra read, an early final answer or an incomplete comparison disqualifies a speed claim. Keep unrelated users in separate sessions. A similar question alone never authorizes sharing cached answers.
+
+### Check session routing separately from prompt reuse
+
+Open two independent jobs, then make a follow-up in one of them. At the client and at the backend, record which session fields are present and whether they stayed the same. Keep their values private. Compare the number of overlapping requests, fresh input tokens and time to the first useful result.
+
+| Check | What it tells you |
+| --- | --- |
+| Both jobs share an ID and the second waits | Check whether the server queues a busy session. Give independent jobs separate sessions. |
+| The client sends an ID that the backend never receives | Check which gateway provider handles the route and whether it forwards that field. |
+| The backend receives different IDs and processes fewer fresh tokens | Compare the rendered token prefixes. A shared opening can still be reusable within the same authorized project. |
+| An edited file produces the old answer | Stop the comparison and verify the read path and the exact tool result. |
+
+[Pi’s OpenAI-compatible client](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md) supports several session header formats. [Bifrost’s OpenCode provider](https://github.com/maximhq/bifrost/blob/310ffd6e4a27231083399c5f206b5ef8265f95e4/core/providers/opencode/utils.go) resolves a session ID for its own upstream requests. Using the OpenCode app with a custom OpenAI-compatible route does not select that provider.
 
 ### Reuse a Pi worker without carrying the transcript
 
