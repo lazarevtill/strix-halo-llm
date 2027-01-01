@@ -245,6 +245,26 @@ def planning_rows():
     return rows
 
 
+def rotation_rows():
+    with (BENCH / "rope-rounding/timings.csv").open(encoding="utf-8") as f:
+        timings = list(csv.DictReader(f))
+    cases = [(f"{kind}-{i}", n) for kind in ("partial", "full") for i in range(1, 5) for n in (1, 4, 33)]
+    if [(r["run"], int(r["tokens"])) for r in timings] != cases:
+        raise ValueError("Expected two complete rotation comparisons in both orders")
+    rows = []
+    for kind, width in (("partial", 64), ("full", 256)):
+        for n in (1, 4, 33):
+            times = [int(t["elapsed_ns"]) / int(t["iterations"]) / 1000 for t in timings
+                     if t["run"].startswith(kind) and int(t["tokens"]) == n]
+            if min(times) <= 0:
+                raise ValueError("Nonpositive graph duration")
+            # Handwritten, generated, generated, handwritten. Average each pair of runs equally.
+            a, b, c, d = times
+            rows.append([f"{width} dims · {n} token" + ("s" if n != 1 else ""),
+                         round((a + d) / 2, 2), round((b + c) / 2, 2)])
+    return rows
+
+
 def charts():
     dual, wider = gather_heads()
     transitions, narrow = submission_pairs()
@@ -336,6 +356,8 @@ def charts():
                              labels=["Baseline", "Probe"], rows=reused_rows()),
         "gather-full-table": dict(title="4,194,304 backing rows", unit="% of tiled",
                                   labels=["Tiled", "Check IDs"], rows=full_table_rows()),
+        "rope-rounding": dict(title="Warm rotary graph time", unit="µs",
+                              labels=["Handwritten", "Corrected"], rows=rotation_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

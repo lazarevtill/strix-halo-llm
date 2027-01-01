@@ -1,0 +1,12 @@
+run,operation,params,status
+exact-before,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=1,n_seqs=1",FAIL
+exact-before,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=4,n_seqs=1",FAIL
+exact-before,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=33,n_seqs=1",FAIL
+exact-after,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=1,n_seqs=1",OK
+exact-after,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=4,n_seqs=1",OK
+exact-after,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=33,n_seqs=1",OK
+exact-traced,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=1,n_seqs=1",OK
+exact-traced,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=4,n_seqs=1",OK
+exact-traced,FUSION_EXACT_NORM_MUL_ROPE,"kind=1,head_dim=256,n_heads=16,n_tokens=33,n_seqs=1",OK
+wider-before,RMS_NORM_MUL_ROPE,"ne=[128,8,1,1],eps=0.000001,multi_add=0,mul=1,rope=1,set_rows=0,broadcast=1,mode=2,set_rows_type=f16,yarn=0,truncate=1,layout=contiguous,type=bf16,type_cast=f16",not supported [Vulkan0]
+wider-after,RMS_NORM_MUL_ROPE,"ne=[128,8,1,1],eps=0.000001,multi_add=0,mul=1,rope=1,set_rows=0,broadcast=1,mode=2,set_rows_type=f16,yarn=0,truncate=1,layout=contiguous,type=bf16,type_cast=f16",not supported [Vulkan0]

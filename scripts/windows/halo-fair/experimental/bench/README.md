@@ -58,6 +58,10 @@ $probe = ".\build\bin\test-backend-ops.exe"
 
 Compare the [two submission patches](submit-transitions/README.md) when a narrow matrix multiply precedes a much wider one. Start from a fresh gather tree for each patch. The test uses synchronized pairs and includes equal-width controls. Run `python -IB submit-transitions/packet.py` from this directory to verify the recorded graph times, routes, correctness counts and sensor coverage without starting a server.
 
+## Vulkan RoPE rounding
+
+[Check the generated rotation](rope-rounding/README.md) if the exact normalization and RoPE test fails. Compare both contraction orders, confirm the unfused output and time the two exact routes.
+
 ## Compiler experiments
 
 The [shader compiler comparison](codegen/README.md) covers generated epilogues. It has its own source patches, results and offline checks. It is separate from the 15 runs above and from the Windows release candidate.

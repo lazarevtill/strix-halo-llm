@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan RoPE FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -17,6 +17,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 
 | What you want to improve | Measurement | What to check next |
 | --- | --- | --- |
+| Failed exact rotation checks | [Vulkan RoPE rounding](#vulkan-rope-rounding) | Compare the generated and unfused outputs on your driver |
 | A wide graph following a narrow one | [Vulkan submission counts and times](#when-graph-width-changes) | Time both graphs including the return to narrow work |
 | Dispatch delay before the first call | [Pi planning time](#time-spent-planning-pi-jobs) | Confirm the pairing and time complete jobs |
 | Repeated edits in one workspace | [Unmatched text across two Git histories](#file-order-across-edits) | Response time and correct current files |
@@ -494,6 +495,18 @@ Each pair consists of two synchronized graphs. Each graph chains 160 matrix mult
 For a coding assistant, measure the pause in the active answer when the next prompt arrives. Keep a change only if the active stream and the new request both meet their latency targets. These graphs isolate submission overhead and GPU execution. They cannot predict server tokens per second or time to a usable answer.
 
 The [patches, timing records and verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/submit-transitions) cover 20,230 timed pairs in 32 timing processes plus 16 CPU-reference runs. Repetitions in one process share caches. The table weights processes equally. Both patches default off and require a separate build. Use `GGML_VK_GROW_SUBMIT` or `GGML_VK_CURRENT_SUBMIT` only with the matching patch.
+
+## Vulkan RoPE rounding
+
+**The two-line shader change fixed three exactness failures.** On a Radeon 8060S with Windows driver `32.0.32031.5009`, the upstream suite went from 171/174 to 174/174. Each build also passed 511 wider cases and skipped the same BF16 to FP16 conversion. The CPU ran all 512.
+
+The generated shader combines two products to rotate a pair of values. Explicitly fusing the first product made every output bit match the unfused GPU reference. Across 18,677,760 values, the original shader differed in 933,918 and the opposite order differed in 3,331,816. The largest absolute difference was just 4.77 × 10⁻⁷. A failed exactness test alone cannot predict answer quality.
+
+![Warm Vulkan graph time in microseconds. Corrected generation wins in both orders at 64 dimensions. All three full-width comparisons reverse direction.](assets/charts/rope-rounding.svg)
+
+The chart compares two correct paths. Each bar averages two runs. With 64 of 256 dimensions rotated, the generated graph took **1.86% to 4.97% less time** than the handwritten graph in both orders. With all 256 dimensions rotated, the winner changed with the order at 1, 4 and 33 token rows.
+
+Use the [patch, raw counts and offline verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/rope-rounding) to check your driver. These are warm graph times. The probe changes the base position to 1,048,000 without allocating a long history. It gives no API token rate. Released binaries are unchanged.
 
 ## Reuse shader compiler output
 

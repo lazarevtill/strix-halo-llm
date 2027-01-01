@@ -889,6 +889,46 @@
       ]
     ]
   },
+  "rope-rounding": {
+    "title": "Warm rotary graph time",
+    "unit": "µs",
+    "labels": [
+      "Handwritten",
+      "Corrected"
+    ],
+    "rows": [
+      [
+        "64 dims · 1 token",
+        44.68,
+        43.57
+      ],
+      [
+        "64 dims · 4 tokens",
+        44.65,
+        42.84
+      ],
+      [
+        "64 dims · 33 tokens",
+        38.69,
+        37.18
+      ],
+      [
+        "256 dims · 1 token",
+        43.75,
+        43.69
+      ],
+      [
+        "256 dims · 4 tokens",
+        42.73,
+        43.51
+      ],
+      [
+        "256 dims · 33 tokens",
+        37.07,
+        37.41
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",

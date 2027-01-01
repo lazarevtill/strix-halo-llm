@@ -1,0 +1,13 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -1137,8 +1137,8 @@
+          ", false, cos_theta, sin_theta);\n"
+          "    const float x0 = epilogue_row[c];\n"
+          "    const float x1 = epilogue_row[i1];\n"
+-         "    epilogue_after_row(idx, x0 * cos_theta - x1 * sin_theta);\n"
+-         "    epilogue_after_row(row + i1, x0 * sin_theta + x1 * cos_theta);\n"
++         "    epilogue_after_row(idx, fma(x0, cos_theta, -(x1 * sin_theta)));\n"
++         "    epilogue_after_row(row + i1, fma(x0, sin_theta, x1 * cos_theta));\n"
+          "}\n";
+ }
+ 
