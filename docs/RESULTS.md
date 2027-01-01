@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan RoPE FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "Vulkan RoPE phase error range reduction logarithmic frequency step FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -517,6 +517,18 @@ The generated shader combines two products to rotate a pair of values. Explicitl
 The chart compares two correct paths. Each bar averages two runs. With 64 of 256 dimensions rotated, the generated graph took **1.86% to 4.97% less time** than the handwritten graph in both orders. With all 256 dimensions rotated, the winner changed with the order at 1, 4 and 33 token rows.
 
 Use the [patch, raw counts and offline verifier](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/rope-rounding) to check your driver. These are warm graph times. The probe changes the base position to 1,048,000 without allocating a long history. It gives no API token rate. Released binaries are unchanged.
+
+### Rotary error at large positions
+
+Matching the unfused graph answers one question. How close are both outputs to the mathematical rotation? At a base position of **1,048,000**, a sequence of three changes lowered relative RMS error from **1.6374% to 0.5388%** against a binary64 reference.
+
+![Relative RMS error at base 1,048,000 fell as the shader reduced the angle, retained the multiplication remainder and used a logarithmic frequency step. The same rounding-only control appears on each row.](assets/charts/rope-phase.svg)
+
+The first change brings the angle close to zero before computing sine and cosine. The second recovers the rounded part of position times frequency. The last changes the way the CPU and GPU share the frequency calculation. Across 76,800 neighboring steps the largest error in the change of phase fell from 0.10006 to 0.0000005825 radians. Absolute phase error still reached 0.03987 radians.
+
+**The timing result was mixed.** At 33 rows the last variant took 8.83% more time in one direction and 5.90% less in reverse. A large position index needs only a small test vector here. Testing answer quality with long histories requires a separate workload.
+
+The [rotary precision experiment](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/rope-phase) provides the ordered patches, independent reference calculation, 1,152 error records and all 30 measured intervals.
 
 ## Reuse shader compiler output
 

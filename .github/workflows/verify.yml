@@ -115,6 +115,7 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/verify.py
           python scripts/windows/halo-fair/experimental/bench/codegen/verify.py
           python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/rope-rounding/verify.py
+          python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/rope-phase/verify.py
           python scripts/windows/halo-fair/experimental/bench/indexer/verify.py
           python scripts/windows/halo-fair/experimental/bench/gather/verify.py --base scripts/windows/halo-fair
           python scripts/windows/halo-fair/experimental/bench/gather-guard/verify.py --base scripts/windows/halo-fair

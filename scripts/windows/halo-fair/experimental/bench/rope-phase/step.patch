@@ -1,0 +1,58 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -100,10 +100,8 @@
+     return (anchor_size + 3) / 4 * 4 + 4 * (uint32_t) n_tensors;
+ }
+ 
+-// A rope step also passes its theta_scale in the push constants, right after the tensor offsets. WHY not
+-// as a literal in the code: a compile-time base lets the driver evaluate pow(theta_scale, j) when it
+-// builds the pipeline, which rounds differently from the pow the separate ROPE shader runs on the
+-// GPU, and theta feeds sin/cos, so every rotated element moved by a few ulps.
++// Pass the log2 frequency step after the tensor offsets. A literal could let the
++// driver fold exp2 at pipeline creation and disagree with the standalone shader.
+ static size_t epilogue_immediates(const vk_epilogue & ep) {
+     for (const vk_epilogue_step & s : ep.steps) {
+         if (s.op == GGML_OP_ROPE) {
+@@ -342,7 +340,7 @@
+             }
+             float corr[2];
+             ggml_rope_yarn_corr_dims(n_dims, ip[4], fp[5], fp[9], fp[10], ggml_rope_get_truncate(node), corr);
+-            step.rope = { mode, n_dims, n_offs, powf(fp[5], -2.0f / n_dims), fp[6], fp[7], fp[8], corr[0], corr[1], {} };
++            step.rope = { mode, n_dims, n_offs, float(-2.0 * std::log2(double(fp[5])) / n_dims), fp[6], fp[7], fp[8], corr[0], corr[1], {} };
+             if (multi) {
+                 memcpy(step.rope.sections, ip + 11, sizeof(step.rope.sections));
+             }
+@@ -1126,7 +1124,7 @@
+              ");\n";
+     }
+     c << "    float position = float(" << position << ");\n"
+-         "    float frequency = pow(uintBitsToFloat(EPILOGUE_OFFS(" << ep.tensors.size() << ")), float(j));\n";
++         "    float frequency = exp2(uintBitsToFloat(EPILOGUE_OFFS(" << ep.tensors.size() << ")) * float(j));\n";
+     const std::string divisor = s.index >= 0
+         ? element(ep, s.index, "j * " + u32(element_stride(ep.tensors[s.index].tensor, 0))) : "1.0";
+     c << "    float cos_theta, sin_theta;\n"
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -15312,7 +15312,7 @@
+     float corr_dims[2];
+     ggml_rope_yarn_corr_dims(n_dims, n_ctx_orig, freq_base, beta_fast, beta_slow, ggml_rope_get_truncate(dst), corr_dims);
+ 
+-    const float theta_scale = powf(freq_base, -2.0f/n_dims);
++    const float theta_scale = float(-2.0 * log2(double(freq_base)) / n_dims);
+ 
+     uint32_t nb01 = src0->nb[1] / ggml_type_size(src0->type);
+     uint32_t nb02 = src0->nb[2] / ggml_type_size(src0->type);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/rope_funcs.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/rope_funcs.glsl
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/rope_funcs.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/rope_funcs.glsl
+@@ -37,7 +37,7 @@
+ }
+ 
+ void rope_yarn(const float pos, const float power, const float divisor, const uint i0, out float cos_theta, out float sin_theta, rope_params p) {
+-    rope_yarn_rotation(pos, pow(p.theta_scale, power), divisor, i0, p.freq_scale, p.ext_factor, p.attn_factor, p.corr_dims[0], p.corr_dims[1],
++    rope_yarn_rotation(pos, exp2(p.theta_scale * power), divisor, i0, p.freq_scale, p.ext_factor, p.attn_factor, p.corr_dims[0], p.corr_dims[1],
+                        p.is_back != 0, cos_theta, sin_theta);
+ }
+ 

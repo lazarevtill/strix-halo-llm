@@ -250,6 +250,14 @@ def planning_rows():
     return rows
 
 
+def phase_rows():
+    rms, _ = runpy.run_path(str(BENCH / "rope-phase" / "verify.py"))["verify"]()
+    labels = [("reduction", "Reduce the angle"), ("remainder", "Keep the remainder"),
+              ("step", "Use a logarithmic step")]
+    return [[label, round(100 * rms["rounding", 1048000], 4), round(100 * rms[tag, 1048000], 4)]
+            for tag, label in labels]
+
+
 def rotation_rows():
     with (BENCH / "rope-rounding/timings.csv").open(encoding="utf-8") as f:
         timings = list(csv.DictReader(f))
@@ -364,6 +372,8 @@ def charts():
                                   labels=["Tiled", "Check IDs"], rows=full_table_rows()),
         "rope-rounding": dict(title="Warm rotary graph time", unit="µs",
                               labels=["Handwritten", "Corrected"], rows=rotation_rows()),
+        "rope-phase": dict(title="Error at position 1,048,000", unit="RMS %",
+                           labels=["Rounding", "Next change"], rows=phase_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",
                                labels=["Backfill", "Hold"], rows=list(helper_batches())),

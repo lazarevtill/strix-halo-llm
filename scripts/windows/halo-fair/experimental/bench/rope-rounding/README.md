@@ -1,5 +1,7 @@
 # Check Vulkan RoPE rounding on a Radeon 8060S
 
+For large positions, also [check the angles against a binary64 reference](../rope-phase/README.md).
+
 The [two-line patch](first.patch) made generated RMS normalization, multiplication and rotary position embedding (RoPE) match the unfused Vulkan result on Windows driver `32.0.32031.5009`. The change is experimental. The release archives do not contain it.
 
 Use this if `FUSION_EXACT_NORM_MUL_ROPE` fails. Try the patch in a separate build before disabling shader generation across the backend. Other drivers may round the unfused operation differently. Test again after a driver update.

@@ -60,7 +60,7 @@ Compare the [two submission patches](submit-transitions/README.md) when a narrow
 
 ## Vulkan RoPE rounding
 
-[Check the generated rotation](rope-rounding/README.md) if the exact normalization and RoPE test fails. Compare both contraction orders, confirm the unfused output and time the two exact routes.
+[Check the generated rotation](rope-rounding/README.md) if the exact normalization and RoPE test fails. Compare both contraction orders, confirm the unfused output and time the two exact routes. Then [measure phase drift](rope-phase/README.md) against a binary64 reference at three positions.
 
 ## Compiler experiments
 

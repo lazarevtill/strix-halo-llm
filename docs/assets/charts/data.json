@@ -979,6 +979,31 @@
       ]
     ]
   },
+  "rope-phase": {
+    "title": "Error at position 1,048,000",
+    "unit": "RMS %",
+    "labels": [
+      "Rounding",
+      "Next change"
+    ],
+    "rows": [
+      [
+        "Reduce the angle",
+        1.6374,
+        1.175
+      ],
+      [
+        "Keep the remainder",
+        1.6374,
+        1.0907
+      ],
+      [
+        "Use a logarithmic step",
+        1.6374,
+        0.5388
+      ]
+    ]
+  },
   "compiler": {
     "title": "First-use work in the test",
     "unit": "ms",
