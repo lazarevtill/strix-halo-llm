@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="502" viewBox="0 0 448 502" role="img" aria-labelledby="t d">
+<title id="t">Time to expand selected rows (µs)</title>
+<desc id="d">Original versus Rank once. 8,192 × 8 60.53 vs 48.88. 33,856 × 8 55.89 vs 46.65. 33,856 × 24 88.67 vs 55.79. 1,048,640 × 16 73.28 vs 50.21. 33,856 × 256 grouped 141.5 vs 142.43.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Time to expand selected rows</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Rank once</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">8,192 × 8</text>
+<text x="432" y="92" text-anchor="end">19.2% less</text>
+<rect x="16" y="102" width="127.494" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">60.53</text>
+<rect x="16" y="123" width="102.956" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">48.88</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">33,856 × 8</text>
+<text x="432" y="176" text-anchor="end">16.5% less</text>
+<rect x="16" y="186" width="117.721" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">55.89</text>
+<rect x="16" y="207" width="98.259" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">46.65</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">33,856 × 24</text>
+<text x="432" y="260" text-anchor="end">37.1% less</text>
+<rect x="16" y="270" width="186.765" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">88.67</text>
+<rect x="16" y="291" width="117.510" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">55.79</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">1,048,640 × 16</text>
+<text x="432" y="344" text-anchor="end">31.5% less</text>
+<rect x="16" y="354" width="154.350" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">73.28</text>
+<rect x="16" y="375" width="105.757" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">50.21</text>
+<path d="M16 406H432" stroke="#d9d9de"/>
+<text x="16" y="428" font-weight="600">33,856 × 256 grouped</text>
+<text x="432" y="428" text-anchor="end">0.7% more</text>
+<rect x="16" y="438" width="298.041" height="11" fill="#232327"/>
+<text x="432" y="449" text-anchor="end">141.50</text>
+<rect x="16" y="459" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="470" text-anchor="end">142.43</text>
+</g>
+</svg>

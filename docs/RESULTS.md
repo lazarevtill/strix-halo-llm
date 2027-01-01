@@ -353,6 +353,16 @@ The GPU picks 512 scores, then uses the winning indices to read values. The expe
 
 The [patch, 14 runs, correctness checks and sensor readings](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/topk-register) include masked rows, ties and tails. Only this separate source experiment recognizes `GGML_VK_TOPK_REGISTER=1`. Test longer single-query work first and measure the complete request before adopting it.
 
+## Rank each pick once
+
+For 512 selected blocks of four cells each, the regular Vulkan shader computes the same rank for each cell. The experimental shader computes the rank once per pick, then writes all four cells. It replaces nine workgroups with two for each output row.
+
+![Mean graph time in microseconds with the switch off and on. The four ungrouped examples took less time. The grouped control kept the same route.](assets/charts/rank-once.svg)
+
+The horizontal labels give score columns × query rows. Each bar averages two runs. The [patch, probe and all 17 shapes](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/rank-once) show both paired changes. All 14 eligible list and mask graphs took **10.97% to 40.96% less time** across the two run orders. The 256-row grouped control ranged from 2.53% less to 4.21% more time.
+
+Use `GGML_VK_ROWS_RANK_ONCE=1` only in the patched experiment after checking the trace for **8 to 32 ungrouped rows** and the exact layout. Four clients decoding one row each stay on the original shader. The graph starts after selection and ends before attention. Its timing cannot establish application throughput.
+
 ## When four scoring heads benefit
 
 **Keep the original route for two queries.** In three long two-query layouts, sharing each key across the four scoring heads increased graph time in both run orders. The fourth layout changed direction. All six layouts with three or four queries took less time in both orders. This is an optional source experiment on Radeon 8060S.

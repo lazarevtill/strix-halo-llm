@@ -1,0 +1,137 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -2472,4 +2472,17 @@
+         default:             return 0;
+     }
++}
++
++static bool ggml_vk_bj_flag(const char * name) {
++    const char * p = getenv(name);
++    return p && p[0] == '1' && p[1] == '\0';
++}
++static bool ggml_vk_rank_once() {
++    static const bool enabled = ggml_vk_bj_flag("GGML_VK_ROWS_RANK_ONCE");
++    return enabled;
++}
++static bool ggml_vk_rank_trace() {
++    static const bool enabled = ggml_vk_bj_flag("GGML_VK_BJ_TRACE");
++    return enabled;
+ }
+ 
+@@ -5049,4 +5062,9 @@
+         ggml_vk_create_pipeline(device, device->pipeline_top_k_rows[1], "top_k_rows_f16", top_k_rows_f16_len, top_k_rows_f16_data, "main", 6, sizeof(vk_op_top_k_rows_push_constants), {1, 1, 1}, {vk_top_k_rows_wg, vk_top_k_rows_max_top}, 1, true, true);
+         ggml_vk_create_pipeline(device, device->pipeline_top_k_rows[2], "top_k_rows_f32", top_k_rows_f32_len, top_k_rows_f32_data, "main", 6, sizeof(vk_op_top_k_rows_push_constants), {1, 1, 1}, {vk_top_k_rows_wg, vk_top_k_rows_max_top}, 1, true, true);
++        if (ggml_vk_rank_once() && device->uma && device->architecture == AMD_RDNA3 &&
++                device->vendor_id == VK_VENDOR_ID_AMD && device->driver_id == vk::DriverId::eAmdProprietary) {
++            ggml_vk_create_pipeline(device, device->pipeline_top_k_rows_bj[0], "top_k_rows_i32_bj", top_k_rows_i32_bj_len, top_k_rows_i32_bj_data, "main", 6, sizeof(vk_op_top_k_rows_push_constants), {1, 1, 1}, {vk_top_k_rows_wg, vk_top_k_rows_max_top}, 1, true, true);
++            ggml_vk_create_pipeline(device, device->pipeline_top_k_rows_bj[1], "top_k_rows_f16_bj", top_k_rows_f16_bj_len, top_k_rows_f16_bj_data, "main", 6, sizeof(vk_op_top_k_rows_push_constants), {1, 1, 1}, {vk_top_k_rows_wg, vk_top_k_rows_max_top}, 1, true, true);
++        }
+     }
+ 
+@@ -9929,4 +9947,23 @@
+     const uint32_t n_grp1  = (top_k->ne[1] + n_group - 1) / n_group;
+     const uint32_t n_groups = n_grp1 * top_k->ne[2] * top_k->ne[3];
++    // Only the two ungrouped, score-gated outputs of this exact layout.
++    // No condition depends on device values, so an existing capture can be replayed.
++    const bool rank_once = ggml_vk_rank_once() && type_idx < 2 && ctx->device->pipeline_top_k_rows_bj[type_idx] &&
++        n_group == 1 && top_k->ne[0] == 512 && top_k->ne[1] >= 8 && top_k->ne[1] <= 32 &&
++        top_k->ne[2] == 1 && top_k->ne[3] == 1 && top_k->type == GGML_TYPE_I32 &&
++        n_pick >= 512 && n_pick <= 1048640 && n_kv > 0 && n_kv <= 4194304 &&
++        blocks && blocks->type == GGML_TYPE_I32 && blocks->ne[0] == 4 && ggml_is_contiguous(blocks) &&
++        score && score->type == GGML_TYPE_F32 && score->ne[0] == n_pick &&
++        extra && extra->type == GGML_TYPE_I32 && extra->ne[0] == 3 &&
++        dst->ne[0] == 2304 && ggml_is_contiguous(dst) && ggml_nrows(dst) == top_k->ne[1] &&
++        ggml_nrows(score) == top_k->ne[1] && ggml_nrows(extra) == top_k->ne[1] &&
++        blocks->ne[2] == 1 && blocks->ne[3] == 1 &&
++        score->ne[1] == top_k->ne[1] && extra->ne[1] == top_k->ne[1] &&
++        ggml_is_contiguous_rows(top_k) && ggml_is_contiguous_rows(score) && ggml_is_contiguous_rows(extra) &&
++        top_k->nb[1] % 4 == 0 && score->nb[1] % 4 == 0 && extra->nb[1] % 4 == 0 &&
++        top_k->nb[1] <= 16ull*1024*1024 && score->nb[1] <= 16ull*1024*1024 && extra->nb[1] <= 16ull*1024*1024;
++    if (rank_once) {
++        pipeline = ctx->device->pipeline_top_k_rows_bj[type_idx];
++    }
+ 
+     ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
+@@ -9994,6 +10031,13 @@
+     const std::array<uint32_t, 3> elements = n_group > 1 ?
+         std::array<uint32_t, 3>{ n_groups, 1, 1 } :
+-        std::array<uint32_t, 3>{ (uint32_t)ggml_nrows(dst), CEIL_DIV((uint32_t)dst->ne[0], vk_top_k_rows_wg), 1 };
++        std::array<uint32_t, 3>{ (uint32_t)ggml_nrows(dst), rank_once ? 2u : CEIL_DIV((uint32_t)dst->ne[0], vk_top_k_rows_wg), 1 };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { k_buf, s_buf, b_buf, e_buf, d_buf, r_buf }, pc, elements);
++    if (ggml_vk_rank_trace()) {
++        const bool alt = pipeline->shader_data == top_k_rows_i32_bj_data || pipeline->shader_data == top_k_rows_f16_bj_data;
++        const bool orig = pipeline->shader_data == top_k_rows_i32_data || pipeline->shader_data == top_k_rows_f16_data ||
++                          pipeline->shader_data == top_k_rows_f32_data;
++        fprintf(stderr, "BJ_ROUTE %u %u %u %u %u %u %u %u\n", n_pick, (uint32_t) top_k->ne[1], type_idx,
++                alt ? 1u : orig ? 0u : 2u, n_group, (uint32_t) use_pairs, elements[0], elements[1]);
++    }
+ 
+     if (n_group > 1 && !use_pairs) {
+@@ -19576,4 +19620,5 @@
+ 
+     if (vk_graph_replay && ggml_vk_graph_replay(ctx, cached)) {
++        if (ggml_vk_rank_trace()) { fprintf(stderr, "BJ_REPLAY\n"); }
+         if (!ctx->device->support_async) {
+             ggml_vk_synchronize(ctx);
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1149,4 +1149,5 @@
+     vk_pipeline pipeline_top_k_mask_f16;
+     vk_pipeline pipeline_top_k_mask_f32;
++    vk_pipeline pipeline_top_k_rows_bj[2];
+     vk_pipeline pipeline_top_k_rows[3]; // I32 list, F16 mask, F32 mask
+     std::map<vk_solve_tri_pipeline_state, vk_pipeline> pipeline_solve_tri_f32;
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/top_k_rows.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/top_k_rows.comp
+@@ -100,4 +100,35 @@
+     barrier();
+ 
++#ifdef BJ_RANK
++    // Exactly 512 picks, two groups of 256. The unique composite key fixes tie and dead order.
++    const uint k = gl_WorkGroupID.y*BLOCK_SIZE + tid;
++    const uint key = sh_keys[k / 4u][k % 4u];
++    const int p = int(key / MAX_TOP) - 1;
++    const uint dst_row = d_offset + i1*nbd1 + i2*nbd2 + i3*nbd3;
++    bool live = p >= 0 && uint(p) < n_pick;
++    if (live) {
++        live = is_live(data_s[s_offset + uint(p) + i1*nbs1 + i2*nbs2 + i3*nbs3]);
++    }
++    uint r = 0;
++    for (uint j = 0; j < n_top4; ++j) {
++        const uvec4 lt = uvec4(lessThan(sh_keys[j], uvec4(key)));
++        r += lt.x + lt.y + lt.z + lt.w;
++    }
++    for (uint i = 0; i < 4u; ++i) {
++        int c = -1;
++        if (live) {
++            c = valid_cell(data_b[b_offset + uint(p)*4u + i]);
++        }
++        store(dst_row + 4u*r + i, c, c >= 0);
++    }
++    // The first group also owns the three extras and 253 padding entries.
++    if (gl_WorkGroupID.y == 0u) {
++        int c = -1;
++        if (tid < 3u) {
++            c = valid_cell(data_e[e_offset + tid + i1*nbe1 + i2*nbe2 + i3*nbe3]);
++        }
++        store(dst_row + 2048u + tid, c, c >= 0);
++    }
++#else
+     const uint e = gl_WorkGroupID.y*BLOCK_SIZE + tid;
+     if (e >= n_res) {
+@@ -138,4 +169,5 @@
+ 
+     store(d_offset + i1*nbd1 + i2*nbd2 + i3*nbd3 + d, c, c >= 0);
++#endif
+ }
+ 
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -935,5 +935,7 @@
+     string_to_spv("top_k_mask_f32", "top_k_mask.comp", {{"MASK_TYPE", "uint"}});
+     string_to_spv("top_k_rows_i32", "top_k_rows.comp", {{"OUT_TYPE", "int"}, {"IS_LIST", "1"}});
++    string_to_spv("top_k_rows_i32_bj", "top_k_rows.comp", {{"BJ_RANK", "1"}, {"OUT_TYPE", "int"}, {"IS_LIST", "1"}});
+     string_to_spv("top_k_rows_f16", "top_k_rows.comp", {{"OUT_TYPE", "uint16_t"}, {"IS_LIST", "0"}});
++    string_to_spv("top_k_rows_f16_bj", "top_k_rows.comp", {{"BJ_RANK", "1"}, {"OUT_TYPE", "uint16_t"}, {"IS_LIST", "0"}});
+     string_to_spv("top_k_rows_f32", "top_k_rows.comp", {{"OUT_TYPE", "uint"}, {"IS_LIST", "0"}});
+     string_to_spv("cumsum_f32", "cumsum.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"D_TYPE", "float"}}));

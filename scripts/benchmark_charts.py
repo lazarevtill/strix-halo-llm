@@ -250,6 +250,18 @@ def planning_rows():
     return rows
 
 
+def rank_rows():
+    times = runpy.run_path(str(BENCH / "rank-once" / "verify.py"))["verify"]()
+    cases = [(8192, 8, 0), (33856, 8, 0), (33856, 24, 0), (1048640, 16, 0), (33856, 256, 4)]
+    rows = []
+    for shape in cases:
+        columns, width, layout = shape
+        a, b, c, d = times[shape]
+        label = f"{columns:,} × {width}" + (" grouped" if layout == 4 else "")
+        rows.append([label, round((a + d) / 2, 2), round((b + c) / 2, 2)])
+    return rows
+
+
 def phase_rows():
     rms, _ = runpy.run_path(str(BENCH / "rope-phase" / "verify.py"))["verify"]()
     labels = [("reduction", "Reduce the angle"), ("remainder", "Keep the remainder"),
@@ -372,6 +384,8 @@ def charts():
                                   labels=["Tiled", "Check IDs"], rows=full_table_rows()),
         "rope-rounding": dict(title="Warm rotary graph time", unit="µs",
                               labels=["Handwritten", "Corrected"], rows=rotation_rows()),
+        "rank-once": dict(title="Time to expand selected rows", unit="µs",
+                          labels=["Original", "Rank once"], rows=rank_rows()),
         "rope-phase": dict(title="Error at position 1,048,000", unit="RMS %",
                            labels=["Rounding", "Next change"], rows=phase_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),

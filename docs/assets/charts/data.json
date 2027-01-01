@@ -979,6 +979,41 @@
       ]
     ]
   },
+  "rank-once": {
+    "title": "Time to expand selected rows",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Rank once"
+    ],
+    "rows": [
+      [
+        "8,192 × 8",
+        60.53,
+        48.88
+      ],
+      [
+        "33,856 × 8",
+        55.89,
+        46.65
+      ],
+      [
+        "33,856 × 24",
+        88.67,
+        55.79
+      ],
+      [
+        "1,048,640 × 16",
+        73.28,
+        50.21
+      ],
+      [
+        "33,856 × 256 grouped",
+        141.5,
+        142.43
+      ]
+    ]
+  },
   "rope-phase": {
     "title": "Error at position 1,048,000",
     "unit": "RMS %",

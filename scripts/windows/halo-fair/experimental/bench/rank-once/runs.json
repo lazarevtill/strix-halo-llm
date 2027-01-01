@@ -1,0 +1,359 @@
+{
+  "sources": {
+    "ggml/src/ggml-vulkan/ggml-vulkan.cpp": [
+      "d7554d0dcc6f296a6c78a51a066a490855d7cfcdc46fa25d8ff68eed3b497dd2",
+      "e6dc3fecd8e778b25836add12e567d96f2bb97987c59b3ef62db01028679afd6"
+    ],
+    "ggml/src/ggml-vulkan/ggml-vulkan-types.h": [
+      "8da18014fd14686b3f18d5a237f1264a5357645ef16de5022d39719eebd54d31",
+      "256a1e36b2c2ca35c8812531c511fa976af34b88996bc5579b7f03f4e7c11b70"
+    ],
+    "ggml/src/ggml-vulkan/vulkan-shaders/top_k_rows.comp": [
+      "a6b8001336ccf1dafe47f7b2c1cd3ce977e8fc358ba604163c3c1a6e090f867a",
+      "62953b31a197ddf9108757c5c1e62845fb9d83c68aa44bc621b8987faec07161"
+    ],
+    "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": [
+      "dae89c29baba56adcb3d598f5721aed71591dfcf80f0354605fa28c90bfee0f9",
+      "a92137cfbb9d4ed17bc97f03f2cf707decb470d3424e43fbf85d2b11e6500446"
+    ]
+  },
+  "collector": {
+    "amd-metrics.exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "amd-metrics.cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "memory.ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "driver": "32.0.32031.5009",
+  "runs": {
+    "stock": {
+      "raw_amd": 4,
+      "raw_windows": 3,
+      "begin": 1798775534.9929907,
+      "end": 1798775536.4051628,
+      "amd": 1,
+      "windows": 1,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_BJ_TRACE": "1"
+      },
+      "arm": "stock",
+      "group": "all",
+      "score": "96c98a95beb3d8a66c9d55398afa1a374a0f5e6ae272b8c105bc066a7aca9971",
+      "size": 76960968
+    },
+    "once": {
+      "raw_amd": 4,
+      "raw_windows": 3,
+      "begin": 1798775564.6809459,
+      "end": 1798775565.9591637,
+      "amd": 1,
+      "windows": 1,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1",
+        "GGML_VK_BJ_TRACE": "1"
+      },
+      "arm": "once",
+      "group": "all",
+      "score": "96c98a95beb3d8a66c9d55398afa1a374a0f5e6ae272b8c105bc066a7aca9971",
+      "size": 76960968
+    },
+    "tails-1": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798775605.4444127,
+      "end": 1798775643.2028584,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "tails",
+      "arm": "stock"
+    },
+    "tails-2": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798775704.294126,
+      "end": 1798775742.048782,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "tails",
+      "arm": "once"
+    },
+    "tails-3": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798775768.6324415,
+      "end": 1798775806.3823006,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "tails",
+      "arm": "once"
+    },
+    "tails-4": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798775832.8781054,
+      "end": 1798775870.6296098,
+      "amd": 18,
+      "windows": 19,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "tails",
+      "arm": "stock"
+    },
+    "middle-1": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798788323.501964,
+      "end": 1798788361.309643,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "middle",
+      "arm": "stock"
+    },
+    "middle-2": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798788388.123727,
+      "end": 1798788425.8784556,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "middle",
+      "arm": "once"
+    },
+    "middle-3": {
+      "raw_amd": 21,
+      "raw_windows": 19,
+      "begin": 1798788454.1154413,
+      "end": 1798788491.9217741,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "middle",
+      "arm": "once"
+    },
+    "middle-4": {
+      "raw_amd": 21,
+      "raw_windows": 20,
+      "begin": 1798788519.3669417,
+      "end": 1798788557.14469,
+      "amd": 18,
+      "windows": 18,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "middle",
+      "arm": "stock"
+    },
+    "deep-1": {
+      "raw_amd": 17,
+      "raw_windows": 16,
+      "begin": 1798775932.7314918,
+      "end": 1798775963.06018,
+      "amd": 15,
+      "windows": 14,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "deep",
+      "arm": "stock"
+    },
+    "deep-2": {
+      "raw_amd": 17,
+      "raw_windows": 16,
+      "begin": 1798775989.7417629,
+      "end": 1798776020.0808983,
+      "amd": 15,
+      "windows": 14,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "deep",
+      "arm": "once"
+    },
+    "deep-3": {
+      "raw_amd": 17,
+      "raw_windows": 16,
+      "begin": 1798776046.9973152,
+      "end": 1798776077.3205695,
+      "amd": 15,
+      "windows": 15,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "deep",
+      "arm": "once"
+    },
+    "deep-4": {
+      "raw_amd": 17,
+      "raw_windows": 16,
+      "begin": 1798776103.8812425,
+      "end": 1798776134.2224686,
+      "amd": 15,
+      "windows": 15,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "deep",
+      "arm": "stock"
+    },
+    "fallback-1": {
+      "raw_amd": 16,
+      "raw_windows": 13,
+      "begin": 1798788727.8806572,
+      "end": 1798788750.7208035,
+      "amd": 12,
+      "windows": 11,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "fallback",
+      "arm": "stock"
+    },
+    "fallback-2": {
+      "raw_amd": 13,
+      "raw_windows": 13,
+      "begin": 1798788776.981374,
+      "end": 1798788799.8468425,
+      "amd": 11,
+      "windows": 11,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "fallback",
+      "arm": "once"
+    },
+    "fallback-3": {
+      "raw_amd": 14,
+      "raw_windows": 12,
+      "begin": 1798788826.6792889,
+      "end": 1798788849.956821,
+      "amd": 11,
+      "windows": 11,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096",
+        "GGML_VK_ROWS_RANK_ONCE": "1"
+      },
+      "group": "fallback",
+      "arm": "once"
+    },
+    "fallback-4": {
+      "raw_amd": 13,
+      "raw_windows": 12,
+      "begin": 1798788877.9267318,
+      "end": 1798788900.8004892,
+      "amd": 11,
+      "windows": 10,
+      "other_programs": 7,
+      "test_sha256": "f35e6f1d2ffa829a28f476c5d2d5bc0239baded86f0a7c6382d7092123a2ca3c",
+      "vulkan_sha256": "6210ab9d8ac8e9ab52263439115875e3af1a208030bcfa7edee012a98d5ab6f6",
+      "env": {
+        "GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM": "1",
+        "GGML_VK_ROWS_PAIR_MIN": "4096"
+      },
+      "group": "fallback",
+      "arm": "stock"
+    }
+  },
+  "upstream": "fa786e7e98e32a671afe3bdae7fefb98f21f2d8c",
+  "sha256": {
+    "probe.cpp": "eb8df4fd9173bd87615af6e42ab046056182a0f04c98195ac961e0c509c11fce",
+    "qualify.py": "d669877bc4566ac2385c618d00bd41ba7b7826e5676105abb857fdc35bf60d38",
+    "rank-once.patch": "2c552caeab5d8ae854b01c3685e43892210e95b2188348b1ac78275e95ab63a2",
+    "checks.csv": "948e5d776d9c220eb802e491d00d1af0553025fa1475ce4c7b0d7a7e86975f59",
+    "timings.csv": "9bd3aff740a70947cb798c6054ff241039c0b50afce0a95968ad6731fbc30847",
+    "adlx.csv": "94e62dfb77419774abaf66ea659b7dcf848a1807a888dea3573ac5e68549876a",
+    "memory.csv": "8269aa3541a490b0c199d7e030a9d08f461f673052230d0ccb5df0b48c710c3a"
+  }
+}
