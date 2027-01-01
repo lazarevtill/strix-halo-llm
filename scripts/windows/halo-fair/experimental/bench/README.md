@@ -73,6 +73,7 @@ The [shader compiler comparison](codegen/README.md) covers generated epilogues. 
 | Shared physical rows | [Check row IDs on every replay](gather-reuse/README.md) | Three balanced graphs saved 10.77% to 17.59% on smaller tables. Both guards exclude 4,194,304 backing rows. |
 | 256 prompt queries | [Reuse one F32 key tile](spans/README.md) | At 262,144 keys four spans cut the full graph time by 39.92% to 42.37%. |
 | CPU input preparation | [Read pool ends in place](pool-end/README.md) | With one query per sequence the CPU fill took about 26% less time. Short wide cases varied. |
+| CPU batch setup and input fill | [Four long histories](pool-integration/README.md) | Compare both orders at widths 1, 2 and 4. Two builds each check 594 recorded batches. The original CPU stages took 22.51% and 24.51% less time at four full histories. Some short cases got slower. |
 | Already expanded F32 rows | [Try a smaller workgroup](indexer/README.md) | 666.185 → 761.055 µs for scoring alone |
 
 Each row measures a different operation or shape. Compare each candidate only with its own control. Follow each directory's patch order and prerequisites. Each directory has a standalone `verify.py`, a build recipe, raw data and telemetry.

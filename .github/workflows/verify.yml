@@ -120,6 +120,7 @@ jobs:
           python scripts/windows/halo-fair/experimental/bench/compact/verify.py
           python scripts/windows/halo-fair/experimental/bench/compact-offsets/verify.py
           python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/pool-end/verify.py
+          python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/pool-integration/verify.py
           python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/spans/verify.py
           python -IB -X utf8 scripts/windows/halo-fair/experimental/bench/spans/check_dispatch.py --self-test
           python scripts/windows/halo-fair/experimental/bench/prefill/verify.py

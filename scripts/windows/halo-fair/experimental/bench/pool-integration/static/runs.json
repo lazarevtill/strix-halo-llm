@@ -1,0 +1,179 @@
+{
+  "compiler": "MSVC 14.44.35207",
+  "period_us": 2000000,
+  "windows_delay_us": 490000,
+  "collectors": {
+    "adlx_cpp": "a9c52e94bd20cfa494b706051f739e4f00a36c2881b4b27acdc945d8b0b1be30",
+    "adlx_exe": "d28e768805d997982c7b5cdf41eb7a18a47e3d2e4f7a5be56cc71ad2dbf3b7b5",
+    "windows_ps1": "5891c762758f4098d0b0caa1b4502b11cbb7f5df7f52dd2150a590d8721ba037"
+  },
+  "driver": "32.0.32031.5009",
+  "runs": {
+    "trace-a": {
+      "window_us": 10176191,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        16487
+      ],
+      "adlx": {
+        "samples": 8,
+        "in_window": 5,
+        "first_us": 166156,
+        "last_us": 8183156,
+        "max_gap_us": 2012000,
+        "max_inside_gap_us": 2009000
+      },
+      "windows": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 318156,
+        "last_us": 8821156,
+        "max_gap_us": 2154000,
+        "max_inside_gap_us": 2154000
+      }
+    },
+    "trace-b": {
+      "window_us": 10099246,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        16487
+      ],
+      "adlx": {
+        "samples": 8,
+        "in_window": 5,
+        "first_us": 217667,
+        "last_us": 8251667,
+        "max_gap_us": 2015000,
+        "max_inside_gap_us": 2015000
+      },
+      "windows": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 209667,
+        "last_us": 8494667,
+        "max_gap_us": 2133000,
+        "max_inside_gap_us": 2133000
+      }
+    },
+    "a1": {
+      "window_us": 8941381,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        0
+      ],
+      "adlx": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 264716,
+        "last_us": 8302716,
+        "max_gap_us": 2015000,
+        "max_inside_gap_us": 2015000
+      },
+      "windows": {
+        "samples": 6,
+        "in_window": 5,
+        "first_us": 178716,
+        "last_us": 8382716,
+        "max_gap_us": 2094000,
+        "max_inside_gap_us": 2087000
+      }
+    },
+    "b1": {
+      "window_us": 8583841,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        0
+      ],
+      "adlx": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 248605,
+        "last_us": 8276605,
+        "max_gap_us": 2015000,
+        "max_inside_gap_us": 2015000
+      },
+      "windows": {
+        "samples": 6,
+        "in_window": 5,
+        "first_us": 121605,
+        "last_us": 8242605,
+        "max_gap_us": 2046000,
+        "max_inside_gap_us": 2046000
+      }
+    },
+    "b2": {
+      "window_us": 9290083,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        0
+      ],
+      "adlx": {
+        "samples": 8,
+        "in_window": 5,
+        "first_us": 235497,
+        "last_us": 8263497,
+        "max_gap_us": 2014000,
+        "max_inside_gap_us": 2011000
+      },
+      "windows": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 126497,
+        "last_us": 8304497,
+        "max_gap_us": 2073000,
+        "max_inside_gap_us": 2073000
+      }
+    },
+    "a2": {
+      "window_us": 9282349,
+      "other_processes": 7,
+      "pass": [
+        4194304,
+        99,
+        16487,
+        0
+      ],
+      "adlx": {
+        "samples": 8,
+        "in_window": 5,
+        "first_us": 245623,
+        "last_us": 8266623,
+        "max_gap_us": 2011000,
+        "max_inside_gap_us": 2008000
+      },
+      "windows": {
+        "samples": 7,
+        "in_window": 5,
+        "first_us": 130623,
+        "last_us": 8291623,
+        "max_gap_us": 2142000,
+        "max_inside_gap_us": 2083000
+      }
+    }
+  },
+  "sha256": {
+    "CMakeLists.txt": "8b31d894054fd98802ab09ac8bc7e82cb445d3bd772eb06bd75889f284892380",
+    "host.cpp": "e4f378776f5709aae1cf813f39e7c79f86df3bd6f2f42022c6739dfa3812e2e0",
+    "generate.py": "cb8d0b3090924010ee1ab9ecaf610223c2d45a3e791d4bd6f3daa2d948f2d3e1",
+    "verify.py": "9cce6e6336cc771183eb4639a4cb0e47af053610f45b406812f5af25e8d1c08e",
+    "adlx.csv": "ce4bf3000cfcba9350c42fd22ab8737aaf7278a3912b11196a8ad0d2ddf7e525",
+    "memory.csv": "3421223dad41f2257f87e0a555c2a9a17d636ceac9d406301f0d01901f7d9485",
+    "cases.csv": "15b61ef887ad769839840f87fc381ac85ae186196bb0b40431a9395f6543878a",
+    "results.md": "9d69180b433bfd015aacb088602bfd5fc885366cf36f073ccd908bdfbbb53fcc"
+  }
+}

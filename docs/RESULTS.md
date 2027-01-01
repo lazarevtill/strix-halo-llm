@@ -436,6 +436,16 @@ At one query per sequence, the CPU spent **25.98% less time filling inputs** wit
 
 The bars show median times from eight pairs per contiguous layout at limit 80. The [patch, fixture and all 1,056 pairs](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/pool-end) also cover shared, reordered and tied positions. At 256 total queries the median saving fell to 10.57% at limit 80 and 6.79% at 16. Of 528 wide pairs, 87 got slower. Run both orders on your layouts. This test excludes GPU work and request handling.
 
+### Four histories through the cache
+
+Does skipping the copy still help after batch setup and cache updates? **With four active sequences at 1,048,576 positions each, the measured CPU stages took 1.15 and 1.28 ms less per batch.** With one short sequence at 8,192, the same change added 4.70 and 13.70 µs. The first comparison used the same linked objects except for the input writer.
+
+![At four full histories, CPU stages took 5.11 and 5.22 ms before the change and 3.96 and 3.94 ms after it. In a separate standalone build the reference varied from 5.26 to 7.96 ms.](assets/charts/pool-integration.svg)
+
+Each row shows the median of eight one-token steps per active sequence. A copies pool ends. B looks them up in place. We reversed the order and repeated the test in a standalone build. The standalone reference varied enough to move the apparent gain from 33.38% to 56.05%. Keep those comparisons separate.
+
+The [C++ probe and build recipe](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/pool-integration) check eight tensors with synthetic positions. Compare [the original timings](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/pool-integration/results.md) with the [standalone replay](https://github.com/lazarevtill/strix-halo-llm/blob/main/scripts/windows/halo-fair/experimental/bench/pool-integration/static/results.md). Both exclude GPU computation, network delays and queueing. Use request traces to check how often the writer actually runs before estimating an end-to-end gain.
+
 ## When graph width changes
 
 **On the Radeon 8060S, changing the submission budget cut time for a width-1 graph followed by width 64 from 10.81 to 10.12 ms.** The larger graph used 8 submissions instead of 160. With widths 1 and 256 the same policy saved 0.74 ms per pair, while the first graph alone took 0.04 ms longer.

@@ -193,6 +193,26 @@ def pool_end_rows():
     return rows
 
 
+def pool_integration_rows():
+    root = BENCH / "pool-integration"
+    proof = runpy.run_path(str(root / "verify.py"))
+    rows = []
+    for folder, label in (("", "Relinked"), ("static", "Standalone")):
+        proof["verify"](BENCH, folder)
+        with (root / folder / "cases.csv").open(encoding="utf-8") as src:
+            steps = [r for r in csv.DictReader(src) if r["target"] == "1048576" and r["width"] == "4"]
+        for order, keys in (("A then B", ("a1", "b1")), ("B then A", ("a2", "b2"))):
+            pair = []
+            for key in keys:
+                values = [sum(int(r[k]) for k in ("prepare_ns", "fill_ns", "next_ns"))
+                          for r in steps if r["run"] == key]
+                if len(values) != 8:
+                    raise ValueError("Expected eight CPU steps per arm")
+                pair.append(round(median(values) / 1000, 2))
+            rows.append([f"{label} · {order}", *pair])
+    return rows
+
+
 def span_rows():
     root = BENCH / "spans"
     pairs = runpy.run_path(str(root / "verify.py"))["verify"](root, BENCH)
@@ -274,6 +294,7 @@ def charts():
                                           for (k, q), (a, b, _) in prefill.items() if k == keys and q > 4])
            for keys in (32768, 262144)},
         "pool-end": dict(title="CPU input fill at limit 80", unit="µs", labels=["Copy", "Read in place"], rows=pool_end_rows()),
+        "pool-integration": dict(title="CPU stages at four full histories", unit="µs", labels=["A · copy", "B · in place"], rows=pool_integration_rows()),
         "host-bookkeeping": dict(title="CPU work per cache step", unit="µs", labels=["Control", "Compact"], rows=compact),
         "inline-marks": dict(title="CPU time by batch and state", unit="% of 16", labels=["16 marks", "80 marks"], rows=marks),
         "tile-crossover": dict(title="Two queries on expanded keys", unit="µs", labels=["Eight positions", "Two positions"], rows=crossover),

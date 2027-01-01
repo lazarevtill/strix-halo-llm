@@ -304,6 +304,36 @@
       ]
     ]
   },
+  "pool-integration": {
+    "title": "CPU stages at four full histories",
+    "unit": "µs",
+    "labels": [
+      "A · copy",
+      "B · in place"
+    ],
+    "rows": [
+      [
+        "Relinked · A then B",
+        5113.35,
+        3962.45
+      ],
+      [
+        "Relinked · B then A",
+        5219.85,
+        3940.55
+      ],
+      [
+        "Standalone · A then B",
+        5257.6,
+        3502.7
+      ],
+      [
+        "Standalone · B then A",
+        7961.0,
+        3498.5
+      ]
+    ]
+  },
   "host-bookkeeping": {
     "title": "CPU work per cache step",
     "unit": "µs",

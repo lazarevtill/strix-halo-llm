@@ -106,6 +106,17 @@ Keep trusted policy and tool definitions in their original roles. Put the changi
 | [Hermes](https://github.com/NousResearch/hermes-agent/blob/v1.1.2/agent/system_prompt.py) | Keep the same project profile and let the client manage conversation timestamps. | Resume a session for a dependent follow-up. Use a separate session for independent questions. |
 | [Claude Code](https://code.claude.com/docs/en/llm-gateway-protocol) | Version 2.1.181 and later keeps the attribution block stable within a conversation on a custom base URL. | Inspect changes before and after the gateway. Check whether a changing first block explains misses before changing client options. |
 
+### Check a shared prefix with a real edit
+
+Use two independent jobs in the same authorized project. Put stable project notes first and the changing filename, revision and question in the user turn. Keep the original system instructions, permissions and tool definitions intact. Two clients can send identical file text and still produce different token prefixes.
+
+1. Change a return condition and a marker in the second snapshot. Give each job a separate writable workspace.
+2. Require a read of the assigned path. Check that the next request contains the matching tool result before grading its answer.
+3. Give the output format explicitly, for example `<TEST_LABEL> <lowercase_action>`. Ask the worker to replace both placeholders and omit the angle brackets. Check the entire response, including field order, against the current fixture.
+4. Record fresh tokens, time to the first request, first visible output and time to a verified answer. Repeat with the changing line first. Count an incorrect answer as a failure even if the server reported a large cache hit.
+
+For independent reads, compare one turn containing both calls with two separate turns. Check the call IDs, paths and results in each order. An extra read, an early final answer or an incomplete comparison disqualifies a speed claim. Keep unrelated users in separate sessions. A similar question alone never authorizes sharing cached answers.
+
 ### Reuse a Pi worker without carrying the transcript
 
 For tasks with the same owner, workspace and permissions, use one running job per worker. With [Pi RPC](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/rpc.md), start `pi --mode rpc --no-session` using the intended provider. Read newline-delimited JSON continuously and match command IDs.
