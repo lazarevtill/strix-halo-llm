@@ -1186,6 +1186,80 @@
     "url": "/RESULTS.html#four-workers-with-different-files",
     "direction": "lower"
   },
+  "edits-three": {
+    "title": "Three edited snapshots",
+    "unit": "bytes",
+    "labels": [
+      "Grouped",
+      "Aligned"
+    ],
+    "rows": [
+      [
+        "Field guide repo",
+        97649285,
+        96066473
+      ],
+      [
+        "Server",
+        22932282,
+        22863887
+      ],
+      [
+        "Vulkan",
+        84925924,
+        78628662
+      ],
+      [
+        "Common code",
+        45861713,
+        45425964
+      ],
+      [
+        "Tests",
+        260831129,
+        259193453
+      ]
+    ],
+    "url": "/RESULTS.html#ordering-edited-files-across-workers",
+    "direction": "lower"
+  },
+  "edits-four": {
+    "title": "Four edited snapshots",
+    "unit": "bytes",
+    "labels": [
+      "Paired",
+      "Aligned"
+    ],
+    "rows": [
+      [
+        "Field guide repo",
+        106881807,
+        105256214
+      ],
+      [
+        "Server",
+        22601515,
+        22274309
+      ],
+      [
+        "Vulkan",
+        92504940,
+        89279458
+      ],
+      [
+        "Common code",
+        46229535,
+        45752033
+      ],
+      [
+        "Tests",
+        270434082,
+        268476540
+      ]
+    ],
+    "url": "/RESULTS.html#ordering-edited-files-across-workers",
+    "direction": "lower"
+  },
   "four-snapshots": {
     "title": "Four consecutive revisions",
     "unit": "bytes",

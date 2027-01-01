@@ -34,6 +34,28 @@ FOUR = {
 }
 
 
+# Windows, strict reductions, previous distinct bytes and optimal distinct bytes.
+EDITS = {
+    3: {
+        "Field guide repo": (109, 88, 97649285, 96066473),
+        "Server": (9, 3, 22932282, 22863887),
+        "Vulkan": (17, 10, 84925924, 78628662),
+        "Common code": (19, 12, 45861713, 45425964),
+        "Benchmark": (0, 0, 0, 0),
+        "Examples": (0, 0, 0, 0),
+        "Tests": (55, 21, 260831129, 259193453),
+    },
+    4: {
+        "Field guide repo": (108, 92, 106881807, 105256214),
+        "Server": (8, 4, 22601515, 22274309),
+        "Vulkan": (16, 13, 92504940, 89279458),
+        "Common code": (18, 11, 46229535, 45752033),
+        "Benchmark": (0, 0, 0, 0),
+        "Examples": (0, 0, 0, 0),
+        "Tests": (54, 30, 270434082, 268476540),
+    },
+}
+
 def history(repo, project):
     def git(*args, data=None):
         return subprocess.check_output(["git", "-C", repo, *args], input=data)
@@ -100,7 +122,11 @@ def compare(states, folder):
 
 
 def compare_four(states, folder):
-    jobs = deque(maxlen=4)
+    return compare_windows(states, folder, 4, edits=False)
+
+
+def compare_windows(states, folder, width, *, edits=True):
+    jobs = deque(maxlen=width)
     count = improved = original = paired = changed = 0
     for state in states:
         current = {k: v for k, v in state.items() if not folder or k.startswith(folder + "/")}
@@ -108,10 +134,16 @@ def compare_four(states, folder):
             continue
         jobs.append(current)
         changed += 1
-        if len(jobs) < 4:
+        if len(jobs) < width:
             continue
-        shared, old = split_snapshots(jobs, group_related=True)
-        same, new = split_four(jobs)
+        if edits and width == 4:
+            shared, old = split_four(jobs)
+        else:
+            shared, old = split_snapshots(jobs, group_related=True)
+        if edits:
+            same, new = split_snapshots(jobs, align_edits=True)
+        else:
+            same, new = split_four(jobs)
         prefix = len(shared.encode("utf-8"))
         prior = prefix + distinct_bytes(old)
         after = prefix + distinct_bytes(new)
@@ -128,12 +160,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", choices=["guide", "upstream"])
     parser.add_argument("repo", type=Path, help="Path to the local Git repository")
-    parser.add_argument("--four", action="store_true", help="Compare overlapping groups of four revisions")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--edits", type=int, choices=(3, 4), help="Check exact text prefix ordering")
+    mode.add_argument("--four", action="store_true", help="Compare overlapping groups of four revisions")
     args = parser.parse_args()
     project = GUIDE if args.project == "guide" else UPSTREAM
     states = list(history(args.repo, project))
     for folder, (name, *expected) in project[2].items():
-        if args.four:
+        if args.edits:
+            result = compare_windows(states, folder, args.edits)
+            expected = [expected[0], *EDITS[args.edits][name]]
+        elif args.four:
             result = compare_four(states, folder)
             expected = [expected[0], *FOUR[name]]
         else:

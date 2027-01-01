@@ -1,10 +1,9 @@
 """Arrange four complete snapshots from one authorized project for exact prefix reuse."""
-from os.path import commonprefix
 
 if __package__:
-    from .shared_context import split_snapshots
+    from .shared_context import _shared_bytes, split_snapshots
 else:
-    from shared_context import split_snapshots
+    from shared_context import _shared_bytes, split_snapshots
 
 
 def distinct_bytes(texts):
@@ -13,8 +12,7 @@ def distinct_bytes(texts):
     previous = ""
     size = 0
     for text in sorted(texts):
-        matched = len(commonprefix((previous, text)))
-        size += len(text[matched:].encode("utf-8"))
+        size += len(text.encode("utf-8")) - _shared_bytes(previous, text)
         previous = text
     return size
 

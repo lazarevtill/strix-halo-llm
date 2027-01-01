@@ -16,12 +16,7 @@ def orders(entries):
             raise ValueError()
         snapshots.append(dict(rows))
 
-    if len(entries) == 4:
-        shared, tails = split_four(snapshots)
-    else:
-        shared, tails = split_snapshots(
-            snapshots, align_pair=len(entries) == 2, group_related=len(entries) == 3
-        )
+    shared, tails = split_snapshots(snapshots, align_edits=True)
 
     result = []
     for files, tail in zip(snapshots, tails, strict=True):
@@ -39,7 +34,6 @@ if __name__ == "__main__":
     if not (sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode):
         raise SystemExit("Run through planPiJobs with isolated Python.")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from four_snapshots import split_four
     from shared_context import split_snapshots
 
     try:

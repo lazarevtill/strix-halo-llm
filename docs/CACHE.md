@@ -4,7 +4,7 @@ order: 5
 section: Serve
 title: "Reuse the prompt cache across coding turns"
 description: "Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots."
-keywords: "split_four four snapshots pairings advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
+keywords: "align_edits edited snapshots exact prefix order split_four four snapshots pairings advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"
 ---
 
 # Reuse the prompt cache across coding turns
@@ -58,7 +58,8 @@ Choose the layout that matches what you know at dispatch time. Run these example
 | --- | --- | --- |
 | Several workers with overlapping files | [`group_related=True`](#group-related-workers-in-one-project) | Identical records within each subgroup |
 | Exactly two versions known in advance | [`align_pair=True`](#put-the-later-edit-first) | The longest matching start of the changed records |
-| Four versions available together | [`split_four`](#pair-four-related-revisions) | A longer shared start within edited files when possible |
+| Three or four edited versions | [`align_edits=True`](#order-edited-files-for-three-or-four-workers) | Identical files and shared text inside changed records |
+| Four versions, pairing baseline | [`split_four`](#pair-four-related-revisions) | A longer shared start within edited files when possible |
 | One new revision at a time | [`advance_snapshot`](#carry-file-order-across-edits) | Unchanged files in their previous relative order |
 
 Two workers can review different versions of a project. For example, a test writer and a reviewer can share six headers while each sees a different `limits.h`. If that header comes first, the first changed token can end reuse for the rest of the prompt.
@@ -129,9 +130,38 @@ The helper keeps identical files first. It then picks the pair of remaining JSON
 
 An existing cached message keeps its original order. To measure a new layout, run the original task, its revision and the original again. Include the first request in the cost. Check the changed values, the tool arguments, time to first useful output and fresh input tokens for all three requests. [Compare the byte counts](RESULTS.md#two-versions-of-an-edited-file) before measuring on your server.
 
+### Order edited files for three or four workers
+
+Put the common source before the ticket ID, scratch path and individual question. A single different token at the top can force each worker to process the same code again. Keep instructions, tool permissions and tool definitions intact.
+
+Use `align_edits=True` for two to four complete, unordered file sets from **one authorized project and user**. The Pi dispatcher uses this rule for three and four jobs. It handles two jobs in Node.js.
+
+```python
+import json
+from scripts.shared_context import split_snapshots
+
+body = "def retry():\n    return "
+files = [
+    {"a.txt": "ok", "task.py": body + "3"},
+    {"a.txt": "ok"},
+    {"task.py": body + "5"},
+]
+common, tails = split_snapshots(files, align_edits=True)
+for snapshot, tail in zip(files, tails, strict=True):
+    rows = (common + tail).split("\n")[:-1]
+    assert dict(map(json.loads, rows)) == snapshot
+assert tails[0].startswith('["task.py"')
+```
+
+Here the two versions of `task.py` share more text than the entire `a.txt` record. Starting with the changed file lets workers one and three share that text. Worker two receives only its own file.
+
+The planner counts each distinct text prefix once, in UTF-8 bytes through the last complete character. It keeps whole files intact. Use the original order when it carries meaning. Never pool different users' files or substitute an answer from a similar prompt.
+
+[See the three- and four-worker replay](RESULTS.md#ordering-edited-files-across-workers). To check the effect on a running server, reverse the order of the two layouts. For each layout send a parent task, the siblings together and a follow-up to the parent. Count newly processed prompt tokens and time to the last correct tool call. Check the parent again after the workers finish.
+
 ### Pair four related revisions
 
-When four workers have different edits to the same large file, some revisions can share a long start inside that file. If all four snapshots are already available, try all three ways to pair them. Use unordered files from one project with the same owner and permissions.
+To reproduce the previous four-worker baseline, use `split_four`. It tries the three possible pairings. For new work, [order the edits together](#order-edited-files-for-three-or-four-workers).
 
 ```python
 from scripts.four_snapshots import split_four

@@ -19,7 +19,7 @@ Run commands from the repository root. For an offline documentation check, run `
 
 Use [Linux](linux/README.md) and [macOS](macos/README.md) scripts as platform drafts. The older launchers contain machine-specific assumptions. Inspect the printed arguments locally and use the [direct server recipe](../docs/INSTALL.md) for a loopback-only first launch.
 
-When all four revisions are ready, [compare the three pairings](../docs/CACHE.md#pair-four-related-revisions) with [split_four](four_snapshots.py).
+For three or four workers, [order edited files](../docs/CACHE.md#order-edited-files-for-three-or-four-workers) with `align_edits=True`. [Compare the earlier pairing method](../docs/RESULTS.md#pairing-four-consecutive-revisions).
 
 For a sequence of edits, [keep unchanged files first](../docs/CACHE.md#carry-file-order-across-edits) and [replay both Git histories](replay_snapshots.py) offline.
 

@@ -98,6 +98,15 @@ const empty = await planPiJobs(scope, [[], [common]].map(files => ({
 })), absent);
 assert.deepEqual(empty.map(job => job.records), ["", record(...common)]);
 
+// The long edited file wins even though the short file matches exactly.
+const body = "same prefix ".repeat(40);
+const edits = await planPiJobs(scope, [
+  [["a", ""], ["b", body + "A"]], [["a", ""]], [["b", body + "Z"]],
+].map((files, i) => ({scope, files: new Map(files), task: "Review " + i})), python);
+assert.deepEqual(edits.map(job => job.records), [
+  record("b", body + "A") + record("a", ""), record("a", ""), record("b", body + "Z"),
+]);
+
 const three = await planPiJobs(scope, [[],[common],[common]].map(files => ({
   scope, files:new Map(files), task:"Read",
 })),python);

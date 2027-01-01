@@ -24,7 +24,7 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 - [Four histories through the cache](https://strix.lazarev.cloud/RESULTS.html#four-histories-through-the-cache) - Compare full CPU input stages in both orders. Rebuild the synthetic probe without weights or a server.
 - [Group related workers](https://strix.lazarev.cloud/CACHE.html#group-related-workers-in-one-project) - Reuse exact file prefixes within one project.
 - [Two known revisions](https://strix.lazarev.cloud/CACHE.html#put-the-later-edit-first) - Use align_pair for a pair of modified snapshots.
-- [Four related revisions](https://strix.lazarev.cloud/CACHE.html#pair-four-related-revisions) - Use split_four when four file snapshots are ready. [Compare 204 windows](https://strix.lazarev.cloud/RESULTS.html#pairing-four-consecutive-revisions) across two Git histories.
+- [Order edited snapshots](https://strix.lazarev.cloud/CACHE.html#order-edited-files-for-three-or-four-workers) - Use align_edits for complete unordered files from one trusted project. [Compare 413 groups of revisions](https://strix.lazarev.cloud/RESULTS.html#ordering-edited-files-across-workers) across two Git histories.
 - [Successive edits](https://strix.lazarev.cloud/CACHE.html#carry-file-order-across-edits) - Use advance_snapshot when the next revision is unknown.
 - [Tool calls and cache hits](https://strix.lazarev.cloud/CACHE.html#run-a-three-turn-comparison) - Check the file, tool arguments and call ID before comparing token counts.
 

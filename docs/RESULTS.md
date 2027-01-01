@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "Vulkan RoPE phase error range reduction logarithmic frequency step FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "align_edits snapshot ordering Vulkan RoPE phase error range reduction logarithmic frequency step FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -21,7 +21,7 @@ Each chart uses one scale starting at zero. Shorter bars mean less time or fewer
 | A wide graph following a narrow one | [Vulkan submission counts and times](#when-graph-width-changes) | Time both graphs including the return to narrow work |
 | Dispatch delay before the first call | [Pi planning time](#time-spent-planning-pi-jobs) | Confirm the pairing and time complete jobs |
 | Repeated edits in one workspace | [Unmatched text across two Git histories](#file-order-across-edits) | Response time and correct current files |
-| Related agents reading different edits | [Distinct file prefixes](#four-workers-with-different-files) in bytes | First token, fresh tokens and correct tool arguments |
+| Related agents reading different edits | [Distinct file prefixes](#ordering-edited-files-across-workers) in bytes | First token, fresh tokens and correct tool arguments |
 | Selecting a short list from a large cache | [List and mask](#paired-row-selection) in microseconds | How often this operation runs |
 | Reading selected cache entries | [Attention](#direct-reads-from-the-kv-cache) in microseconds | Slice count and prompt length |
 | Scoring pooled keys | [Fused gather](#gather-and-score-in-one-pass) and [tile size](#when-a-smaller-tile-loses) in microseconds | Graph dispatch, intermediate consumers and table length |
@@ -72,6 +72,33 @@ Each median covers 48 measurements on one Windows host with Node.js 26.12.1 and 
 A short note shared by three workers can split a pair that shares a much larger library. In the edits-first example, the [previous frequency rule](https://github.com/lazarevtill/strix-halo-llm/blob/92634c7a4d0ae64b44e556efccb27cf297d59ce5/scripts/shared_context.py) produced **24,684 bytes**. Checking every grouping brings that down to **16,492 bytes**. Both versions preserve all four inputs. No inference server runs during this test.
 
 [Try the helper](CACHE.md#group-related-workers-in-one-project) with an unordered snapshot from one authorized project. Then [grade streamed tool arguments](BENCHMARKS.md#check-one-tool-call-per-worker) for all four requests.
+
+### Ordering edited files across workers
+
+**The new ordering reduced distinct prefix bytes in 284 of 413 groups. The other 129 tied.** The three-worker baseline grouped identical files. The four-worker baseline also tried all three pairings. The new planner considers both identical files and matching text inside different versions.
+
+| Workers | Improved | Tied | Previous bytes | New bytes | Reduction |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 134 | 75 | 512,200,333 | 502,178,439 | 1.96% |
+| 4 | 150 | 54 | 538,651,879 | 531,038,554 | 1.41% |
+
+![With three workers, the largest saving came from Vulkan code, down from 84,925,924 to 78,628,662 distinct bytes.](assets/charts/edits-three.svg)
+
+![With four workers, all five source groups needed fewer distinct bytes than the pairing baseline.](assets/charts/edits-four.svg)
+
+We replayed [the same two Git histories](#file-order-across-edits) with overlapping groups of consecutive revisions. We skipped unchanged versions within each directory. Two directories had too few revisions. Every worker still received every byte of its own files. The savings count shared starts across serialized inputs. Actual cache hits depend on tokenization, slot state and where the client puts the first differing token.
+
+[Try the planner](CACHE.md#order-edited-files-for-three-or-four-workers) on unordered files. The offline test enumerates every possible file order in 1,750 small cases. It checks that the selected order has the lowest distinct byte count, preserves ownership and survives a change in submission order.
+
+```sh
+python scripts/test_four_snapshots.py
+python scripts/replay_snapshots.py --edits 3 guide .
+python scripts/replay_snapshots.py --edits 4 guide .
+python scripts/replay_snapshots.py --edits 3 upstream /path/to/llama.cpp
+python scripts/replay_snapshots.py --edits 4 upstream /path/to/llama.cpp
+```
+
+Each replay row gives the directory, changed versions, groups, improvements, previous bytes and new bytes.
 
 ### Pairing four consecutive revisions
 

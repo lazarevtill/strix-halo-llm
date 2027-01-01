@@ -41,7 +41,7 @@ Each authorized ticket supplies its original scope object, a `Map` of file names
 
 For two jobs, `planPiJobs` orders the files inside Node.js. It puts identical records first, then picks the two remaining records with the longest matching start. It compares complete Unicode characters and counts their UTF-8 bytes. It uses the same tie breaker as [the Python helper](../shared_context.py). Every worker still gets every byte of its own files.
 
-Three jobs use `group_related`. Four use [`split_four`](../four_snapshots.py) to compare the possible pairings. For those batches the adapter starts one isolated Python process. Only file records go in and only local file indices come back. Supply a trusted, absolute Python path for all batch sizes. Only the host chooses the executable.
+Three or four jobs use [`align_edits=True`](../shared_context.py) in one isolated Python process. It minimizes distinct prefix bytes, including matching text before the first edit. The [Git history replay](../../docs/RESULTS.md#ordering-edited-files-across-workers) compares this with grouping whole records or pairing workers. Only file records go in and only local file indices come back. Supply a trusted, absolute Python path for all batch sizes. Only the host chooses the executable.
 
 The adapter checks every index and returns jobs in caller order, with the task last. Pi keeps control of message roles, tools and follow-ups. Use the ordinary session for order-sensitive work. Rebuild snapshots after an edit. A change of workspace or authorization requires a new scope and workers.
 
