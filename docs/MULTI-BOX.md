@@ -2,6 +2,7 @@
 layout: guide
 order: 12
 section: Operate
+platform: Shared method
 title: "Route requests across hosts"
 description: "Keep follow-ups on a healthy worker and protect tool calls during failover."
 keywords: "routing failover multi host sticky sessions router gateway"

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="337" viewBox="0 0 400 337" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="371" viewBox="0 0 400 371" role="img" aria-labelledby="t d">
   <title id="t">Two setups, one field guide</title>
-  <desc id="d">Windows has the current Vulkan package. Linux has a draft launcher. The planned design keeps installation and monitoring specific to each platform and shares client, cache and measurement methods.</desc>
-  <rect width="400" height="337" fill="#f6f6f7"/>
+  <desc id="d">Windows and Linux · Site plan. Windows has the current Vulkan package. Linux has a draft launcher. The planned design keeps installation and monitoring specific to each platform and shares client, cache and measurement methods.</desc>
+  <rect width="400" height="371" fill="#f6f6f7"/>
   <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
     <text x="20" y="36" font-size="21" font-weight="600">Two setups, one field guide</text>
     <text x="20" y="72" fill="#5b5b63">Platform guides</text>
@@ -19,5 +19,6 @@
       <text x="200" y="292">API, agents, cache and timing</text>
       <text x="200" y="318">Results labeled by OS and backend</text>
     </g>
+    <text x="20" y="355" font-size="14" font-weight="500" fill="#3a3a40">Windows and Linux · Site plan</text>
   </g>
 </svg>

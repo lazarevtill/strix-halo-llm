@@ -2,6 +2,7 @@
 layout: guide
 order: 17
 section: Reference
+platform: Windows and Linux
 title: "Open validation questions"
 description: "Identify what still needs proof before adopting a change."
 keywords: "Windows Linux site redesign install validation Vulkan platform roadmap testing recall evidence 1m concurrency"
@@ -16,6 +17,8 @@ keywords: "Windows Linux site redesign install validation Vulkan platform roadma
 ![The planned site has separate Windows and Linux setup guides. Both lead to shared API, agent, cache and measurement guides. Results keep their platform label.](assets/diagrams/platforms.svg)
 
 ### Choose the task first
+
+[Choose a platform and evaluation](PLATFORMS.md) now links to each launcher and offline scorer. These are the remaining design choices for native Linux support.
 
 | On the home page | Windows | Linux |
 | --- | --- | --- |

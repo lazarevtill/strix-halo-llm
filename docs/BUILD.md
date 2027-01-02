@@ -2,6 +2,7 @@
 layout: guide
 order: 19
 section: Reference
+platform: Windows · Vulkan
 title: "Download or build Halo Fair"
 description: "Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing."
 keywords: "why Halo Fair vs stock llama.cpp benchmark latency throughput download Windows x64 AVX-512 13733.4.1 kernel Vulkan build CMake launcher release server patch source ggml-vulkan.dll experimental overlay 03-prefix.patch 04-vulkan.patch prefix sharing donor slot GGML_VK_ROWS_PAIR_MIN GGML_VK_ROWS_DIRECT"

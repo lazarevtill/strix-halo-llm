@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="418" viewBox="0 0 448 418" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="474" viewBox="0 0 448 474" role="img" aria-labelledby="t d">
 <title id="t">Paired shared inputs (% of A)</title>
-<desc id="d">Original versus Grouped. Width 1 100 vs 96.8594. Width 2 100 vs 97.0772. Width 4 100 vs 99.0149. Width 8 100 vs 104.6252.</desc>
+<desc id="d">Windows · Vulkan. Lower is better. Below 100% means less time for the same input. Original versus Grouped. Width 1 100 vs 96.8594. Width 2 100 vs 97.0772. Width 4 100 vs 99.0149. Width 8 100 vs 104.6252.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Paired shared inputs</text>
@@ -10,32 +10,36 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Grouped</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">Width 1</text>
-<text x="432" y="92" text-anchor="end">3.1% less</text>
-<rect x="16" y="102" width="286.738" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">100.00</text>
-<rect x="16" y="123" width="277.733" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">96.86</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">Width 2</text>
-<text x="432" y="176" text-anchor="end">2.9% less</text>
-<rect x="16" y="186" width="286.738" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">100.00</text>
-<rect x="16" y="207" width="278.357" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">97.08</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">Width 4</text>
-<text x="432" y="260" text-anchor="end">1.0% less</text>
-<rect x="16" y="270" width="286.738" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">100.00</text>
-<rect x="16" y="291" width="283.913" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">99.01</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">Width 8</text>
-<text x="432" y="344" text-anchor="end">4.6% more</text>
-<rect x="16" y="354" width="286.738" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">100.00</text>
-<rect x="16" y="375" width="300.000" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">104.63</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · Vulkan</text>
+<text x="16" y="115">Below 100% means less time for the same input.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">Width 1</text>
+<text x="432" y="148" text-anchor="end">3.1% less</text>
+<rect x="16" y="158" width="286.738" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">100.00</text>
+<rect x="16" y="179" width="277.733" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">96.86</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">Width 2</text>
+<text x="432" y="232" text-anchor="end">2.9% less</text>
+<rect x="16" y="242" width="286.738" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">100.00</text>
+<rect x="16" y="263" width="278.357" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">97.08</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">Width 4</text>
+<text x="432" y="316" text-anchor="end">1.0% less</text>
+<rect x="16" y="326" width="286.738" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">100.00</text>
+<rect x="16" y="347" width="283.913" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">99.01</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">Width 8</text>
+<text x="432" y="400" text-anchor="end">4.6% more</text>
+<rect x="16" y="410" width="286.738" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">100.00</text>
+<rect x="16" y="431" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">104.63</text>
 </g>
 </svg>

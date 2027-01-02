@@ -2,6 +2,17 @@
 
 Use the harness to test whether a client completes a coding task and whether the resulting file works. Check response delivery, tool calls and executable correctness separately. The [benchmark guide](../docs/BENCHMARKS.md) covers latency and throughput.
 
+## Choose your offline check
+
+Run one command from the repository root with Python 3.10 or newer. Each checks the platform’s launcher syntax and runs the same scorer. A passing result ends with `ALL PASS`. The checks never start a server.
+
+| Environment | Command | Next step |
+| --- | --- | --- |
+| Windows PowerShell | `powershell.exe -NoProfile -File .\evals\windows\check.ps1` | [Windows evaluations](windows/README.md) |
+| Linux Bash | `bash evals/linux/check.sh` | [Linux evaluations](linux/README.md) |
+
+For live measurements, group results by the [server platform](../docs/PLATFORMS.md). Record the client separately. A WSL scoring check cannot establish native Linux GPU speed.
+
 ## Verify the harness offline
 
 From the repository root, run the scorer self-test. The sandbox check requires Docker and a built image. Building the image can require network access.

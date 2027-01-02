@@ -2,6 +2,7 @@
 layout: guide
 order: 4
 section: Serve
+platform: Shared method
 title: "Size the KV cache for concurrent requests"
 description: "Calculate a per-request window and verify what two or four clients can actually use."
 keywords: "parallel concurrency subagents context slots 1m -np -c -kvu --kv-unified-per-slot --parallel 128k /props /slots"

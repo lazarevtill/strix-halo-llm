@@ -1,7 +1,7 @@
 ---
 layout: library
 title: Recipe index
-description: All public Strix Halo llama.cpp guides for Windows, Vulkan and concurrent coding sessions.
+description: All public Strix Halo llama.cpp guides for Windows Vulkan, Linux setup and concurrent coding sessions.
 permalink: /README.html
 ---
 
@@ -15,6 +15,7 @@ Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and
 
 ## Start
 
+- [Choose a platform and evaluation](PLATFORMS.md) — Find the Windows release, Linux draft, shared scoring checks and platform-specific measurements.
 - [Start a Windows Vulkan server](INSTALL.md) — Download a Windows build, bind to loopback and verify a complete API request.
 - [Connect OpenCode and other coding clients](CLIENTS.md) — Match the provider schema to your client and verify tools through an API gateway.
 - [Troubleshoot a failed request](TROUBLESHOOTING.md) — Locate the first failure across the client, gateway, server and memory allocator.

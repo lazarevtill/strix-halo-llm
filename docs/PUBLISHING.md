@@ -2,6 +2,7 @@
 layout: guide
 order: 18
 section: Reference
+platform: Platform independent
 title: "Review a public change"
 description: "Keep credentials, model details and evaluation fixtures out of shared material."
 keywords: "privacy publishing PR sensitive secrets release review"

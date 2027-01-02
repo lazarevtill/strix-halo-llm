@@ -2,6 +2,7 @@
 layout: guide
 order: 1
 section: Start
+platform: Windows · Vulkan
 title: "Start a Windows Vulkan server"
 description: "Download a Windows build, bind to loopback and verify a complete API request."
 keywords: "install setup powershell windows vulkan 8060s gfx1151 llama-server --list-devices health 8080"

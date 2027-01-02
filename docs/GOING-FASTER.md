@@ -2,6 +2,7 @@
 layout: guide
 order: 9
 section: Tune
+platform: Shared method
 title: "Choose the next speed experiment"
 description: "Pick one controlled comparison for a slow first reply, uneven streams or high memory use."
 keywords: "speed tps tokens per second throughput latency slow prompt performance GitHub guides gfx1151 Radeon 8060S Vulkan Windows HIP cross-agent cache tool ordering prefix reuse WHIRL"

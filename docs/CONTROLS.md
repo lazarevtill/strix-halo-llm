@@ -2,6 +2,7 @@
 layout: guide
 order: 21
 section: Reference
+platform: Windows · Vulkan and CPU
 title: "Check the controls behind a speed claim"
 description: "See which effects survived a reversed run, which varied under load and which only changed numerical results."
 keywords: "Windows Vulkan Radeon 8060S synthetic AB BA attention hard mask grouped grid MoE expert dispatch residual fusion KV index copy release CPU timing controls"

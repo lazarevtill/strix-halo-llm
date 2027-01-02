@@ -2,6 +2,7 @@
 layout: guide
 order: 11
 section: Measure
+platform: Windows · ADLX
 title: "Measure Radeon activity with ADLX"
 description: "Build the read-only collector and align Windows memory samples with token timings."
 keywords: "Task Manager low GPU utilization AMD ADLX 8060S power clocks temperature VRAM GPU memory page-ins monitoring"

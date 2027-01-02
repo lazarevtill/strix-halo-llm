@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="351" viewBox="0 0 400 351" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="385" viewBox="0 0 400 385" role="img" aria-labelledby="t d">
   <title id="t">Where reuse ends</title>
-  <desc id="d">Two agents share identical instructions and files. Their first different token starts two independent tails. If their role appears first, identical files later cannot extend that starting match.</desc>
-  <rect width="400" height="351" fill="#f6f6f7"/>
+  <desc id="d">Platform independent · Example. Two agents share identical instructions and files. Their first different token starts two independent tails. If their role appears first, identical files later cannot extend that starting match.</desc>
+  <rect width="400" height="385" fill="#f6f6f7"/>
   <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
     <text x="20" y="36" font-size="21" font-weight="600">Where reuse ends</text>
     <text x="20" y="72">Stable text first</text>
@@ -19,5 +19,6 @@
     <g text-anchor="middle"><text x="73" y="256" fill="#fff">Edit A</text><text x="73" y="296" fill="#fff">Test B</text>
       <text x="255" y="256">Same files</text><text x="255" y="296">Same files</text></g>
     <text x="20" y="334" font-weight="600">The later match cannot extend the start.</text>
+    <text x="20" y="369" font-size="14" font-weight="500" fill="#3a3a40">Platform independent · Example</text>
   </g>
 </svg>

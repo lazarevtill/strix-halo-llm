@@ -2,6 +2,7 @@
 layout: guide
 order: 3
 section: Start
+platform: Shared method
 title: "Troubleshoot a failed request"
 description: "Locate the first failure across the client, gateway, server and memory allocator."
 keywords: "Invalid URL 128k SET_ROWS stream timeout 503 error OpenCode OOM"

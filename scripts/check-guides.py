@@ -39,22 +39,24 @@ docs = Path(__file__).resolve().parents[1] / "docs"
 index = (docs / "README.md").read_text(encoding="utf-8")
 agents = (docs / "llms.txt").read_text(encoding="utf-8")
 guides = {}
+platforms = {}
 orders = set()
 for path in docs.glob("*.md"):
     if path.name == "README.md":
         continue
     text = path.read_text(encoding="utf-8")
     _, header, body = text.split("---\n", 2)
-    # These six guide fields use single-line scalars.
+    # Guide fields use single-line scalars.
     meta = dict(line.split(": ", 1) for line in header.splitlines())
     title = json.loads(meta["title"])
     summary = json.loads(meta["description"])
     if (meta["layout"] != "guide" or not body.startswith("\n# " + title + "\n")
-            or not meta["keywords"] or not meta["description"]
+            or not meta.get("platform", "").strip() or not meta["keywords"] or not meta["description"]
             or f"[{title}]({path.name}) — {summary}" not in index
             or f"/docs/{path.name}) - {summary}" not in agents):
         raise SystemExit(f"Check metadata and both indexes for {path.name}")
     guides[path.name] = body.strip()
+    platforms[path.name] = meta["platform"]
     orders.add(int(meta["order"]))
 
 if not guides or orders != set(range(1, len(guides) + 1)):
@@ -111,6 +113,10 @@ if len(sys.argv) > 1:
         source = "lazarevtill/strix-halo-llm"
         raw_url = f"https://raw.githubusercontent.com/{source}/main/docs/{entry['source']}"
         page = (site / url.lstrip("/")).read_text(encoding="utf-8")
+        scope = platforms[entry["source"]]
+        if (entry.get("platform") != scope or f'>{scope}</a>' not in page
+                or f"**Platform** · {scope}\n\n[Canonical]({base}{url})" not in full):
+            raise SystemExit(f"Platform labels differ for {url}")
         ids = re.findall(r'<h[23] id="([^"]+)"', page)
         sections = entry["sections"]
         if (len(ids) != len(set(ids)) or any(not re.fullmatch(r"[\w-]+", key, re.ASCII) for key in ids)
@@ -121,7 +127,6 @@ if len(sys.argv) > 1:
         if entry["markdown_url"] != raw_url or f"/{source}/blob/main/docs/{entry['source']}" not in page:
             raise SystemExit(f"Broken Markdown link for {url}")
         if (entry["canonical_url"] != base + url or f'type="text/markdown" href="{raw_url}"' not in page
-                or f"[Canonical]({base}{url})" not in full
                 or full.count(guides[entry["source"]]) != 1):
             raise SystemExit(f"Markdown discovery or content differs for {url}")
 print(f"Verified {len(guides)} guides")

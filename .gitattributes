@@ -1,0 +1,2 @@
+# Bash reads these files directly from both native and WSL checkouts.
+*.sh text eol=lf

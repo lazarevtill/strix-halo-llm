@@ -15,6 +15,7 @@ layout: default
     <a href="https://github.com/lazarevtill/strix-halo-llm/blob/main/docs/{{ page.path }}">View Markdown</a>
   </aside>
   <article>
+    <a class="scope" href="/PLATFORMS.html">{{ page.platform | escape }}</a>
     {{ content }}
     <nav class="turn" aria-label="More guides">
       {% for item in guides %}

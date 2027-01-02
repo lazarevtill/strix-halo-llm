@@ -2,6 +2,7 @@
 layout: guide
 order: 5
 section: Serve
+platform: Shared method
 title: "Reuse the prompt cache across coding turns"
 description: "Keep file prefixes stable across edits, check token reuse and distinguish KV memory from host snapshots."
 keywords: "align_edits edited snapshots exact prefix order split_four four snapshots pairings advance_snapshot align_pair group_related file ordering repeated edits repository history cache_prompt prefix hit miss cached_tokens cache_n checkpoints --cache-ram --no-cache-idle-slots q5_1 q8_0 q4_1 -ctk -ctv KV cache quantization --cache-disk --checkpoint-min-step -sps f_keep LCP prefix sharing donor cross-agent similar prompts shared files split_snapshots TurboQuant Hadamard FP8"

@@ -14,7 +14,7 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
       <a class="bench" href="/BUILD.html#why-use-halo-fair">Why use Halo Fair?</a>
       <a class="bench" href="/CHARTS.html">Benchmark charts</a>
       <a class="bench" href="/EXPLAIN.html#visual-index">Visual guide</a>
-      <a class="bench" href="/ROADMAP.html#windows-and-linux-site-plan">Linux plan</a>
+      <a class="bench" href="/PLATFORMS.html">Windows and Linux</a>
     </div>
   </div>
   <section id="planner" aria-labelledby="calc-label">
@@ -65,6 +65,7 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
         </div>
         <p id="reply-time">Enable JavaScript to change this example and calculate TPS.</p>
       </div>
+      <p><strong>Higher TPS</strong> delivers more tokens per second. <strong>Lower first-token and reply times</strong> mean less waiting. Compare the same task at equal quality.</p>
     </section>
     <p class="planner-links"><a href="/BENCHMARKS.html#calculate-tps">How to measure TPS</a> <a href="/MULTI-USER.html">Check memory and recall</a></p>
   </section>
@@ -91,7 +92,7 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
         {% if item.section == name %}
           <a class="entry" href="{{ item.url }}" data-terms="{{ item.keywords | escape }}">
             <span class="number">{% if item.order < 10 %}0{% endif %}{{ item.order }}</span>
-            <span><strong>{{ item.title }}</strong><small>{{ item.description }}</small></span>
+            <span><strong>{{ item.title }}</strong><small><b>{{ item.platform | escape }}</b> · {{ item.description }}</small></span>
           </a>
         {% endif %}
       {% endfor %}

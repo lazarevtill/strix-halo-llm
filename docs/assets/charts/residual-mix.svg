@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="754" viewBox="0 0 448 754" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="810" viewBox="0 0 448 810" role="img" aria-labelledby="t d">
 <title id="t">Four-way residual mix (µs)</title>
-<desc id="d">Original versus Fused. Width 1 · AB 57.88 vs 47.56. Width 1 · BA 59.31 vs 43.28. Width 2 · AB 63.62 vs 53.11. Width 2 · BA 62.94 vs 48.31. Width 4 · AB 70.63 vs 57.34. Width 4 · BA 67.41 vs 63.51. Width 8 · AB 83.88 vs 123.34. Width 8 · BA 82.56 vs 81.01.</desc>
+<desc id="d">Windows · Vulkan. Lower is better. The four streams combine in less time. Original versus Fused. Width 1 · AB 57.88 vs 47.56. Width 1 · BA 59.31 vs 43.28. Width 2 · AB 63.62 vs 53.11. Width 2 · BA 62.94 vs 48.31. Width 4 · AB 70.63 vs 57.34. Width 4 · BA 67.41 vs 63.51. Width 8 · AB 83.88 vs 123.34. Width 8 · BA 82.56 vs 81.01.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Four-way residual mix</text>
@@ -10,60 +10,64 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Fused</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">Width 1 · AB</text>
-<text x="432" y="92" text-anchor="end">17.8% less</text>
-<rect x="16" y="102" width="140.782" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">57.88</text>
-<rect x="16" y="123" width="115.680" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">47.56</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">Width 1 · BA</text>
-<text x="432" y="176" text-anchor="end">27.0% less</text>
-<rect x="16" y="186" width="144.260" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">59.31</text>
-<rect x="16" y="207" width="105.270" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">43.28</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">Width 2 · AB</text>
-<text x="432" y="260" text-anchor="end">16.5% less</text>
-<rect x="16" y="270" width="154.743" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">63.62</text>
-<rect x="16" y="291" width="129.180" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">53.11</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">Width 2 · BA</text>
-<text x="432" y="344" text-anchor="end">23.2% less</text>
-<rect x="16" y="354" width="153.089" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">62.94</text>
-<rect x="16" y="375" width="117.504" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">48.31</text>
-<path d="M16 406H432" stroke="#d9d9de"/>
-<text x="16" y="428" font-weight="600">Width 4 · AB</text>
-<text x="432" y="428" text-anchor="end">18.8% less</text>
-<rect x="16" y="438" width="171.793" height="11" fill="#232327"/>
-<text x="432" y="449" text-anchor="end">70.63</text>
-<rect x="16" y="459" width="139.468" height="11" fill="#d9132a"/>
-<text x="432" y="470" text-anchor="end">57.34</text>
-<path d="M16 490H432" stroke="#d9d9de"/>
-<text x="16" y="512" font-weight="600">Width 4 · BA</text>
-<text x="432" y="512" text-anchor="end">5.8% less</text>
-<rect x="16" y="522" width="163.961" height="11" fill="#232327"/>
-<text x="432" y="533" text-anchor="end">67.41</text>
-<rect x="16" y="543" width="154.475" height="11" fill="#d9132a"/>
-<text x="432" y="554" text-anchor="end">63.51</text>
-<path d="M16 574H432" stroke="#d9d9de"/>
-<text x="16" y="596" font-weight="600">Width 8 · AB</text>
-<text x="432" y="596" text-anchor="end">47.0% more</text>
-<rect x="16" y="606" width="204.021" height="11" fill="#232327"/>
-<text x="432" y="617" text-anchor="end">83.88</text>
-<rect x="16" y="627" width="300.000" height="11" fill="#d9132a"/>
-<text x="432" y="638" text-anchor="end">123.34</text>
-<path d="M16 658H432" stroke="#d9d9de"/>
-<text x="16" y="680" font-weight="600">Width 8 · BA</text>
-<text x="432" y="680" text-anchor="end">1.9% less</text>
-<rect x="16" y="690" width="200.811" height="11" fill="#232327"/>
-<text x="432" y="701" text-anchor="end">82.56</text>
-<rect x="16" y="711" width="197.041" height="11" fill="#d9132a"/>
-<text x="432" y="722" text-anchor="end">81.01</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · Vulkan</text>
+<text x="16" y="115">The four streams combine in less time.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">Width 1 · AB</text>
+<text x="432" y="148" text-anchor="end">17.8% less</text>
+<rect x="16" y="158" width="140.782" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">57.88</text>
+<rect x="16" y="179" width="115.680" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">47.56</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">Width 1 · BA</text>
+<text x="432" y="232" text-anchor="end">27.0% less</text>
+<rect x="16" y="242" width="144.260" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">59.31</text>
+<rect x="16" y="263" width="105.270" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">43.28</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">Width 2 · AB</text>
+<text x="432" y="316" text-anchor="end">16.5% less</text>
+<rect x="16" y="326" width="154.743" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">63.62</text>
+<rect x="16" y="347" width="129.180" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">53.11</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">Width 2 · BA</text>
+<text x="432" y="400" text-anchor="end">23.2% less</text>
+<rect x="16" y="410" width="153.089" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">62.94</text>
+<rect x="16" y="431" width="117.504" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">48.31</text>
+<path d="M16 462H432" stroke="#d9d9de"/>
+<text x="16" y="484" font-weight="600">Width 4 · AB</text>
+<text x="432" y="484" text-anchor="end">18.8% less</text>
+<rect x="16" y="494" width="171.793" height="11" fill="#232327"/>
+<text x="432" y="505" text-anchor="end">70.63</text>
+<rect x="16" y="515" width="139.468" height="11" fill="#d9132a"/>
+<text x="432" y="526" text-anchor="end">57.34</text>
+<path d="M16 546H432" stroke="#d9d9de"/>
+<text x="16" y="568" font-weight="600">Width 4 · BA</text>
+<text x="432" y="568" text-anchor="end">5.8% less</text>
+<rect x="16" y="578" width="163.961" height="11" fill="#232327"/>
+<text x="432" y="589" text-anchor="end">67.41</text>
+<rect x="16" y="599" width="154.475" height="11" fill="#d9132a"/>
+<text x="432" y="610" text-anchor="end">63.51</text>
+<path d="M16 630H432" stroke="#d9d9de"/>
+<text x="16" y="652" font-weight="600">Width 8 · AB</text>
+<text x="432" y="652" text-anchor="end">47.0% more</text>
+<rect x="16" y="662" width="204.021" height="11" fill="#232327"/>
+<text x="432" y="673" text-anchor="end">83.88</text>
+<rect x="16" y="683" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="694" text-anchor="end">123.34</text>
+<path d="M16 714H432" stroke="#d9d9de"/>
+<text x="16" y="736" font-weight="600">Width 8 · BA</text>
+<text x="432" y="736" text-anchor="end">1.9% less</text>
+<rect x="16" y="746" width="200.811" height="11" fill="#232327"/>
+<text x="432" y="757" text-anchor="end">82.56</text>
+<rect x="16" y="767" width="197.041" height="11" fill="#d9132a"/>
+<text x="432" y="778" text-anchor="end">81.01</text>
 </g>
 </svg>

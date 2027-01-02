@@ -10,6 +10,15 @@ Start a local coding server, size the KV cache, check what changes under load an
 
 **Platform support.** The [Windows package](docs/INSTALL.md) is available. The [Linux launcher](scripts/linux/README.md) is a draft. See the [Windows and Linux site plan](docs/ROADMAP.md#windows-and-linux-site-plan).
 
+## [Choose a platform](docs/PLATFORMS.md)
+
+| Server host | Setup | Evaluation |
+| --- | --- | --- |
+| Windows · Vulkan | [Released package](docs/INSTALL.md) · [Scripts](scripts/windows/README.md) | [PowerShell checks](evals/windows/README.md) · [ADLX and memory](docs/GPU-MONITORING.md) |
+| Linux · Vulkan | [Draft launcher](scripts/linux/README.md) | [Bash checks](evals/linux/README.md) · Native GPU measurements pending |
+
+Both checks use the [same scoring rules](evals/README.md) offline. For an existing API, go straight to [client setup](docs/CLIENTS.md). [Charts](docs/CHARTS.md) identify the host, workload and which direction is better.
+
 ## Why use Halo Fair
 
 **One agent is writing a patch. A second sends a large file.** Stock llama.cpp lets you reduce the batch size for every prompt. Halo Fair can limit the work between streamed tokens while keeping the larger batch when only prompts are running.

@@ -2,6 +2,7 @@
 layout: guide
 order: 6
 section: Serve
+platform: Shared method
 title: "Keep streams moving during large prefills"
 description: "Test simultaneous and staggered arrivals, then bound the amount of prompt work between tokens."
 keywords: "scheduler continuous batching -cb n_prompt_tokens_processed next_token n_decoded staggered TTFT latency starvation mixed batch LLAMA_HALO_MIXED_BATCH LLAMA_HALO_DECODE_STEPS LLAMA_HALO_ROTATE_PREFILL LLAMA_HALO_SHORT_BURST LLAMA_HALO_SHORT_HOLD LLAMA_HALO_DECODE_BACKLOG LLAMA_HALO_MULTI_STEPS concurrent prefills subagents"

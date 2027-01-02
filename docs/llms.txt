@@ -6,10 +6,10 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 
 ## Choose a format
 
-- [Full-text search index](https://strix.lazarev.cloud/search.json) - Match a flag or symptom in `sections[].title` and `sections[].text`. Resolve `sections[].url` against https://strix.lazarev.cloud to cite the heading. Each guide includes a raw source link in `markdown_url`.
+- [Full-text search index](https://strix.lazarev.cloud/search.json) - Match a flag or symptom in `sections[].title` and `sections[].text`. Resolve `sections[].url` against https://strix.lazarev.cloud to cite the heading. Each guide includes a scope in `platform` and a raw source link in `markdown_url`.
 - [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Verify an existing API](https://strix.lazarev.cloud/CLIENTS.html#establish-the-route) - Check access and a small completion with the client’s identity.
-- [Benchmark charts](https://strix.lazarev.cloud/CHARTS.html) - The [chart data](https://strix.lazarev.cloud/assets/charts/data.json) gives each input, control and candidate in the stated unit. Use `topic` and `note` to locate a chart. Follow `url` for its limits or use [CSV](https://strix.lazarev.cloud/assets/charts/data.csv). These comparisons do not predict tokens per second.
+- [Benchmark charts](https://strix.lazarev.cloud/CHARTS.html) - The [chart data](https://strix.lazarev.cloud/assets/charts/data.json) gives each input, control and candidate in the stated unit. Filter by `platform` and `backend`. Use `topic` and `note` to locate a chart. Read `direction`, `goal` and `why` before comparing values. Higher is better for shared prefix length. Helper batches involve a trade-off. Follow `url` for its limits or use [CSV](https://strix.lazarev.cloud/assets/charts/data.csv). These comparisons do not predict tokens per second.
 - [Diagrams](https://strix.lazarev.cloud/EXPLAIN.html#visual-index) - Trace a request, a prefix handoff or overlapping streams.
 - [Platform plan](https://strix.lazarev.cloud/ROADMAP.html#windows-and-linux-site-plan) - Windows has a published package. The Linux launcher is a draft.
 
@@ -43,6 +43,7 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 
 ## Start
 
+- [Choose a platform and evaluation](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/PLATFORMS.md) - Find the Windows release, Linux draft, shared scoring checks and platform-specific measurements.
 - [Start a Windows Vulkan server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/INSTALL.md) - Download a Windows build, bind to loopback and verify a complete API request.
 - [Connect OpenCode and other coding clients](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CLIENTS.md) - Match the provider schema to your client and verify tools through an API gateway.
 - [Check session routing](https://strix.lazarev.cloud/CLIENTS.html#check-session-routing-separately-from-prompt-reuse) - Compare session fields, concurrent progress and prefix reuse across a gateway.

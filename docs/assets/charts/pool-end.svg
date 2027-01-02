@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="586" viewBox="0 0 448 586" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="642" viewBox="0 0 448 642" role="img" aria-labelledby="t d">
 <title id="t">CPU input fill at limit 80 (µs)</title>
-<desc id="d">Copy versus Read in place. 1 × 135,094 positions 116.14 vs 87.7. 2 × 135,094 positions 228.62 vs 174.47. 4 × 135,094 positions 466.7 vs 344.6. 1 × 1,048,576 positions 1,368.0 vs 845.05. 2 × 1,048,576 positions 2,843.35 vs 1,762.65. 4 × 1,048,576 positions 5,364.5 vs 3,360.6.</desc>
+<desc id="d">Windows · CPU. Lower is better. The CPU fills the same input buffer sooner. Copy versus Read in place. 1 × 135,094 positions 116.14 vs 87.7. 2 × 135,094 positions 228.62 vs 174.47. 4 × 135,094 positions 466.7 vs 344.6. 1 × 1,048,576 positions 1,368.0 vs 845.05. 2 × 1,048,576 positions 2,843.35 vs 1,762.65. 4 × 1,048,576 positions 5,364.5 vs 3,360.6.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">CPU input fill at limit 80</text>
@@ -10,46 +10,50 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Read in place</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">1 × 135,094 positions</text>
-<text x="432" y="92" text-anchor="end">24.5% less</text>
-<rect x="16" y="102" width="6.495" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">116.14</text>
-<rect x="16" y="123" width="4.904" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">87.70</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">2 × 135,094 positions</text>
-<text x="432" y="176" text-anchor="end">23.7% less</text>
-<rect x="16" y="186" width="12.785" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">228.62</text>
-<rect x="16" y="207" width="9.757" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">174.47</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">4 × 135,094 positions</text>
-<text x="432" y="260" text-anchor="end">26.2% less</text>
-<rect x="16" y="270" width="26.099" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">466.70</text>
-<rect x="16" y="291" width="19.271" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">344.60</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">1 × 1,048,576 positions</text>
-<text x="432" y="344" text-anchor="end">38.2% less</text>
-<rect x="16" y="354" width="76.503" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">1,368.00</text>
-<rect x="16" y="375" width="47.258" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">845.05</text>
-<path d="M16 406H432" stroke="#d9d9de"/>
-<text x="16" y="428" font-weight="600">2 × 1,048,576 positions</text>
-<text x="432" y="428" text-anchor="end">38.0% less</text>
-<rect x="16" y="438" width="159.009" height="11" fill="#232327"/>
-<text x="432" y="449" text-anchor="end">2,843.35</text>
-<rect x="16" y="459" width="98.573" height="11" fill="#d9132a"/>
-<text x="432" y="470" text-anchor="end">1,762.65</text>
-<path d="M16 490H432" stroke="#d9d9de"/>
-<text x="16" y="512" font-weight="600">4 × 1,048,576 positions</text>
-<text x="432" y="512" text-anchor="end">37.4% less</text>
-<rect x="16" y="522" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="533" text-anchor="end">5,364.50</text>
-<rect x="16" y="543" width="187.936" height="11" fill="#d9132a"/>
-<text x="432" y="554" text-anchor="end">3,360.60</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · CPU</text>
+<text x="16" y="115">The CPU fills the same input buffer sooner.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">1 × 135,094 positions</text>
+<text x="432" y="148" text-anchor="end">24.5% less</text>
+<rect x="16" y="158" width="6.495" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">116.14</text>
+<rect x="16" y="179" width="4.904" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">87.70</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">2 × 135,094 positions</text>
+<text x="432" y="232" text-anchor="end">23.7% less</text>
+<rect x="16" y="242" width="12.785" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">228.62</text>
+<rect x="16" y="263" width="9.757" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">174.47</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">4 × 135,094 positions</text>
+<text x="432" y="316" text-anchor="end">26.2% less</text>
+<rect x="16" y="326" width="26.099" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">466.70</text>
+<rect x="16" y="347" width="19.271" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">344.60</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">1 × 1,048,576 positions</text>
+<text x="432" y="400" text-anchor="end">38.2% less</text>
+<rect x="16" y="410" width="76.503" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">1,368.00</text>
+<rect x="16" y="431" width="47.258" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">845.05</text>
+<path d="M16 462H432" stroke="#d9d9de"/>
+<text x="16" y="484" font-weight="600">2 × 1,048,576 positions</text>
+<text x="432" y="484" text-anchor="end">38.0% less</text>
+<rect x="16" y="494" width="159.009" height="11" fill="#232327"/>
+<text x="432" y="505" text-anchor="end">2,843.35</text>
+<rect x="16" y="515" width="98.573" height="11" fill="#d9132a"/>
+<text x="432" y="526" text-anchor="end">1,762.65</text>
+<path d="M16 546H432" stroke="#d9d9de"/>
+<text x="16" y="568" font-weight="600">4 × 1,048,576 positions</text>
+<text x="432" y="568" text-anchor="end">37.4% less</text>
+<rect x="16" y="578" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="589" text-anchor="end">5,364.50</text>
+<rect x="16" y="599" width="187.936" height="11" fill="#d9132a"/>
+<text x="432" y="610" text-anchor="end">3,360.60</text>
 </g>
 </svg>

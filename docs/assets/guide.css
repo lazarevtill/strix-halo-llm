@@ -278,6 +278,12 @@ kbd { padding-inline: var(--space-2); border: var(--border-w) solid var(--border
 .entry small { display: block; color: var(--text-muted); font-size: var(--fs-body); margin-top: var(--space-1); }
 
 /* Reading */
+.scope, #choose-a-chart ~ ul em {
+  color: var(--text-muted);
+  font: var(--fw-medium) var(--fs-ui-md)/var(--lh-normal) var(--font-mono);
+}
+.scope { display: inline-block; margin-bottom: var(--space-3); }
+.entry small b { font-weight: var(--fw-medium); color: var(--text-strong); }
 .reading, .library { margin-top: var(--space-7); }
 .reading { gap: var(--space-8); align-items: start; }
 aside {
@@ -350,16 +356,23 @@ th, td {
 }
 th { border-bottom: var(--border-w-2) solid var(--border-strong); }
 tbody tr:hover { background: var(--state-hover); }
-.chart-picker {
-  display: flex;
+.chart-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   margin-top: var(--space-5);
+  gap: var(--space-4);
+}
+.chart-filters label {
+  display: flex;
+  min-width: 0;
   font-weight: var(--fw-semibold);
   font-size: var(--fs-ui-lg);
-  max-width: 46ch;
 }
-.chart-picker select { border-color: var(--border-strong); }
-.chart-picker select:focus { border-color: var(--focus-ring); }
-.chart-picker select { min-height: var(--control-lg); }
+.chart-filters select { min-height: var(--control-lg); border-color: var(--border-strong); }
+.chart-filters select:focus { border-color: var(--focus-ring); }
+@media (width < 768px) {
+  .chart-filters { grid-template-columns: minmax(0, 1fr); }
+}
 .chart-view {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));

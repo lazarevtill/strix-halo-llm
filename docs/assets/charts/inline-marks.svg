@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="586" viewBox="0 0 448 586" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="642" viewBox="0 0 448 642" role="img" aria-labelledby="t d">
 <title id="t">CPU time by batch and state (% of 16)</title>
-<desc id="d">16 marks versus 80 marks. Prefill, fresh 100 vs 61.76. Prefill, retained 100 vs 84.9. Mixed, fresh 100 vs 63.84. Mixed, retained 100 vs 84.87. Decode, fresh 100 vs 100.0. Decode, retained 100 vs 99.7.</desc>
+<desc id="d">Windows · CPU. Lower is better. Below 100% beats the 16-mark CPU time. 16 marks versus 80 marks. Prefill, fresh 100 vs 61.76. Prefill, retained 100 vs 84.9. Mixed, fresh 100 vs 63.84. Mixed, retained 100 vs 84.87. Decode, fresh 100 vs 100.0. Decode, retained 100 vs 99.7.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">CPU time by batch and state</text>
@@ -10,46 +10,50 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">80 marks</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">Prefill, fresh</text>
-<text x="432" y="92" text-anchor="end">38.2% less</text>
-<rect x="16" y="102" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">100.00</text>
-<rect x="16" y="123" width="185.280" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">61.76</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">Prefill, retained</text>
-<text x="432" y="176" text-anchor="end">15.1% less</text>
-<rect x="16" y="186" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">100.00</text>
-<rect x="16" y="207" width="254.700" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">84.90</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">Mixed, fresh</text>
-<text x="432" y="260" text-anchor="end">36.2% less</text>
-<rect x="16" y="270" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">100.00</text>
-<rect x="16" y="291" width="191.520" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">63.84</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">Mixed, retained</text>
-<text x="432" y="344" text-anchor="end">15.1% less</text>
-<rect x="16" y="354" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">100.00</text>
-<rect x="16" y="375" width="254.610" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">84.87</text>
-<path d="M16 406H432" stroke="#d9d9de"/>
-<text x="16" y="428" font-weight="600">Decode, fresh</text>
-<text x="432" y="428" text-anchor="end">Unchanged</text>
-<rect x="16" y="438" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="449" text-anchor="end">100.00</text>
-<rect x="16" y="459" width="300.000" height="11" fill="#d9132a"/>
-<text x="432" y="470" text-anchor="end">100.00</text>
-<path d="M16 490H432" stroke="#d9d9de"/>
-<text x="16" y="512" font-weight="600">Decode, retained</text>
-<text x="432" y="512" text-anchor="end">0.3% less</text>
-<rect x="16" y="522" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="533" text-anchor="end">100.00</text>
-<rect x="16" y="543" width="299.100" height="11" fill="#d9132a"/>
-<text x="432" y="554" text-anchor="end">99.70</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · CPU</text>
+<text x="16" y="115">Below 100% beats the 16-mark CPU time.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">Prefill, fresh</text>
+<text x="432" y="148" text-anchor="end">38.2% less</text>
+<rect x="16" y="158" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">100.00</text>
+<rect x="16" y="179" width="185.280" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">61.76</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">Prefill, retained</text>
+<text x="432" y="232" text-anchor="end">15.1% less</text>
+<rect x="16" y="242" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">100.00</text>
+<rect x="16" y="263" width="254.700" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">84.90</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">Mixed, fresh</text>
+<text x="432" y="316" text-anchor="end">36.2% less</text>
+<rect x="16" y="326" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">100.00</text>
+<rect x="16" y="347" width="191.520" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">63.84</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">Mixed, retained</text>
+<text x="432" y="400" text-anchor="end">15.1% less</text>
+<rect x="16" y="410" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">100.00</text>
+<rect x="16" y="431" width="254.610" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">84.87</text>
+<path d="M16 462H432" stroke="#d9d9de"/>
+<text x="16" y="484" font-weight="600">Decode, fresh</text>
+<text x="432" y="484" text-anchor="end">Unchanged</text>
+<rect x="16" y="494" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="505" text-anchor="end">100.00</text>
+<rect x="16" y="515" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="526" text-anchor="end">100.00</text>
+<path d="M16 546H432" stroke="#d9d9de"/>
+<text x="16" y="568" font-weight="600">Decode, retained</text>
+<text x="432" y="568" text-anchor="end">0.3% less</text>
+<rect x="16" y="578" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="589" text-anchor="end">100.00</text>
+<rect x="16" y="599" width="299.100" height="11" fill="#d9132a"/>
+<text x="432" y="610" text-anchor="end">99.70</text>
 </g>
 </svg>

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="502" viewBox="0 0 448 502" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="558" viewBox="0 0 448 558" role="img" aria-labelledby="t d">
 <title id="t">Four consecutive revisions (bytes)</title>
-<desc id="d">Grouped versus Paired. Field guide repo 107,511,047 vs 106,881,807. Server 22,601,515 vs 22,601,515. Vulkan 98,341,971 vs 92,504,940. Common code 46,382,473 vs 46,229,535. Tests 271,264,573 vs 270,434,082.</desc>
+<desc id="d">Platform independent. Lower is better. The four revisions repeat less file content. Grouped versus Paired. Field guide repo 107,511,047 vs 106,881,807. Server 22,601,515 vs 22,601,515. Vulkan 98,341,971 vs 92,504,940. Common code 46,382,473 vs 46,229,535. Tests 271,264,573 vs 270,434,082.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Four consecutive revisions</text>
@@ -10,39 +10,43 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Paired</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">Field guide repo</text>
-<text x="432" y="92" text-anchor="end">0.6% less</text>
-<rect x="16" y="102" width="118.900" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">107,511,047</text>
-<rect x="16" y="123" width="118.204" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">106,881,807</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">Server</text>
-<text x="432" y="176" text-anchor="end">Unchanged</text>
-<rect x="16" y="186" width="24.996" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">22,601,515</text>
-<rect x="16" y="207" width="24.996" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">22,601,515</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">Vulkan</text>
-<text x="432" y="260" text-anchor="end">5.9% less</text>
-<rect x="16" y="270" width="108.759" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">98,341,971</text>
-<rect x="16" y="291" width="102.304" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">92,504,940</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">Common code</text>
-<text x="432" y="344" text-anchor="end">0.3% less</text>
-<rect x="16" y="354" width="51.296" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">46,382,473</text>
-<rect x="16" y="375" width="51.127" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">46,229,535</text>
-<path d="M16 406H432" stroke="#d9d9de"/>
-<text x="16" y="428" font-weight="600">Tests</text>
-<text x="432" y="428" text-anchor="end">0.3% less</text>
-<rect x="16" y="438" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="449" text-anchor="end">271,264,573</text>
-<rect x="16" y="459" width="299.082" height="11" fill="#d9132a"/>
-<text x="432" y="470" text-anchor="end">270,434,082</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Platform independent</text>
+<text x="16" y="115">The four revisions repeat less file content.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">Field guide repo</text>
+<text x="432" y="148" text-anchor="end">0.6% less</text>
+<rect x="16" y="158" width="118.900" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">107,511,047</text>
+<rect x="16" y="179" width="118.204" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">106,881,807</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">Server</text>
+<text x="432" y="232" text-anchor="end">Unchanged</text>
+<rect x="16" y="242" width="24.996" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">22,601,515</text>
+<rect x="16" y="263" width="24.996" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">22,601,515</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">Vulkan</text>
+<text x="432" y="316" text-anchor="end">5.9% less</text>
+<rect x="16" y="326" width="108.759" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">98,341,971</text>
+<rect x="16" y="347" width="102.304" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">92,504,940</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">Common code</text>
+<text x="432" y="400" text-anchor="end">0.3% less</text>
+<rect x="16" y="410" width="51.296" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">46,382,473</text>
+<rect x="16" y="431" width="51.127" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">46,229,535</text>
+<path d="M16 462H432" stroke="#d9d9de"/>
+<text x="16" y="484" font-weight="600">Tests</text>
+<text x="432" y="484" text-anchor="end">0.3% less</text>
+<rect x="16" y="494" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="505" text-anchor="end">271,264,573</text>
+<rect x="16" y="515" width="299.082" height="11" fill="#d9132a"/>
+<text x="432" y="526" text-anchor="end">270,434,082</text>
 </g>
 </svg>

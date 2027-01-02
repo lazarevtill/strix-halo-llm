@@ -2,6 +2,7 @@
 layout: guide
 order: 15
 section: Reference
+platform: Shared method
 title: "How a request uses the server"
 description: "Trace one turn through tokenization, prefill, decoding and tool use."
 keywords: "glossary tokens TTFT KV context prefill decode speculative microbatch"
@@ -51,11 +52,13 @@ See [concurrency](MULTI-USER.md), [performance tuning](GOING-FASTER.md) and [mea
 
 ## Visual index
 
+Request and timing examples are platform independent. The checkpoint and handoff diagrams illustrate Windows CPU replays. The [chart index](CHARTS.md) labels every measurement by platform and scope.
+
 | What you see | Where to look |
 | --- | --- |
 | Two agents read similar files | [Shared start](#two-agents-with-similar-inputs) |
 | A request seems warm but starts over | [Checkpoint positions](RESULTS.md#picking-an-idle-slot) |
 | A request is waiting for another slot | [Prefix handoff](RESULTS.md#why-a-shared-prefix-could-stall) |
 | A busy server feels slow | [Overlapping streams](BENCHMARKS.md#calculate-tps) |
-| A second OS is coming | [Windows and Linux plan](ROADMAP.md#windows-and-linux-site-plan) |
+| Choose a server platform | [Setup and checks](PLATFORMS.md) · [Windows and Linux plan](ROADMAP.md#windows-and-linux-site-plan) |
 | A faster operation looks promising | [Benchmark charts](CHARTS.md) |

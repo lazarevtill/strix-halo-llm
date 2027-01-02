@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="334" viewBox="0 0 448 334" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="390" viewBox="0 0 448 390" role="img" aria-labelledby="t d">
 <title id="t">Attention over 32,768 cells (µs)</title>
-<desc id="d">Control versus Direct. 32 slices 1,074.09 vs 485.82. 64 slices 1,664.97 vs 968.81. 128 slices 2,814.7 vs 1,988.03.</desc>
+<desc id="d">Windows · Vulkan. Lower is better. Attention reads the same cache rows faster. Control versus Direct. 32 slices 1,074.09 vs 485.82. 64 slices 1,664.97 vs 968.81. 128 slices 2,814.7 vs 1,988.03.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Attention over 32,768 cells</text>
@@ -10,25 +10,29 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Direct</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">32 slices</text>
-<text x="432" y="92" text-anchor="end">54.8% less</text>
-<rect x="16" y="102" width="114.480" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">1,074.09</text>
-<rect x="16" y="123" width="51.780" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">485.82</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">64 slices</text>
-<text x="432" y="176" text-anchor="end">41.8% less</text>
-<rect x="16" y="186" width="177.458" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">1,664.97</text>
-<rect x="16" y="207" width="103.259" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">968.81</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">128 slices</text>
-<text x="432" y="260" text-anchor="end">29.4% less</text>
-<rect x="16" y="270" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">2,814.70</text>
-<rect x="16" y="291" width="211.891" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">1,988.03</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · Vulkan</text>
+<text x="16" y="115">Attention reads the same cache rows faster.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">32 slices</text>
+<text x="432" y="148" text-anchor="end">54.8% less</text>
+<rect x="16" y="158" width="114.480" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">1,074.09</text>
+<rect x="16" y="179" width="51.780" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">485.82</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">64 slices</text>
+<text x="432" y="232" text-anchor="end">41.8% less</text>
+<rect x="16" y="242" width="177.458" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">1,664.97</text>
+<rect x="16" y="263" width="103.259" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">968.81</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">128 slices</text>
+<text x="432" y="316" text-anchor="end">29.4% less</text>
+<rect x="16" y="326" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">2,814.70</text>
+<rect x="16" y="347" width="211.891" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">1,988.03</text>
 </g>
 </svg>

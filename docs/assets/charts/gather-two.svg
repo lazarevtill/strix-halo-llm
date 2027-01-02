@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="418" viewBox="0 0 448 418" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="474" viewBox="0 0 448 474" role="img" aria-labelledby="t d">
 <title id="t">Two queries in one graph (µs)</title>
-<desc id="d">Separate heads versus Shared key. 2 equal · 250,112 rows 460.525 vs 463.585. 2 uneven · 250,432 rows 461.615 vs 468.965. 2 uneven · 312,512 rows 519.47 vs 525.795. 2 equal · 500,032 rows 791.075 vs 789.375.</desc>
+<desc id="d">Windows · Vulkan. Lower is better. The same two queries finish scoring sooner. Separate heads versus Shared key. 2 equal · 250,112 rows 460.525 vs 463.585. 2 uneven · 250,432 rows 461.615 vs 468.965. 2 uneven · 312,512 rows 519.47 vs 525.795. 2 equal · 500,032 rows 791.075 vs 789.375.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Two queries in one graph</text>
@@ -10,32 +10,36 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">Shared key</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">2 equal · 250,112 rows</text>
-<text x="432" y="92" text-anchor="end">0.7% more</text>
-<rect x="16" y="102" width="174.645" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">460.52</text>
-<rect x="16" y="123" width="175.806" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">463.58</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">2 uneven · 250,432 rows</text>
-<text x="432" y="176" text-anchor="end">1.6% more</text>
-<rect x="16" y="186" width="175.059" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">461.62</text>
-<rect x="16" y="207" width="177.846" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">468.96</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">2 uneven · 312,512 rows</text>
-<text x="432" y="260" text-anchor="end">1.2% more</text>
-<rect x="16" y="270" width="196.999" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">519.47</text>
-<rect x="16" y="291" width="199.398" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">525.79</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">2 equal · 500,032 rows</text>
-<text x="432" y="344" text-anchor="end">0.2% less</text>
-<rect x="16" y="354" width="300.000" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">791.08</text>
-<rect x="16" y="375" width="299.355" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">789.38</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · Vulkan</text>
+<text x="16" y="115">The same two queries finish scoring sooner.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">2 equal · 250,112 rows</text>
+<text x="432" y="148" text-anchor="end">0.7% more</text>
+<rect x="16" y="158" width="174.645" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">460.52</text>
+<rect x="16" y="179" width="175.806" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">463.58</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">2 uneven · 250,432 rows</text>
+<text x="432" y="232" text-anchor="end">1.6% more</text>
+<rect x="16" y="242" width="175.059" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">461.62</text>
+<rect x="16" y="263" width="177.846" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">468.96</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">2 uneven · 312,512 rows</text>
+<text x="432" y="316" text-anchor="end">1.2% more</text>
+<rect x="16" y="326" width="196.999" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">519.47</text>
+<rect x="16" y="347" width="199.398" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">525.79</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">2 equal · 500,032 rows</text>
+<text x="432" y="400" text-anchor="end">0.2% less</text>
+<rect x="16" y="410" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">791.08</text>
+<rect x="16" y="431" width="299.355" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">789.38</text>
 </g>
 </svg>

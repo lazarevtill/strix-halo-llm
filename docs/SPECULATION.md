@@ -2,6 +2,7 @@
 layout: guide
 order: 8
 section: Tune
+platform: Shared method
 title: "Test speculative decoding and MTP"
 description: "Compare proposals with ordinary decoding under both single-user and concurrent load."
 keywords: "draft-mtp MTP multi-token prediction draft model draft-simple ngram-mod --spec-type --spec-draft-n-max DFlash EAGLE LLAMA_HALO_MTP_SLOTS"

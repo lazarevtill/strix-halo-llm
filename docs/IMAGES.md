@@ -2,6 +2,7 @@
 layout: guide
 order: 13
 section: Operate
+platform: Shared method
 title: "Check image and video inputs"
 description: "Verify media transport, companion files and frame order independently of text."
 keywords: "media vision multimodal projector mmproj image video frames"

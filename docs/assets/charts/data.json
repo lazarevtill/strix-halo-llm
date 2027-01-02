@@ -51,7 +51,12 @@
     "url": "/CONTROLS.html#when-masking-costs-more",
     "direction": "lower",
     "topic": "Checking numerical changes",
-    "note": "Even the fully visible control changed direction between orders."
+    "note": "Even the fully visible control changed direction between orders.",
+    "goal": "Lower is better",
+    "why": "The same short attention step finishes sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "attention-causal": {
     "title": "Causal attention at 64 queries",
@@ -105,7 +110,12 @@
     "url": "/CONTROLS.html#when-masking-costs-more",
     "direction": "lower",
     "topic": "Checking numerical changes",
-    "note": "The largest causal layout took over twice as long in both orders."
+    "note": "The largest causal layout took over twice as long in both orders.",
+    "goal": "Lower is better",
+    "why": "The same 64 queries take less time to process.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "grid-first": {
     "title": "One expert grid, first pass",
@@ -159,7 +169,12 @@
     "url": "/CONTROLS.html#why-repeating-a-grid-matters",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "Run order reversed the result at widths four and eight."
+    "note": "Run order reversed the result at widths four and eight.",
+    "goal": "Lower is better",
+    "why": "The selected experts finish the same work sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "grid-repeat": {
     "title": "One expert grid, repeat",
@@ -213,7 +228,12 @@
     "url": "/CONTROLS.html#why-repeating-a-grid-matters",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "A second pass favored one grid at widths two through eight."
+    "note": "A second pass favored one grid at widths two through eight.",
+    "goal": "Lower is better",
+    "why": "The repeated expert calculation takes less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "grid-shared": {
     "title": "One grid, shared inputs",
@@ -267,7 +287,12 @@
     "url": "/CONTROLS.html#why-repeating-a-grid-matters",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "Shared activations gave a different result in each order above width one."
+    "note": "Shared activations gave a different result in each order above width one.",
+    "goal": "Lower is better",
+    "why": "Experts process the shared input in less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "direct-input": {
     "title": "Direct float inputs",
@@ -321,7 +346,12 @@
     "url": "/CONTROLS.html#why-repeating-a-grid-matters",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "Direct floating-point inputs cost more at width eight in both orders."
+    "note": "Direct floating-point inputs cost more at width eight in both orders.",
+    "goal": "Lower is better",
+    "why": "The same expert products take less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "residual-mix": {
     "title": "Four-way residual mix",
@@ -375,7 +405,12 @@
     "url": "/CONTROLS.html#a-shorter-graph-for-small-batches",
     "direction": "lower",
     "topic": "Choosing a build",
-    "note": "The fused graph helped at widths one through four. At eight, the order mattered."
+    "note": "The fused graph helped at widths one through four. At eight, the order mattered.",
+    "goal": "Lower is better",
+    "why": "The four streams combine in less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "paired-short": {
     "title": "Paired short grids",
@@ -409,7 +444,12 @@
     "url": "/CONTROLS.html#compare-adjacent-runs",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "Small changes were similar to variation on the unchanged path."
+    "note": "Small changes were similar to variation on the unchanged path.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time per short grid.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "paired-shared": {
     "title": "Paired shared inputs",
@@ -443,7 +483,12 @@
     "url": "/CONTROLS.html#compare-adjacent-runs",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "The shared-input route took longer at width eight."
+    "note": "The shared-input route took longer at width eight.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time for the same input.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "paired-long": {
     "title": "Paired wide grids",
@@ -477,7 +522,12 @@
     "url": "/CONTROLS.html#compare-adjacent-runs",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "The grouped route won 15 of 16 pairs at width 64."
+    "note": "The grouped route won 15 of 16 pairs at width 64.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time per wide grid.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "paired-hot": {
     "title": "Paired repeated experts",
@@ -511,7 +561,12 @@
     "url": "/CONTROLS.html#compare-adjacent-runs",
     "direction": "lower",
     "topic": "Grouping expert launches",
-    "note": "Repeated expert IDs produced a mix of small gains and losses."
+    "note": "Repeated expert IDs produced a mix of small gains and losses.",
+    "goal": "Lower is better",
+    "why": "Below 100% means faster repeat calculations.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "clone-dense": {
     "title": "Copy a dense index",
@@ -550,7 +605,12 @@
     "url": "/CONTROLS.html#copying-a-cache-index",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "An index copy lost at every size above the smallest dense case."
+    "note": "An index copy lost at every size above the smallest dense case.",
+    "goal": "Lower is better",
+    "why": "The CPU copies the same dense index faster.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "release-dense": {
     "title": "Release dense entries",
@@ -589,7 +649,12 @@
     "url": "/CONTROLS.html#releasing-the-copied-index",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "Both sides ran the same cleanup after different copies."
+    "note": "Both sides ran the same cleanup after different copies.",
+    "goal": "Lower is better",
+    "why": "The CPU frees the same dense entries sooner.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "clone-scatter": {
     "title": "Copy scattered entries",
@@ -628,7 +693,12 @@
     "url": "/CONTROLS.html#copying-a-cache-index",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "The largest scattered index favored copying. The middle case depended on how pairs were summarized."
+    "note": "The largest scattered index favored copying. The middle case depended on how pairs were summarized.",
+    "goal": "Lower is better",
+    "why": "The CPU copies the same scattered entries faster.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "release-scatter": {
     "title": "Release scattered entries",
@@ -667,7 +737,12 @@
     "url": "/CONTROLS.html#releasing-the-copied-index",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "The prior copy changed how much time the same cleanup took."
+    "note": "The prior copy changed how much time the same cleanup took.",
+    "goal": "Lower is better",
+    "why": "The CPU frees the same scattered entries sooner.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "hidden-values": {
     "title": "Masked output changes",
@@ -696,7 +771,12 @@
     "url": "/CONTROLS.html#what-a-hidden-value-can-change",
     "direction": "lower",
     "topic": "Checking numerical changes",
-    "note": "A hidden value changed some original outputs. Grouping removed the effect in this fixture."
+    "note": "A hidden value changed some original outputs. Grouping removed the effect in this fixture.",
+    "goal": "Lower is better",
+    "why": "Fewer checks find an effect from a hidden row.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "expert-rows": {
     "title": "Rows per expert",
@@ -735,7 +815,12 @@
     "url": "/RESULTS.html#windows-vulkan-measurements",
     "direction": "lower",
     "topic": "Choosing a build",
-    "note": "Automatic dispatch helped most at 4 to 16 rows per expert. Both settings use the same fallback at 256."
+    "note": "Automatic dispatch helped most at 4 to 16 rows per expert. Both settings use the same fallback at 256.",
+    "goal": "Lower is better",
+    "why": "The same expert operation finishes sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "pi-planning": {
     "title": "Pi snapshot planning",
@@ -774,7 +859,12 @@
     "url": "/RESULTS.html#time-spent-planning-pi-jobs",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "Planning the same file groups took less CPU time in the client."
+    "note": "Planning the same file groups took less CPU time in the client.",
+    "goal": "Lower is better",
+    "why": "The client spends less time preparing jobs.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "pooled-long": {
     "title": "One million cache cells",
@@ -823,7 +913,12 @@
     "url": "/RESULTS.html#one-long-history-alongside-short-requests",
     "direction": "lower",
     "topic": "Keeping other requests moving",
-    "note": "A short request can still face the cost of scanning a long neighbor."
+    "note": "A short request can still face the cost of scanning a long neighbor.",
+    "goal": "Lower is better",
+    "why": "The same long cache lookup finishes sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "pooled-short": {
     "title": "About 33K cache cells",
@@ -857,7 +952,12 @@
     "url": "/RESULTS.html#one-long-history-alongside-short-requests",
     "direction": "lower",
     "topic": "Keeping other requests moving",
-    "note": "Gathering selected rows saved time at all four short layouts."
+    "note": "Gathering selected rows saved time at all four short layouts.",
+    "goal": "Lower is better",
+    "why": "The same short cache lookup finishes sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "register-pack": {
     "title": "Per-lane top-512 selection",
@@ -911,7 +1011,12 @@
     "url": "/RESULTS.html#when-faster-selection-changes-the-whole-graph",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "The isolated selector gained more than the whole graph."
+    "note": "The isolated selector gained more than the whole graph.",
+    "goal": "Lower is better",
+    "why": "The same selection or graph takes less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "masked-selection": {
     "title": "Select 512 of 262,144 scores",
@@ -955,7 +1060,12 @@
     "url": "/RESULTS.html#selecting-scores-with-independent-histories",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "A visibility check helped separate spans and added cost to dense rows."
+    "note": "A visibility check helped separate spans and added cost to dense rows.",
+    "goal": "Lower is better",
+    "why": "Choosing the same 512 scores takes less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "spans": {
     "title": "Reusing a Vulkan key tile",
@@ -989,7 +1099,12 @@
     "url": "/RESULTS.html#reuse-a-tile-across-32-queries",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Reusing a tile saved work in each 256-query graph."
+    "note": "Reusing a tile saved work in each 256-query graph.",
+    "goal": "Lower is better",
+    "why": "The same set of keys takes less time to score.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "span-range": {
     "title": "Smaller key tables",
@@ -1043,7 +1158,12 @@
     "url": "/RESULTS.html#when-smaller-key-tables-lose",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Very small tables lost. Both orders favored four spans at 4,096 keys."
+    "note": "Very small tables lost. Both orders favored four spans at 4,096 keys.",
+    "goal": "Lower is better",
+    "why": "A fixed batch scores the key table sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "prefill-32768": {
     "title": "Prompt scoring at 32,768 keys",
@@ -1082,7 +1202,12 @@
     "url": "/RESULTS.html#prompt-scoring-at-larger-batch-sizes",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "An eight-query tile helped smaller batches but lost at 256 queries."
+    "note": "An eight-query tile helped smaller batches but lost at 256 queries.",
+    "goal": "Lower is better",
+    "why": "The same prompt batch finishes scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "prefill-262144": {
     "title": "Prompt scoring at 262,144 keys",
@@ -1121,7 +1246,12 @@
     "url": "/RESULTS.html#prompt-scoring-at-larger-batch-sizes",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "The benefit shrank as query count increased."
+    "note": "The benefit shrank as query count increased.",
+    "goal": "Lower is better",
+    "why": "The same prompt batch finishes scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "pool-end": {
     "title": "CPU input fill at limit 80",
@@ -1165,7 +1295,12 @@
     "url": "/RESULTS.html#skip-a-copy-of-pool-positions",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "Reading positions in place avoided a copy across full histories."
+    "note": "Reading positions in place avoided a copy across full histories.",
+    "goal": "Lower is better",
+    "why": "The CPU fills the same input buffer sooner.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "pool-integration": {
     "title": "CPU stages at four full histories",
@@ -1199,7 +1334,12 @@
     "url": "/RESULTS.html#four-histories-through-the-cache",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "The integrated four-history path saved time in both orders."
+    "note": "The integrated four-history path saved time in both orders.",
+    "goal": "Lower is better",
+    "why": "The same four histories take less CPU time.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "host-bookkeeping": {
     "title": "CPU work per cache step",
@@ -1228,7 +1368,12 @@
     "url": "/RESULTS.html#cpu-work-per-cache-step",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "Compact tracking reduced the CPU time for each cache step."
+    "note": "Compact tracking reduced the CPU time for each cache step.",
+    "goal": "Lower is better",
+    "why": "The CPU spends less time managing each step.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "inline-marks": {
     "title": "CPU time by batch and state",
@@ -1272,7 +1417,12 @@
     "url": "/RESULTS.html#when-16-inline-marks-run-out",
     "direction": "lower",
     "topic": "Managing the cache on the CPU",
-    "note": "More inline space helped fresh prefill. Fresh decode stayed level."
+    "note": "More inline space helped fresh prefill. Fresh decode stayed level.",
+    "goal": "Lower is better",
+    "why": "Below 100% beats the 16-mark CPU time.",
+    "platform": "Windows",
+    "backend": "CPU",
+    "platform_label": "Windows · CPU"
   },
   "tile-crossover": {
     "title": "Two queries on expanded keys",
@@ -1321,7 +1471,12 @@
     "url": "/RESULTS.html#where-the-result-changes",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Two positions per tile won through 65,536 keys and lost at 81,920."
+    "note": "Two positions per tile won through 65,536 keys and lost at 81,920.",
+    "goal": "Lower is better",
+    "why": "The same two queries finish scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "direct-gather": {
     "title": "Gather and score two queries",
@@ -1360,7 +1515,12 @@
     "url": "/RESULTS.html#gather-and-score-in-one-pass",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Combining gather and scoring helped more as the key table grew."
+    "note": "Combining gather and scoring helped more as the key table grew.",
+    "goal": "Lower is better",
+    "why": "Reading and scoring the same keys takes less time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "short-indexer": {
     "title": "Scoring two queries",
@@ -1394,7 +1554,12 @@
     "url": "/RESULTS.html#when-a-smaller-tile-loses",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "A smaller tile helped short key tables and lost at larger sizes."
+    "note": "A smaller tile helped short key tables and lost at larger sizes.",
+    "goal": "Lower is better",
+    "why": "The same two queries finish scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "row-selection": {
     "title": "List and mask for 16 queries",
@@ -1423,7 +1588,12 @@
     "url": "/RESULTS.html#paired-row-selection",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Pairing rows removed most of the long scan for 16 queries."
+    "note": "Pairing rows removed most of the long scan for 16 queries.",
+    "goal": "Lower is better",
+    "why": "The list and mask are ready sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "kv-reads": {
     "title": "Attention over 32,768 cells",
@@ -1452,7 +1622,12 @@
     "url": "/RESULTS.html#direct-reads-from-the-kv-cache",
     "direction": "lower",
     "topic": "Reading and scoring fewer rows",
-    "note": "Reading the selected cache rows directly helped at all three slice counts."
+    "note": "Reading the selected cache rows directly helped at all three slice counts.",
+    "goal": "Lower is better",
+    "why": "Attention reads the same cache rows faster.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "submit-pair": {
     "title": "Time for two graphs",
@@ -1506,7 +1681,12 @@
     "url": "/RESULTS.html#when-graph-width-changes",
     "direction": "lower",
     "topic": "Choosing a build",
-    "note": "Narrow graphs followed by wide ones finished sooner in both orders."
+    "note": "Narrow graphs followed by wide ones finished sooner in both orders.",
+    "goal": "Lower is better",
+    "why": "Both graphs finish in less total time.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "submit-first": {
     "title": "First graph in the pair",
@@ -1555,7 +1735,12 @@
     "url": "/RESULTS.html#check-the-first-graph-separately",
     "direction": "lower",
     "topic": "Choosing a build",
-    "note": "The first graph in a faster pair sometimes took longer."
+    "note": "The first graph in a faster pair sometimes took longer.",
+    "goal": "Lower is better",
+    "why": "The first graph finishes sooner, even in a pair.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "gather-two": {
     "title": "Two queries in one graph",
@@ -1589,7 +1774,12 @@
     "url": "/RESULTS.html#when-four-scoring-heads-benefit",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "Sharing a key across heads had no reliable win at two queries."
+    "note": "Sharing a key across heads had no reliable win at two queries.",
+    "goal": "Lower is better",
+    "why": "The same two queries finish scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "gather-wide": {
     "title": "Three or four queries",
@@ -1633,7 +1823,12 @@
     "url": "/RESULTS.html#when-four-scoring-heads-benefit",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "All six wider layouts finished sooner with shared keys."
+    "note": "All six wider layouts finished sooner with shared keys.",
+    "goal": "Lower is better",
+    "why": "The same wider batch finishes scoring sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "gather-guarded": {
     "title": "Graph time by query count",
@@ -1687,7 +1882,12 @@
     "url": "/RESULTS.html#keep-the-two-query-path-unchanged",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "Restricting the change kept the two-query route intact."
+    "note": "Restricting the change kept the two-query route intact.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time than the original.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "gather-reuse": {
     "title": "Repeated rows in a graph",
@@ -1731,7 +1931,12 @@
     "url": "/RESULTS.html#when-can-agents-share-a-score",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "Identical row IDs let related queries share scoring work."
+    "note": "Identical row IDs let related queries share scoring work.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time than the baseline.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "gather-full-table": {
     "title": "4,194,304 backing rows",
@@ -1775,7 +1980,12 @@
     "url": "/RESULTS.html#sharing-rows-in-a-full-table",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "Separate histories paid for checking IDs without sharing enough work."
+    "note": "Separate histories paid for checking IDs without sharing enough work.",
+    "goal": "Lower is better",
+    "why": "Below 100% means less time than the tiled path.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "rope-rounding": {
     "title": "Warm rotary graph time",
@@ -1819,7 +2029,12 @@
     "url": "/RESULTS.html#vulkan-rope-rounding",
     "direction": "lower",
     "topic": "Checking numerical changes",
-    "note": "Corrected rounding helped at 64 dimensions. Full-width timings changed direction."
+    "note": "Corrected rounding helped at 64 dimensions. Full-width timings changed direction.",
+    "goal": "Lower is better",
+    "why": "The same rotation takes less time to compute.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "rank-once": {
     "title": "Time to expand selected rows",
@@ -1858,7 +2073,12 @@
     "url": "/RESULTS.html#rank-each-pick-once",
     "direction": "lower",
     "topic": "Sharing reads across queries",
-    "note": "Computing each rank once saved time for four ungrouped cases."
+    "note": "Computing each rank once saved time for four ungrouped cases.",
+    "goal": "Lower is better",
+    "why": "The same selected rows are ready sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "rope-phase": {
     "title": "Error at position 1,048,000",
@@ -1887,7 +2107,12 @@
     "url": "/RESULTS.html#rotary-error-at-large-positions",
     "direction": "lower",
     "topic": "Checking numerical changes",
-    "note": "Reducing large angles and retaining the remainder reduced rotation error."
+    "note": "Reducing large angles and retaining the remainder reduced rotation error.",
+    "goal": "Lower is better",
+    "why": "Less error means a closer match to the reference.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "compiler": {
     "title": "First-use work in the test",
@@ -1911,7 +2136,12 @@
     "url": "/RESULTS.html#reuse-shader-compiler-output",
     "direction": "lower",
     "topic": "Choosing a build",
-    "note": "Reusing shader output cut compilation time. Driver pipeline creation changed little."
+    "note": "Reusing shader output cut compilation time. Driver pipeline creation changed little.",
+    "goal": "Lower is better",
+    "why": "The shader or pipeline is ready sooner.",
+    "platform": "Windows",
+    "backend": "Vulkan",
+    "platform_label": "Windows · Vulkan"
   },
   "slot-selection": {
     "title": "Mean remaining input",
@@ -1940,7 +2170,12 @@
     "url": "/RESULTS.html#picking-an-idle-slot",
     "direction": "lower",
     "topic": "Keeping other requests moving",
-    "note": "A restorable checkpoint can beat a longer match on another slot."
+    "note": "A restorable checkpoint can beat a longer match on another slot.",
+    "goal": "Lower is better",
+    "why": "Fewer input positions remain to process.",
+    "platform": "Windows",
+    "backend": "CPU replay",
+    "platform_label": "Windows · CPU replay"
   },
   "checkpoint-gaps": {
     "title": "Total gap on return",
@@ -1969,7 +2204,12 @@
     "url": "/RESULTS.html#returning-from-a-side-branch",
     "direction": "lower",
     "topic": "Keeping other requests moving",
-    "note": "Spreading checkpoints reduced the total gap on return. Some branches still lost."
+    "note": "Spreading checkpoints reduced the total gap on return. Some branches still lost.",
+    "goal": "Lower is better",
+    "why": "Less input must be replayed after a branch.",
+    "platform": "Windows",
+    "backend": "CPU replay",
+    "platform_label": "Windows · CPU replay"
   },
   "helper-batches": {
     "title": "Rows before the helper can reply",
@@ -2003,7 +2243,12 @@
     "url": "/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits",
     "direction": "tradeoff",
     "topic": "Keeping other requests moving",
-    "note": "Letting a helper finish a small batch delays work on the large request."
+    "note": "Letting a helper finish a small batch delays work on the large request.",
+    "goal": "Trade-off",
+    "why": "Fewer rows favor the helper over the long job.",
+    "platform": "Windows",
+    "backend": "CPU replay",
+    "platform_label": "Windows · CPU replay"
   },
   "file-prefixes": {
     "title": "Distinct file prefixes",
@@ -2042,7 +2287,12 @@
     "url": "/RESULTS.html#four-workers-with-different-files",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "Grouping helped related snapshots. Four different inputs tied."
+    "note": "Grouping helped related snapshots. Four different inputs tied.",
+    "goal": "Lower is better",
+    "why": "Fewer distinct bytes mean less duplicate input.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   },
   "edits-three": {
     "title": "Three edited snapshots",
@@ -2081,7 +2331,12 @@
     "url": "/RESULTS.html#ordering-edited-files-across-workers",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "Aligning similar file versions cut the most duplicate text in the Vulkan sources."
+    "note": "Aligning similar file versions cut the most duplicate text in the Vulkan sources.",
+    "goal": "Lower is better",
+    "why": "Three workers repeat less file content.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   },
   "edits-four": {
     "title": "Four edited snapshots",
@@ -2120,7 +2375,12 @@
     "url": "/RESULTS.html#ordering-edited-files-across-workers",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "All five code groups needed fewer distinct bytes after alignment."
+    "note": "All five code groups needed fewer distinct bytes after alignment.",
+    "goal": "Lower is better",
+    "why": "Four workers repeat less file content.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   },
   "four-snapshots": {
     "title": "Four consecutive revisions",
@@ -2159,7 +2419,12 @@
     "url": "/RESULTS.html#pairing-four-consecutive-revisions",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "Pairing helped Vulkan sources most. Server code tied."
+    "note": "Pairing helped Vulkan sources most. Server code tied.",
+    "goal": "Lower is better",
+    "why": "The four revisions repeat less file content.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   },
   "snapshot-history": {
     "title": "Text after the first change",
@@ -2208,7 +2473,12 @@
     "url": "/RESULTS.html#file-order-across-edits",
     "direction": "lower",
     "topic": "Sharing work across agents",
-    "note": "The same ordering helped one repository and slightly hurt another."
+    "note": "The same ordering helped one repository and slightly hurt another.",
+    "goal": "Lower is better",
+    "why": "Fewer bytes fall outside the shared start.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   },
   "edit-prefix": {
     "title": "Shared start after two edits",
@@ -2237,6 +2507,11 @@
     "url": "/RESULTS.html#two-versions-of-an-edited-file",
     "direction": "higher",
     "topic": "Sharing work across agents",
-    "note": "Put the later edit first when identical text extends farther into that file."
+    "note": "Put the later edit first when identical text extends farther into that file.",
+    "goal": "Higher is better",
+    "why": "A longer identical start allows more reuse.",
+    "platform": "Platform independent",
+    "backend": "File layout",
+    "platform_label": "Platform independent"
   }
 }

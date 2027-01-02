@@ -4,12 +4,14 @@ sitemap: false
 ---
 # Strix Halo LLM
 
-> Windows Vulkan field guide for AMD Ryzen AI Max+ 395 and Radeon 8060S. Each guide starts with its canonical web URL and Markdown source. Resolve relative links against the source URL.
+> Windows Vulkan and Linux setup guide for AMD Ryzen AI Max+ 395 and Radeon 8060S. Each guide starts with its platform scope, canonical web URL and Markdown source. Resolve relative links against the source URL.
 
 [Guide map]({{ site.url }}/llms.txt) · [Search data]({{ site.url }}/search.json) · [Repository](https://github.com/{{ site.repository }}) · [MIT license](https://github.com/{{ site.repository }}/blob/main/LICENSE)
 {% assign guides = site.pages | where: "layout", "guide" | sort: "order" %}
 {% for item in guides %}
 ---
+
+**Platform** · {{ item.platform }}
 
 [Canonical]({{ site.url }}{{ item.url }}) · [Markdown](https://raw.githubusercontent.com/{{ site.repository }}/main/docs/{{ item.path }})
 

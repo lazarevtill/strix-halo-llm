@@ -2,6 +2,7 @@
 layout: guide
 order: 10
 section: Measure
+platform: Shared method
 title: "Benchmark concurrent inference"
 description: "Measure completed work, first-token delay and simultaneous decode with fixed inputs."
 keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty experimental overlay prefix sharing donor slot stale wait GPU Vulkan paired rows direct gather n_kv FLASH_ATTN_EXT test-backend-ops"
@@ -46,16 +47,18 @@ The direct probe contacts a running service and can displace cached sessions. Ar
 
 ## Read the timing fields
 
-| Metric | Calculation or interpretation |
-| --- | --- |
-| Time to first token | First generated event minus submission time, including queueing and prefill |
-| First visible text | First user-visible text minus submission time. A tool-only turn might have none. |
-| Prefill rate | Newly evaluated input tokens divided by prompt evaluation time |
-| Per-request decode rate | Output tokens over that request's generation interval |
-| Common decode interval | Latest first token to earliest last token across the group. If empty, there is no simultaneous decode rate. |
-| Wall throughput | Sum of completed output tokens divided by the interval from first submission to final completion |
-| Longest stream pause | Maximum interval between consecutive generated events on an existing stream |
-| Follow-up reuse | Sum of cached prompt tokens divided by the sum of follow-up prompt tokens when both counters exist |
+| Metric | Calculation or interpretation | What to aim for and why |
+| --- | --- | --- |
+| Time to first token | First generated event minus submission time, including queueing and prefill | **Lower** starts the stream sooner. |
+| First visible text | First user-visible text minus submission time. A tool-only turn might have none. | **Lower** shortens the wait for readable output. |
+| Prefill rate | Newly evaluated input tokens divided by prompt evaluation time | **Higher** processes the same new input sooner. |
+| Per-request decode rate | Output tokens over that request's generation interval | **Higher** generates more tokens per second for that request. |
+| Common decode interval | Latest first token to earliest last token across the group. If empty, there is no simultaneous decode rate. | **Evidence of overlap.** A positive interval confirms concurrent generation. Slower jobs can also overlap longer. |
+| Wall throughput | Sum of completed output tokens divided by the interval from first submission to final completion | **Higher** delivers more output per second including queue time. |
+| Longest stream pause | Maximum interval between consecutive generated events on an existing stream | **Lower** keeps an existing stream responsive. |
+| Follow-up reuse | Sum of cached prompt tokens divided by the sum of follow-up prompt tokens when both counters exist | **Higher** can avoid repeated input work when the prompt and authorization still match. |
+
+**Keep task success visible.** Higher pass rates mean more correct results. Lower error and timeout rates mean fewer unusable attempts. Extra output tokens can inflate throughput on an incorrect answer. GPU utilization, cache capacity and stream overlap describe conditions. Maximizing them alone can make replies slower.
 
 Use actual token counts. A request can finish early, and a shorter answer can change the wall rate. Keep the slowest request visible. Exclude unrelated traffic from controlled comparisons and label it in the retained data.
 

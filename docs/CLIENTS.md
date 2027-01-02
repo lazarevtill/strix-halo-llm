@@ -2,6 +2,7 @@
 layout: guide
 order: 2
 section: Start
+platform: Shared method
 title: "Connect OpenCode and other coding clients"
 description: "Match the provider schema to your client and verify tools through an API gateway."
 keywords: "OpenCode v1 v2 Codex Claude Code Bifrost Pi RPC OpenBot Hermes new_session agent_settled prefix reuse session affinity planPiJobs Invalid URL provider providers baseURL reasoning_content OPENCODE_CONFIG IDE API"

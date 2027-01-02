@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="396" viewBox="0 0 400 396" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="430" viewBox="0 0 400 430" role="img" aria-labelledby="t d">
   <title id="t">One coding turn</title>
-  <desc id="d">The client sends the prompt. The server checks for a reusable prefix, processes the remainder and starts generating. A tool result goes back into the next request.</desc>
-  <rect width="400" height="396" fill="#f6f6f7"/>
+  <desc id="d">Platform independent · Request flow. The client sends the prompt. The server checks for a reusable prefix, processes the remainder and starts generating. A tool result goes back into the next request.</desc>
+  <rect width="400" height="430" fill="#f6f6f7"/>
   <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
     <text x="20" y="36" font-size="21" font-weight="600">One coding turn</text>
     <path d="M36 76V330" stroke="#232327" stroke-width="2"/>
@@ -25,5 +25,6 @@
       <text x="62" y="297">Stream an answer or a tool call</text>
       <text x="62" y="361">Send the result on the next turn</text>
     </g>
+    <text x="20" y="414" font-size="14" font-weight="500" fill="#3a3a40">Platform independent · Request flow</text>
   </g>
 </svg>

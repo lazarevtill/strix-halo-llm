@@ -1,5 +1,7 @@
 # Script map
 
+[Windows scripts](windows/README.md) · [Linux draft](linux/README.md) · [Offline evaluation checks](../evals/README.md#choose-your-offline-check) · [Platform guide](../docs/PLATFORMS.md)
+
 Run commands from the repository root. For an offline documentation check, run `python scripts/check-guides.py`. Start with the [Windows quick start](../docs/INSTALL.md). For scripts that use private paths, inspect the source and local configuration first.
 
 | Tool | What it does | Boundary |

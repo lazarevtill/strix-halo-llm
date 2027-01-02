@@ -2,6 +2,7 @@
 layout: guide
 order: 7
 section: Tune
+platform: Windows · Vulkan
 title: "Tune Vulkan memory and MoE kernels"
 description: "Separate allocator limits, physical memory pressure and expert dispatch before changing the engine."
 keywords: "gfx1151 RDNA 3.5 MoE GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM MMID_ROWS SET_ROWS q5_1 flash attention ubatch VK_ERROR_OUT_OF_DEVICE_MEMORY"

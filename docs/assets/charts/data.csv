@@ -1,295 +1,295 @@
-chart,title,unit,input,control_label,control,candidate_label,candidate,change_pct,direction,finding
-attention-short,Small attention graphs,µs,1Q · 251 visible · AB,Original,62.18,Mask check,73.99,18.993245,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,1Q · 251 visible · BA,Original,58.75,Mask check,84.35,43.574468,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,2Q · 251 visible · AB,Original,69.23,Mask check,83.05,19.962444,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,2Q · 251 visible · BA,Original,72.39,Mask check,98.69,36.330985,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,4Q · 251 visible · AB,Original,71.98,Mask check,80.31,11.572659,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,4Q · 251 visible · BA,Original,68.62,Mask check,187.86,173.768581,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,4Q · 256 visible · AB,Original,79.59,Mask check,78.38,-1.520291,lower,/CONTROLS.html#when-masking-costs-more
-attention-short,Small attention graphs,µs,4Q · 256 visible · BA,Original,70.7,Mask check,147.74,108.967468,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,256 KV · D128 · AB,Original,85.88,Mask check,141.35,64.590126,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,256 KV · D128 · BA,Original,152.18,Mask check,132.16,-13.155474,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,256 KV · D256 · AB,Original,125.26,Mask check,324.02,158.67795,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,256 KV · D256 · BA,Original,211.02,Mask check,279.27,32.342906,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D128 · AB",Original,151.04,Mask check,209.02,38.387182,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D128 · BA",Original,205.12,Mask check,213.44,4.056162,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D256 · AB",Original,250.07,Mask check,591.04,136.349822,lower,/CONTROLS.html#when-masking-costs-more
-attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D256 · BA",Original,278.14,Mask check,600.28,115.819372,lower,/CONTROLS.html#when-masking-costs-more
-grid-first,"One expert grid, first pass",µs,Width 1 · AB,Original,68.51,Grouped,69.81,1.897533,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 1 · BA,Original,68.83,Grouped,108.1,57.05361,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 2 · AB,Original,83.86,Grouped,101.62,21.178154,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 2 · BA,Original,86.64,Grouped,92.12,6.325023,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 4 · AB,Original,119.2,Grouped,172.43,44.65604,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 4 · BA,Original,117.37,Grouped,113.28,-3.484706,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 8 · AB,Original,225.15,Grouped,416.58,85.023318,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-first,"One expert grid, first pass",µs,Width 8 · BA,Original,231.35,Grouped,214.43,-7.313594,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 1 · AB,Original,70.62,Grouped,71.19,0.807137,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 1 · BA,Original,67.39,Grouped,69.53,3.175545,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 2 · AB,Original,90.32,Grouped,87.33,-3.310452,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 2 · BA,Original,106.41,Grouped,86.34,-18.861009,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 4 · AB,Original,131.57,Grouped,115.44,-12.259634,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 4 · BA,Original,161.67,Grouped,110.46,-31.675636,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 8 · AB,Original,249.39,Grouped,224.43,-10.008421,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-repeat,"One expert grid, repeat",µs,Width 8 · BA,Original,270.23,Grouped,226.09,-16.334234,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 1 · AB,Original,69.38,Grouped,59.44,-14.326895,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 1 · BA,Original,79.17,Grouped,69.31,-12.454212,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 2 · AB,Original,79.25,Grouped,83.49,5.350158,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 2 · BA,Original,85.75,Grouped,81.37,-5.107872,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 4 · AB,Original,95.46,Grouped,132.18,38.466373,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 4 · BA,Original,119.87,Grouped,94.27,-21.35647,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 8 · AB,Original,201.17,Grouped,258.35,28.423721,lower,/CONTROLS.html#why-repeating-a-grid-matters
-grid-shared,"One grid, shared inputs",µs,Width 8 · BA,Original,228.49,Grouped,206.8,-9.492757,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 1 · AB,Original,71.68,Direct,71.53,-0.209263,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 1 · BA,Original,67.39,Direct,70.59,4.748479,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 2 · AB,Original,89.96,Direct,85.61,-4.835482,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 2 · BA,Original,88.03,Direct,88.32,0.329433,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 4 · AB,Original,117.62,Direct,183.35,55.883353,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 4 · BA,Original,118.39,Direct,118.18,-0.17738,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 8 · AB,Original,226.35,Direct,256.1,13.143362,lower,/CONTROLS.html#why-repeating-a-grid-matters
-direct-input,Direct float inputs,µs,Width 8 · BA,Original,232.44,Direct,245.93,5.803648,lower,/CONTROLS.html#why-repeating-a-grid-matters
-residual-mix,Four-way residual mix,µs,Width 1 · AB,Original,57.88,Fused,47.56,-17.829993,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 1 · BA,Original,59.31,Fused,43.28,-27.027483,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 2 · AB,Original,63.62,Fused,53.11,-16.519962,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 2 · BA,Original,62.94,Fused,48.31,-23.24436,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 4 · AB,Original,70.63,Fused,57.34,-18.816367,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 4 · BA,Original,67.41,Fused,63.51,-5.785492,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 8 · AB,Original,83.88,Fused,123.34,47.043395,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-residual-mix,Four-way residual mix,µs,Width 8 · BA,Original,82.56,Fused,81.01,-1.877422,lower,/CONTROLS.html#a-shorter-graph-for-small-batches
-paired-short,Paired short grids,% of A,Width 1,Original,100,Grouped,98.0062,-1.9938,lower,/CONTROLS.html#compare-adjacent-runs
-paired-short,Paired short grids,% of A,Width 2,Original,100,Grouped,98.7268,-1.2732,lower,/CONTROLS.html#compare-adjacent-runs
-paired-short,Paired short grids,% of A,Width 4,Original,100,Grouped,101.0874,1.0874,lower,/CONTROLS.html#compare-adjacent-runs
-paired-short,Paired short grids,% of A,Width 8,Original,100,Grouped,97.8524,-2.1476,lower,/CONTROLS.html#compare-adjacent-runs
-paired-shared,Paired shared inputs,% of A,Width 1,Original,100,Grouped,96.8594,-3.1406,lower,/CONTROLS.html#compare-adjacent-runs
-paired-shared,Paired shared inputs,% of A,Width 2,Original,100,Grouped,97.0772,-2.9228,lower,/CONTROLS.html#compare-adjacent-runs
-paired-shared,Paired shared inputs,% of A,Width 4,Original,100,Grouped,99.0149,-0.9851,lower,/CONTROLS.html#compare-adjacent-runs
-paired-shared,Paired shared inputs,% of A,Width 8,Original,100,Grouped,104.6252,4.6252,lower,/CONTROLS.html#compare-adjacent-runs
-paired-long,Paired wide grids,% of A,Width 9,Original,100,Grouped,98.1442,-1.8558,lower,/CONTROLS.html#compare-adjacent-runs
-paired-long,Paired wide grids,% of A,Width 16,Original,100,Grouped,97.7237,-2.2763,lower,/CONTROLS.html#compare-adjacent-runs
-paired-long,Paired wide grids,% of A,Width 32,Original,100,Grouped,99.1912,-0.8088,lower,/CONTROLS.html#compare-adjacent-runs
-paired-long,Paired wide grids,% of A,Width 64,Original,100,Grouped,97.6006,-2.3994,lower,/CONTROLS.html#compare-adjacent-runs
-paired-hot,Paired repeated experts,% of A,Width 9,Original,100,Grouped,103.1439,3.1439,lower,/CONTROLS.html#compare-adjacent-runs
-paired-hot,Paired repeated experts,% of A,Width 16,Original,100,Grouped,97.9509,-2.0491,lower,/CONTROLS.html#compare-adjacent-runs
-paired-hot,Paired repeated experts,% of A,Width 32,Original,100,Grouped,101.0735,1.0735,lower,/CONTROLS.html#compare-adjacent-runs
-paired-hot,Paired repeated experts,% of A,Width 64,Original,100,Grouped,98.7218,-1.2782,lower,/CONTROLS.html#compare-adjacent-runs
-clone-dense,Copy a dense index,ms,"8,192 positions",Scan,1.356,Clone,0.6118,-54.882006,lower,/CONTROLS.html#copying-a-cache-index
-clone-dense,Copy a dense index,ms,"32,768 positions",Scan,4.54905,Clone,5.99545,31.79565,lower,/CONTROLS.html#copying-a-cache-index
-clone-dense,Copy a dense index,ms,"131,072 positions",Scan,14.805,Clone,22.57825,52.504222,lower,/CONTROLS.html#copying-a-cache-index
-clone-dense,Copy a dense index,ms,"524,288 positions",Scan,39.15155,Clone,46.4565,18.658137,lower,/CONTROLS.html#copying-a-cache-index
-clone-dense,Copy a dense index,ms,"1,000,000 positions",Scan,71.00045,Clone,87.484,23.21612,lower,/CONTROLS.html#copying-a-cache-index
-release-dense,Release dense entries,ms,"8,192 positions",After scan,0.5739,After clone,0.5581,-2.753093,lower,/CONTROLS.html#releasing-the-copied-index
-release-dense,Release dense entries,ms,"32,768 positions",After scan,3.5496,After clone,3.54355,-0.170442,lower,/CONTROLS.html#releasing-the-copied-index
-release-dense,Release dense entries,ms,"131,072 positions",After scan,15.93765,After clone,15.6021,-2.105392,lower,/CONTROLS.html#releasing-the-copied-index
-release-dense,Release dense entries,ms,"524,288 positions",After scan,41.54205,After clone,37.4857,-9.764443,lower,/CONTROLS.html#releasing-the-copied-index
-release-dense,Release dense entries,ms,"1,000,000 positions",After scan,74.26855,After clone,72.0081,-3.043617,lower,/CONTROLS.html#releasing-the-copied-index
-clone-scatter,Copy scattered entries,ms,"8,192 positions",Scan,1.15165,Clone,0.31625,-72.5394,lower,/CONTROLS.html#copying-a-cache-index
-clone-scatter,Copy scattered entries,ms,"32,768 positions",Scan,4.28105,Clone,4.15205,-3.013279,lower,/CONTROLS.html#copying-a-cache-index
-clone-scatter,Copy scattered entries,ms,"131,072 positions",Scan,15.93555,Clone,16.63455,4.386419,lower,/CONTROLS.html#copying-a-cache-index
-clone-scatter,Copy scattered entries,ms,"524,288 positions",Scan,55.2634,Clone,47.75255,-13.591002,lower,/CONTROLS.html#copying-a-cache-index
-clone-scatter,Copy scattered entries,ms,"1,000,000 positions",Scan,159.84585,Clone,119.0834,-25.5011,lower,/CONTROLS.html#copying-a-cache-index
-release-scatter,Release scattered entries,ms,"8,192 positions",After scan,0.3713,After clone,0.3654,-1.589012,lower,/CONTROLS.html#releasing-the-copied-index
-release-scatter,Release scattered entries,ms,"32,768 positions",After scan,2.56965,After clone,2.22315,-13.484327,lower,/CONTROLS.html#releasing-the-copied-index
-release-scatter,Release scattered entries,ms,"131,072 positions",After scan,14.85765,After clone,9.84865,-33.713272,lower,/CONTROLS.html#releasing-the-copied-index
-release-scatter,Release scattered entries,ms,"524,288 positions",After scan,72.07315,After clone,39.2756,-45.50592,lower,/CONTROLS.html#releasing-the-copied-index
-release-scatter,Release scattered entries,ms,"1,000,000 positions",After scan,199.97625,After clone,103.8781,-48.054782,lower,/CONTROLS.html#releasing-the-copied-index
-hidden-values,Masked output changes,cases,Negative zero,Original,131,Grouped,0,-100.0,lower,/CONTROLS.html#what-a-hidden-value-can-change
-hidden-values,Masked output changes,cases,Minus one half,Original,131,Grouped,0,-100.0,lower,/CONTROLS.html#what-a-hidden-value-can-change
-hidden-values,Masked output changes,cases,Plus one half,Original,0,Grouped,0,,lower,/CONTROLS.html#what-a-hidden-value-can-change
-expert-rows,Rows per expert,µs,4 rows,Disabled,1368.49,Automatic,777.88,-43.157787,lower,/RESULTS.html#windows-vulkan-measurements
-expert-rows,Rows per expert,µs,8 rows,Disabled,1383.87,Automatic,809.47,-41.506789,lower,/RESULTS.html#windows-vulkan-measurements
-expert-rows,Rows per expert,µs,16 rows,Disabled,1447.03,Automatic,968.77,-33.051146,lower,/RESULTS.html#windows-vulkan-measurements
-expert-rows,Rows per expert,µs,64 rows,Disabled,2726.04,Automatic,2408.28,-11.656469,lower,/RESULTS.html#windows-vulkan-measurements
-expert-rows,Rows per expert,µs,256 · fallback,Disabled,11647.69,Automatic,10563.81,-9.305536,lower,/RESULTS.html#windows-vulkan-measurements
-pi-planning,Pi snapshot planning,ms,One file,Python helper,48.98,Node.js,0.06,-99.877501,lower,/RESULTS.html#time-spent-planning-pi-jobs
-pi-planning,Pi snapshot planning,ms,Pi package,Python helper,50.77,Node.js,0.19,-99.625763,lower,/RESULTS.html#time-spent-planning-pi-jobs
-pi-planning,Pi snapshot planning,ms,116 scripts,Python helper,71.48,Node.js,2.55,-96.432569,lower,/RESULTS.html#time-spent-planning-pi-jobs
-pi-planning,Pi snapshot planning,ms,Every script edited,Python helper,101.76,Node.js,6.39,-93.720519,lower,/RESULTS.html#time-spent-planning-pi-jobs
-pi-planning,Pi snapshot planning,ms,Four jobs in two folders,Python helper,60.41,Node.js,0.32,-99.470286,lower,/RESULTS.html#time-spent-planning-pi-jobs
-pooled-long,One million cache cells,µs,One query,Control,1729.58,Gather build,338.76,-80.413742,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,2 equal shares,Control,1852.46,Gather build,459.81,-75.178411,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,3 equal shares,Control,1915.64,Gather build,643.81,-66.391911,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,4 equal shares,Control,2019.72,Gather build,758.16,-62.462123,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,One long + 1 short,Control,1846.98,Gather build,459.56,-75.118301,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,One long + 2 short,Control,1980.18,Gather build,649.8,-67.184801,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-long,One million cache cells,µs,One long + 3 short,Control,2038.28,Gather build,763.58,-62.538022,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-short,About 33K cache cells,µs,One query,Control,115.94,Gather build,95.03,-18.035191,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-short,About 33K cache cells,µs,2 equal shares,Control,132.92,Gather build,106.99,-19.507975,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-short,About 33K cache cells,µs,3 equal shares,Control,138.79,Gather build,116.48,-16.074645,lower,/RESULTS.html#one-long-history-alongside-short-requests
-pooled-short,About 33K cache cells,µs,4 equal shares,Control,139.13,Gather build,118.94,-14.511608,lower,/RESULTS.html#one-long-history-alongside-short-requests
-register-pack,Per-lane top-512 selection,µs,"Selector, first",Control,126.46,Opt-in,115.97,-8.295113,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Selector, reverse",Control,128.21,Opt-in,116.12,-9.429842,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Long graph, first",Control,339.23,Opt-in,333.83,-1.59184,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Long graph, reverse",Control,339.74,Opt-in,333.03,-1.97504,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Short control, first",Control,85.22,Opt-in,89.54,5.069233,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Short control, reverse",Control,88.55,Opt-in,86.78,-1.998871,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Two queries, first",Control,458.07,Opt-in,455.98,-0.456262,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-register-pack,Per-lane top-512 selection,µs,"Two queries, reverse",Control,459.86,Opt-in,460.85,0.215283,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph
-masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, dense",Original,99.06,Mask check,110.14,11.18514,lower,/RESULTS.html#selecting-scores-with-independent-histories
-masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, separate",Original,156.74,Mask check,86.3,-44.940666,lower,/RESULTS.html#selecting-scores-with-independent-histories
-masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, interleaved",Original,83.78,Mask check,92.6,10.527572,lower,/RESULTS.html#selecting-scores-with-independent-histories
-masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, dense",Original,164.16,Mask check,182.1,10.928363,lower,/RESULTS.html#selecting-scores-with-independent-histories
-masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, separate",Original,330.88,Mask check,120.14,-63.690764,lower,/RESULTS.html#selecting-scores-with-independent-histories
-masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, interleaved",Original,237.9,Mask check,130.8,-45.018916,lower,/RESULTS.html#selecting-scores-with-independent-histories
-spans,Reusing a Vulkan key tile,µs,"256 queries · 32,768 keys",Original,1914.87,Four spans,1698.88,-11.279617,lower,/RESULTS.html#reuse-a-tile-across-32-queries
-spans,Reusing a Vulkan key tile,µs,"256 queries · 131,072 keys",Original,11666.73,Four spans,6904.41,-40.819664,lower,/RESULTS.html#reuse-a-tile-across-32-queries
-spans,Reusing a Vulkan key tile,µs,"256 queries · 262,144 keys",Original,23288.13,Four spans,13701.8,-41.164018,lower,/RESULTS.html#reuse-a-tile-across-32-queries
-spans,Reusing a Vulkan key tile,µs,"128 queries · 131,072 keys",Original,6158.93,Four spans,6140.59,-0.297779,lower,/RESULTS.html#reuse-a-tile-across-32-queries
-span-range,Smaller key tables,µs,256 queries · 128 keys,Original,53.78,Four spans,84.34,56.824098,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,256 queries · 256 keys,Original,77.44,Four spans,84.66,9.323347,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,256 queries · 512 keys,Original,91.03,Four spans,94.04,3.306602,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,256 queries · 768 keys,Original,102.56,Four spans,103.58,0.99454,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,"256 queries · 1,024 keys",Original,110.34,Four spans,122.37,10.902664,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,"256 queries · 2,048 keys",Original,170.59,Four spans,171.85,0.738613,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,"256 queries · 3,072 keys",Original,219.88,Four spans,212.39,-3.406403,lower,/RESULTS.html#when-smaller-key-tables-lose
-span-range,Smaller key tables,µs,"256 queries · 4,096 keys",Original,287.31,Four spans,261.9,-8.844106,lower,/RESULTS.html#when-smaller-key-tables-lose
-prefill-32768,"Prompt scoring at 32,768 keys",µs,8 queries,Separate,139.86,Tile of 8,114.88,-17.860718,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-32768,"Prompt scoring at 32,768 keys",µs,16 queries,Separate,196.56,Tile of 8,166.69,-15.196378,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-32768,"Prompt scoring at 32,768 keys",µs,32 queries,Separate,305.3,Tile of 8,261.43,-14.369473,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-32768,"Prompt scoring at 32,768 keys",µs,64 queries,Separate,520.48,Tile of 8,463.46,-10.955272,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-32768,"Prompt scoring at 32,768 keys",µs,256 queries,Separate,1845.89,Tile of 8,2910.54,57.676785,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-262144,"Prompt scoring at 262,144 keys",µs,8 queries,Separate,1709.87,Tile of 8,591.18,-65.425442,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-262144,"Prompt scoring at 262,144 keys",µs,16 queries,Separate,2485.88,Tile of 8,1087.48,-56.253721,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-262144,"Prompt scoring at 262,144 keys",µs,32 queries,Separate,3919.1,Tile of 8,2136.88,-45.475237,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-262144,"Prompt scoring at 262,144 keys",µs,64 queries,Separate,6700.33,Tile of 8,4412.87,-34.139513,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-prefill-262144,"Prompt scoring at 262,144 keys",µs,256 queries,Separate,22647.62,Tile of 8,22053.88,-2.621644,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes
-pool-end,CPU input fill at limit 80,µs,"1 × 135,094 positions",Copy,116.14,Read in place,87.7,-24.487687,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-end,CPU input fill at limit 80,µs,"2 × 135,094 positions",Copy,228.62,Read in place,174.47,-23.685592,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-end,CPU input fill at limit 80,µs,"4 × 135,094 positions",Copy,466.7,Read in place,344.6,-26.162417,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-end,CPU input fill at limit 80,µs,"1 × 1,048,576 positions",Copy,1368.0,Read in place,845.05,-38.227339,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-end,CPU input fill at limit 80,µs,"2 × 1,048,576 positions",Copy,2843.35,Read in place,1762.65,-38.007984,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-end,CPU input fill at limit 80,µs,"4 × 1,048,576 positions",Copy,5364.5,Read in place,3360.6,-37.354833,lower,/RESULTS.html#skip-a-copy-of-pool-positions
-pool-integration,CPU stages at four full histories,µs,Relinked · A then B,A · copy,5113.35,B · in place,3962.45,-22.507749,lower,/RESULTS.html#four-histories-through-the-cache
-pool-integration,CPU stages at four full histories,µs,Relinked · B then A,A · copy,5219.85,B · in place,3940.55,-24.508367,lower,/RESULTS.html#four-histories-through-the-cache
-pool-integration,CPU stages at four full histories,µs,Standalone · A then B,A · copy,5257.6,B · in place,3502.7,-33.378348,lower,/RESULTS.html#four-histories-through-the-cache
-pool-integration,CPU stages at four full histories,µs,Standalone · B then A,A · copy,7961.0,B · in place,3498.5,-56.054516,lower,/RESULTS.html#four-histories-through-the-cache
-host-bookkeeping,CPU work per cache step,µs,1 active slot,Control,2197.131,Compact,115.2625,-94.753954,lower,/RESULTS.html#cpu-work-per-cache-step
-host-bookkeeping,CPU work per cache step,µs,2 active slots,Control,2289.875,Compact,226.7185,-90.099088,lower,/RESULTS.html#cpu-work-per-cache-step
-host-bookkeeping,CPU work per cache step,µs,4 active slots,Control,2606.9935,Compact,518.3685,-80.116234,lower,/RESULTS.html#cpu-work-per-cache-step
-inline-marks,CPU time by batch and state,% of 16,"Prefill, fresh",16 marks,100,80 marks,61.76,-38.24,lower,/RESULTS.html#when-16-inline-marks-run-out
-inline-marks,CPU time by batch and state,% of 16,"Prefill, retained",16 marks,100,80 marks,84.9,-15.1,lower,/RESULTS.html#when-16-inline-marks-run-out
-inline-marks,CPU time by batch and state,% of 16,"Mixed, fresh",16 marks,100,80 marks,63.84,-36.16,lower,/RESULTS.html#when-16-inline-marks-run-out
-inline-marks,CPU time by batch and state,% of 16,"Mixed, retained",16 marks,100,80 marks,84.87,-15.13,lower,/RESULTS.html#when-16-inline-marks-run-out
-inline-marks,CPU time by batch and state,% of 16,"Decode, fresh",16 marks,100,80 marks,100.0,0.0,lower,/RESULTS.html#when-16-inline-marks-run-out
-inline-marks,CPU time by batch and state,% of 16,"Decode, retained",16 marks,100,80 marks,99.7,-0.3,lower,/RESULTS.html#when-16-inline-marks-run-out
-tile-crossover,Two queries on expanded keys,µs,"32,768 pooled keys",Eight positions,55.36,Two positions,39.505,-28.639812,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"40,960 pooled keys",Eight positions,67.455,Two positions,48.285,-28.418946,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"49,152 pooled keys",Eight positions,83.795,Two positions,56.31,-32.800286,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"57,344 pooled keys",Eight positions,99.45,Two positions,64.21,-35.434892,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"65,536 pooled keys",Eight positions,123.87,Two positions,98.695,-20.323726,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"81,920 pooled keys",Eight positions,225.76,Two positions,250.0,10.737066,lower,/RESULTS.html#where-the-result-changes
-tile-crossover,Two queries on expanded keys,µs,"98,304 pooled keys",Eight positions,267.96,Two positions,295.345,10.219809,lower,/RESULTS.html#where-the-result-changes
-direct-gather,Gather and score two queries,µs,"8,192 pooled keys",Separate,83.895,Fused,55.44,-33.917397,lower,/RESULTS.html#gather-and-score-in-one-pass
-direct-gather,Gather and score two queries,µs,"32,768 pooled keys",Separate,140.575,Fused,78.935,-43.848479,lower,/RESULTS.html#gather-and-score-in-one-pass
-direct-gather,Gather and score two queries,µs,"65,536 pooled keys",Separate,340.54,Fused,94.27,-72.317496,lower,/RESULTS.html#gather-and-score-in-one-pass
-direct-gather,Gather and score two queries,µs,"131,072 pooled keys",Separate,922.725,Fused,168.67,-81.720448,lower,/RESULTS.html#gather-and-score-in-one-pass
-direct-gather,Gather and score two queries,µs,"262,144 pooled keys",Separate,1750.65,Fused,267.965,-84.6934,lower,/RESULTS.html#gather-and-score-in-one-pass
-short-indexer,Scoring two queries,µs,"8,192 pooled keys",Eight positions,19.095,Two positions,14.07,-26.315789,lower,/RESULTS.html#when-a-smaller-tile-loses
-short-indexer,Scoring two queries,µs,"32,768 pooled keys",Eight positions,57.35,Two positions,40.215,-29.877942,lower,/RESULTS.html#when-a-smaller-tile-loses
-short-indexer,Scoring two queries,µs,"131,072 pooled keys",Eight positions,345.83,Two positions,394.625,14.109534,lower,/RESULTS.html#when-a-smaller-tile-loses
-short-indexer,Scoring two queries,µs,"262,144 pooled keys",Eight positions,666.185,Two positions,761.055,14.240789,lower,/RESULTS.html#when-a-smaller-tile-loses
-row-selection,List and mask for 16 queries,µs,"32,768 cells",Scan,54.83,Paired,26.26,-52.106511,lower,/RESULTS.html#paired-row-selection
-row-selection,List and mask for 16 queries,µs,"131,072 cells",Scan,198.87,Paired,26.82,-86.513803,lower,/RESULTS.html#paired-row-selection
-row-selection,List and mask for 16 queries,µs,"1,048,576 cells",Scan,1031.71,Paired,27.39,-97.345184,lower,/RESULTS.html#paired-row-selection
-kv-reads,"Attention over 32,768 cells",µs,32 slices,Control,1074.09,Direct,485.82,-54.769153,lower,/RESULTS.html#direct-reads-from-the-kv-cache
-kv-reads,"Attention over 32,768 cells",µs,64 slices,Control,1664.97,Direct,968.81,-41.812165,lower,/RESULTS.html#direct-reads-from-the-kv-cache
-kv-reads,"Attention over 32,768 cells",µs,128 slices,Control,2814.7,Direct,1988.03,-29.369737,lower,/RESULTS.html#direct-reads-from-the-kv-cache
-submit-pair,Time for two graphs,ms,"Current, 1 → 256",Off,20.912814,On,20.169925,-3.552315,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 1 → 256",Off,20.875699,On,20.132314,-3.561007,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 1 → 256, no replay",Off,21.352513,On,20.483936,-4.067798,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 2 → 256",Off,21.127351,On,20.309969,-3.868833,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 4 → 256",Off,21.593151,On,20.734858,-3.974839,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 1 → 64",Off,10.810213,On,10.115516,-6.426303,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 1 → 1",Off,3.237104,On,3.209708,-0.846312,lower,/RESULTS.html#when-graph-width-changes
-submit-pair,Time for two graphs,ms,"Growth, 256 → 256",Off,37.170115,On,37.211118,0.110312,lower,/RESULTS.html#when-graph-width-changes
-submit-first,First graph in the pair,ms,"Current, 1 → 256",Off,1.807885,On,1.865849,3.206177,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 1 → 256",Off,1.810963,On,1.854768,2.418879,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 1 → 256, no replay",Off,2.097193,On,2.102482,0.252194,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 2 → 256",Off,1.884008,On,1.923262,2.083537,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 4 → 256",Off,2.410763,On,2.428376,0.730599,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 1 → 64",Off,1.633884,On,1.622013,-0.726551,lower,/RESULTS.html#check-the-first-graph-separately
-submit-first,First graph in the pair,ms,"Growth, 1 → 1",Off,1.62106,On,1.607555,-0.833097,lower,/RESULTS.html#check-the-first-graph-separately
-gather-two,Two queries in one graph,µs,"2 equal · 250,112 rows",Separate heads,460.525,Shared key,463.585,0.664459,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-two,Two queries in one graph,µs,"2 uneven · 250,432 rows",Separate heads,461.615,Shared key,468.965,1.592236,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-two,Two queries in one graph,µs,"2 uneven · 312,512 rows",Separate heads,519.47,Shared key,525.795,1.217587,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-two,Two queries in one graph,µs,"2 equal · 500,032 rows",Separate heads,791.075,Shared key,789.375,-0.214897,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"3 equal · 250,112 rows",Separate heads,646.58,Shared key,593.685,-8.180736,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"4 equal · 250,112 rows",Separate heads,759.245,Shared key,708.785,-6.646076,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"4 uneven · 251,072 rows",Separate heads,760.615,Shared key,708.565,-6.843147,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"4 uneven · 500,864 rows",Separate heads,1376.775,Shared key,1265.955,-8.049246,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"3 equal · 750,016 rows",Separate heads,1640.09,Shared key,1483.52,-9.546427,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-wide,Three or four queries,µs,"4 equal · 1,000,064 rows",Separate heads,2559.245,Shared key,2357.83,-7.870095,lower,/RESULTS.html#when-four-scoring-heads-benefit
-gather-guarded,Graph time by query count,% of stock,"3 equal · 32,768 keys",Original,100,Guarded,96.45,-3.55,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"4 equal · 32,768 keys",Original,100,Guarded,94.33,-5.67,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"3 equal · 250,112 keys",Original,100,Guarded,92.28,-7.72,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"4 equal · 250,112 keys",Original,100,Guarded,91.84,-8.16,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"4 uneven · 251,072 keys",Original,100,Guarded,92.8,-7.2,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"4 uneven · 500,864 keys",Original,100,Guarded,92.74,-7.26,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"3 equal · 750,016 keys",Original,100,Guarded,91.22,-8.78,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-guarded,Graph time by query count,% of stock,"4 equal · 1,000,064 keys",Original,100,Guarded,90.18,-9.82,lower,/RESULTS.html#keep-the-two-query-path-unchanged
-gather-reuse,Repeated rows in a graph,% of baseline,"2 short · 8,192 keys",Baseline,100,Probe,102.14,2.14,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-reuse,Repeated rows in a graph,% of baseline,"2 uneven · 312,512 keys",Baseline,100,Probe,100.49,0.49,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-reuse,Repeated rows in a graph,% of baseline,"2 equal · 500,032 keys",Baseline,100,Probe,89.23,-10.77,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-reuse,Repeated rows in a graph,% of baseline,"4 uneven · 500,864 keys",Baseline,100,Probe,89.45,-10.55,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-reuse,Repeated rows in a graph,% of baseline,"3 equal · 750,016 keys",Baseline,100,Probe,83.55,-16.45,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-reuse,Repeated rows in a graph,% of baseline,"4 equal · 1,000,064 keys",Baseline,100,Probe,82.41,-17.59,lower,/RESULTS.html#when-can-agents-share-a-score
-gather-full-table,"4,194,304 backing rows",% of tiled,"2 shared · 67,648 keys",Tiled,100,Check IDs,105.26,5.26,lower,/RESULTS.html#sharing-rows-in-a-full-table
-gather-full-table,"4,194,304 backing rows",% of tiled,"2 separate · 67,712 keys",Tiled,100,Check IDs,104.51,4.51,lower,/RESULTS.html#sharing-rows-in-a-full-table
-gather-full-table,"4,194,304 backing rows",% of tiled,"3 shared · 101,440 keys",Tiled,100,Check IDs,92.08,-7.92,lower,/RESULTS.html#sharing-rows-in-a-full-table
-gather-full-table,"4,194,304 backing rows",% of tiled,"3 separate · 101,504 keys",Tiled,100,Check IDs,100.46,0.46,lower,/RESULTS.html#sharing-rows-in-a-full-table
-gather-full-table,"4,194,304 backing rows",% of tiled,"4 shared · 135,232 keys",Tiled,100,Check IDs,91.4,-8.6,lower,/RESULTS.html#sharing-rows-in-a-full-table
-gather-full-table,"4,194,304 backing rows",% of tiled,"4 separate · 135,296 keys",Tiled,100,Check IDs,102.08,2.08,lower,/RESULTS.html#sharing-rows-in-a-full-table
-rope-rounding,Warm rotary graph time,µs,64 dims · 1 token,Handwritten,44.68,Corrected,43.57,-2.484333,lower,/RESULTS.html#vulkan-rope-rounding
-rope-rounding,Warm rotary graph time,µs,64 dims · 4 tokens,Handwritten,44.65,Corrected,42.84,-4.053751,lower,/RESULTS.html#vulkan-rope-rounding
-rope-rounding,Warm rotary graph time,µs,64 dims · 33 tokens,Handwritten,38.69,Corrected,37.18,-3.902817,lower,/RESULTS.html#vulkan-rope-rounding
-rope-rounding,Warm rotary graph time,µs,256 dims · 1 token,Handwritten,43.75,Corrected,43.69,-0.137143,lower,/RESULTS.html#vulkan-rope-rounding
-rope-rounding,Warm rotary graph time,µs,256 dims · 4 tokens,Handwritten,42.73,Corrected,43.51,1.825415,lower,/RESULTS.html#vulkan-rope-rounding
-rope-rounding,Warm rotary graph time,µs,256 dims · 33 tokens,Handwritten,37.07,Corrected,37.41,0.917184,lower,/RESULTS.html#vulkan-rope-rounding
-rank-once,Time to expand selected rows,µs,"8,192 × 8",Original,60.53,Rank once,48.88,-19.246655,lower,/RESULTS.html#rank-each-pick-once
-rank-once,Time to expand selected rows,µs,"33,856 × 8",Original,55.89,Rank once,46.65,-16.532475,lower,/RESULTS.html#rank-each-pick-once
-rank-once,Time to expand selected rows,µs,"33,856 × 24",Original,88.67,Rank once,55.79,-37.081313,lower,/RESULTS.html#rank-each-pick-once
-rank-once,Time to expand selected rows,µs,"1,048,640 × 16",Original,73.28,Rank once,50.21,-31.481987,lower,/RESULTS.html#rank-each-pick-once
-rank-once,Time to expand selected rows,µs,"33,856 × 256 grouped",Original,141.5,Rank once,142.43,0.657244,lower,/RESULTS.html#rank-each-pick-once
-rope-phase,"Error at position 1,048,000",RMS %,Reduce the angle,Rounding,1.6374,Next change,1.175,-28.239893,lower,/RESULTS.html#rotary-error-at-large-positions
-rope-phase,"Error at position 1,048,000",RMS %,Keep the remainder,Rounding,1.6374,Next change,1.0907,-33.388299,lower,/RESULTS.html#rotary-error-at-large-positions
-rope-phase,"Error at position 1,048,000",RMS %,Use a logarithmic step,Rounding,1.6374,Next change,0.5388,-67.094174,lower,/RESULTS.html#rotary-error-at-large-positions
-compiler,First-use work in the test,ms,Shader compiler,Control,1678.7,Reuse,681.3,-59.415024,lower,/RESULTS.html#reuse-shader-compiler-output
-compiler,First-use work in the test,ms,Pipeline creation,Control,7.2,Reuse,6.1,-15.277778,lower,/RESULTS.html#reuse-shader-compiler-output
-slot-selection,Mean remaining input,positions,2 slots,Original,38434,Guarded,35252,-8.279128,lower,/RESULTS.html#picking-an-idle-slot
-slot-selection,Mean remaining input,positions,3 slots,Original,34308,Guarded,29104,-15.168474,lower,/RESULTS.html#picking-an-idle-slot
-slot-selection,Mean remaining input,positions,4 slots,Original,31188,Guarded,24645,-20.979223,lower,/RESULTS.html#picking-an-idle-slot
-checkpoint-gaps,Total gap on return,positions,4 checkpoints,Original,28195520,Spread,5721092,-79.709216,lower,/RESULTS.html#returning-from-a-side-branch
-checkpoint-gaps,Total gap on return,positions,8 checkpoints,Original,11880528,Spread,2371000,-80.042975,lower,/RESULTS.html#returning-from-a-side-branch
-checkpoint-gaps,Total gap on return,positions,32 checkpoints,Original,5262576,Spread,11160,-99.787937,lower,/RESULTS.html#returning-from-a-side-branch
-helper-batches,Rows before the helper can reply,rows,Batch 1,Backfill,1024,Hold,1024,0.0,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits
-helper-batches,Rows before the helper can reply,rows,Batch 2,Backfill,1024,Hold,16,-98.4375,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits
-helper-batches,Rows before the helper can reply,rows,Batch 3,Backfill,1024,Hold,256,-75.0,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits
-helper-batches,Rows before the helper can reply,rows,Batch 4,Backfill,1024,Hold,4,-99.609375,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits
-file-prefixes,Distinct file prefixes,bytes,Two pairs,By name,32876,Grouped,16464,-49.920915,lower,/RESULTS.html#four-workers-with-different-files
-file-prefixes,Distinct file prefixes,bytes,Three plus one,By name,32876,Grouped,16464,-49.920915,lower,/RESULTS.html#four-workers-with-different-files
-file-prefixes,Distinct file prefixes,bytes,Overlapping sets,By name,16510,Grouped,16496,-0.084797,lower,/RESULTS.html#four-workers-with-different-files
-file-prefixes,Distinct file prefixes,bytes,Edits before the library,By name,32918,Grouped,16492,-49.899751,lower,/RESULTS.html#four-workers-with-different-files
-file-prefixes,Distinct file prefixes,bytes,All different,By name,32876,Grouped,32876,0.0,lower,/RESULTS.html#four-workers-with-different-files
-edits-three,Three edited snapshots,bytes,Field guide repo,Grouped,97649285,Aligned,96066473,-1.620915,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-three,Three edited snapshots,bytes,Server,Grouped,22932282,Aligned,22863887,-0.298248,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-three,Three edited snapshots,bytes,Vulkan,Grouped,84925924,Aligned,78628662,-7.415006,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-three,Three edited snapshots,bytes,Common code,Grouped,45861713,Aligned,45425964,-0.950137,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-three,Three edited snapshots,bytes,Tests,Grouped,260831129,Aligned,259193453,-0.627868,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-four,Four edited snapshots,bytes,Field guide repo,Paired,106881807,Aligned,105256214,-1.520926,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-four,Four edited snapshots,bytes,Server,Paired,22601515,Aligned,22274309,-1.447717,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-four,Four edited snapshots,bytes,Vulkan,Paired,92504940,Aligned,89279458,-3.486821,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-four,Four edited snapshots,bytes,Common code,Paired,46229535,Aligned,45752033,-1.032894,lower,/RESULTS.html#ordering-edited-files-across-workers
-edits-four,Four edited snapshots,bytes,Tests,Paired,270434082,Aligned,268476540,-0.723852,lower,/RESULTS.html#ordering-edited-files-across-workers
-four-snapshots,Four consecutive revisions,bytes,Field guide repo,Grouped,107511047,Paired,106881807,-0.585279,lower,/RESULTS.html#pairing-four-consecutive-revisions
-four-snapshots,Four consecutive revisions,bytes,Server,Grouped,22601515,Paired,22601515,0.0,lower,/RESULTS.html#pairing-four-consecutive-revisions
-four-snapshots,Four consecutive revisions,bytes,Vulkan,Grouped,98341971,Paired,92504940,-5.935442,lower,/RESULTS.html#pairing-four-consecutive-revisions
-four-snapshots,Four consecutive revisions,bytes,Common code,Grouped,46382473,Paired,46229535,-0.329732,lower,/RESULTS.html#pairing-four-consecutive-revisions
-four-snapshots,Four consecutive revisions,bytes,Tests,Grouped,271264573,Paired,270434082,-0.306155,lower,/RESULTS.html#pairing-four-consecutive-revisions
-snapshot-history,Text after the first change,bytes,Field guide repo,By name,66049477,Unchanged first,30180686,-54.305942,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Server,By name,15613468,Unchanged first,14668935,-6.049476,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Vulkan,By name,43774828,Unchanged first,36630727,-16.320112,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Common code,By name,24449682,Unchanged first,24764754,1.288655,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Benchmark,By name,206090,Unchanged first,216999,5.293318,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Examples,By name,697547,Unchanged first,697719,0.024658,lower,/RESULTS.html#file-order-across-edits
-snapshot-history,Text after the first change,bytes,Tests,By name,145648105,Unchanged first,93516237,-35.793029,lower,/RESULTS.html#file-order-across-edits
-edit-prefix,Shared start after two edits,bytes,0 declarations before edit,By name,75,Later edit first,85,13.333333,higher,/RESULTS.html#two-versions-of-an-edited-file
-edit-prefix,Shared start after two edits,bytes,36 declarations before edit,By name,75,Later edit first,1561,1981.333333,higher,/RESULTS.html#two-versions-of-an-edited-file
-edit-prefix,Shared start after two edits,bytes,144 declarations before edit,By name,75,Later edit first,5989,7885.333333,higher,/RESULTS.html#two-versions-of-an-edited-file
+chart,title,unit,input,control_label,control,candidate_label,candidate,change_pct,direction,finding,goal,why,platform,backend
+attention-short,Small attention graphs,µs,1Q · 251 visible · AB,Original,62.18,Mask check,73.99,18.993245,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,1Q · 251 visible · BA,Original,58.75,Mask check,84.35,43.574468,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,2Q · 251 visible · AB,Original,69.23,Mask check,83.05,19.962444,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,2Q · 251 visible · BA,Original,72.39,Mask check,98.69,36.330985,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,4Q · 251 visible · AB,Original,71.98,Mask check,80.31,11.572659,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,4Q · 251 visible · BA,Original,68.62,Mask check,187.86,173.768581,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,4Q · 256 visible · AB,Original,79.59,Mask check,78.38,-1.520291,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-short,Small attention graphs,µs,4Q · 256 visible · BA,Original,70.7,Mask check,147.74,108.967468,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same short attention step finishes sooner.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,256 KV · D128 · AB,Original,85.88,Mask check,141.35,64.590126,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,256 KV · D128 · BA,Original,152.18,Mask check,132.16,-13.155474,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,256 KV · D256 · AB,Original,125.26,Mask check,324.02,158.67795,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,256 KV · D256 · BA,Original,211.02,Mask check,279.27,32.342906,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D128 · AB",Original,151.04,Mask check,209.02,38.387182,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D128 · BA",Original,205.12,Mask check,213.44,4.056162,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D256 · AB",Original,250.07,Mask check,591.04,136.349822,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+attention-causal,Causal attention at 64 queries,µs,"2,048 KV · D256 · BA",Original,278.14,Mask check,600.28,115.819372,lower,/CONTROLS.html#when-masking-costs-more,Lower is better,The same 64 queries take less time to process.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 1 · AB,Original,68.51,Grouped,69.81,1.897533,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 1 · BA,Original,68.83,Grouped,108.1,57.05361,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 2 · AB,Original,83.86,Grouped,101.62,21.178154,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 2 · BA,Original,86.64,Grouped,92.12,6.325023,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 4 · AB,Original,119.2,Grouped,172.43,44.65604,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 4 · BA,Original,117.37,Grouped,113.28,-3.484706,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 8 · AB,Original,225.15,Grouped,416.58,85.023318,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-first,"One expert grid, first pass",µs,Width 8 · BA,Original,231.35,Grouped,214.43,-7.313594,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The selected experts finish the same work sooner.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 1 · AB,Original,70.62,Grouped,71.19,0.807137,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 1 · BA,Original,67.39,Grouped,69.53,3.175545,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 2 · AB,Original,90.32,Grouped,87.33,-3.310452,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 2 · BA,Original,106.41,Grouped,86.34,-18.861009,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 4 · AB,Original,131.57,Grouped,115.44,-12.259634,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 4 · BA,Original,161.67,Grouped,110.46,-31.675636,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 8 · AB,Original,249.39,Grouped,224.43,-10.008421,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-repeat,"One expert grid, repeat",µs,Width 8 · BA,Original,270.23,Grouped,226.09,-16.334234,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The repeated expert calculation takes less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 1 · AB,Original,69.38,Grouped,59.44,-14.326895,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 1 · BA,Original,79.17,Grouped,69.31,-12.454212,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 2 · AB,Original,79.25,Grouped,83.49,5.350158,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 2 · BA,Original,85.75,Grouped,81.37,-5.107872,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 4 · AB,Original,95.46,Grouped,132.18,38.466373,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 4 · BA,Original,119.87,Grouped,94.27,-21.35647,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 8 · AB,Original,201.17,Grouped,258.35,28.423721,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+grid-shared,"One grid, shared inputs",µs,Width 8 · BA,Original,228.49,Grouped,206.8,-9.492757,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,Experts process the shared input in less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 1 · AB,Original,71.68,Direct,71.53,-0.209263,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 1 · BA,Original,67.39,Direct,70.59,4.748479,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 2 · AB,Original,89.96,Direct,85.61,-4.835482,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 2 · BA,Original,88.03,Direct,88.32,0.329433,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 4 · AB,Original,117.62,Direct,183.35,55.883353,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 4 · BA,Original,118.39,Direct,118.18,-0.17738,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 8 · AB,Original,226.35,Direct,256.1,13.143362,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+direct-input,Direct float inputs,µs,Width 8 · BA,Original,232.44,Direct,245.93,5.803648,lower,/CONTROLS.html#why-repeating-a-grid-matters,Lower is better,The same expert products take less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 1 · AB,Original,57.88,Fused,47.56,-17.829993,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 1 · BA,Original,59.31,Fused,43.28,-27.027483,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 2 · AB,Original,63.62,Fused,53.11,-16.519962,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 2 · BA,Original,62.94,Fused,48.31,-23.24436,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 4 · AB,Original,70.63,Fused,57.34,-18.816367,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 4 · BA,Original,67.41,Fused,63.51,-5.785492,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 8 · AB,Original,83.88,Fused,123.34,47.043395,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+residual-mix,Four-way residual mix,µs,Width 8 · BA,Original,82.56,Fused,81.01,-1.877422,lower,/CONTROLS.html#a-shorter-graph-for-small-batches,Lower is better,The four streams combine in less time.,Windows,Vulkan
+paired-short,Paired short grids,% of A,Width 1,Original,100,Grouped,98.0062,-1.9938,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per short grid.,Windows,Vulkan
+paired-short,Paired short grids,% of A,Width 2,Original,100,Grouped,98.7268,-1.2732,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per short grid.,Windows,Vulkan
+paired-short,Paired short grids,% of A,Width 4,Original,100,Grouped,101.0874,1.0874,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per short grid.,Windows,Vulkan
+paired-short,Paired short grids,% of A,Width 8,Original,100,Grouped,97.8524,-2.1476,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per short grid.,Windows,Vulkan
+paired-shared,Paired shared inputs,% of A,Width 1,Original,100,Grouped,96.8594,-3.1406,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time for the same input.,Windows,Vulkan
+paired-shared,Paired shared inputs,% of A,Width 2,Original,100,Grouped,97.0772,-2.9228,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time for the same input.,Windows,Vulkan
+paired-shared,Paired shared inputs,% of A,Width 4,Original,100,Grouped,99.0149,-0.9851,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time for the same input.,Windows,Vulkan
+paired-shared,Paired shared inputs,% of A,Width 8,Original,100,Grouped,104.6252,4.6252,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time for the same input.,Windows,Vulkan
+paired-long,Paired wide grids,% of A,Width 9,Original,100,Grouped,98.1442,-1.8558,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per wide grid.,Windows,Vulkan
+paired-long,Paired wide grids,% of A,Width 16,Original,100,Grouped,97.7237,-2.2763,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per wide grid.,Windows,Vulkan
+paired-long,Paired wide grids,% of A,Width 32,Original,100,Grouped,99.1912,-0.8088,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per wide grid.,Windows,Vulkan
+paired-long,Paired wide grids,% of A,Width 64,Original,100,Grouped,97.6006,-2.3994,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means less time per wide grid.,Windows,Vulkan
+paired-hot,Paired repeated experts,% of A,Width 9,Original,100,Grouped,103.1439,3.1439,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means faster repeat calculations.,Windows,Vulkan
+paired-hot,Paired repeated experts,% of A,Width 16,Original,100,Grouped,97.9509,-2.0491,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means faster repeat calculations.,Windows,Vulkan
+paired-hot,Paired repeated experts,% of A,Width 32,Original,100,Grouped,101.0735,1.0735,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means faster repeat calculations.,Windows,Vulkan
+paired-hot,Paired repeated experts,% of A,Width 64,Original,100,Grouped,98.7218,-1.2782,lower,/CONTROLS.html#compare-adjacent-runs,Lower is better,Below 100% means faster repeat calculations.,Windows,Vulkan
+clone-dense,Copy a dense index,ms,"8,192 positions",Scan,1.356,Clone,0.6118,-54.882006,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same dense index faster.,Windows,CPU
+clone-dense,Copy a dense index,ms,"32,768 positions",Scan,4.54905,Clone,5.99545,31.79565,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same dense index faster.,Windows,CPU
+clone-dense,Copy a dense index,ms,"131,072 positions",Scan,14.805,Clone,22.57825,52.504222,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same dense index faster.,Windows,CPU
+clone-dense,Copy a dense index,ms,"524,288 positions",Scan,39.15155,Clone,46.4565,18.658137,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same dense index faster.,Windows,CPU
+clone-dense,Copy a dense index,ms,"1,000,000 positions",Scan,71.00045,Clone,87.484,23.21612,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same dense index faster.,Windows,CPU
+release-dense,Release dense entries,ms,"8,192 positions",After scan,0.5739,After clone,0.5581,-2.753093,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same dense entries sooner.,Windows,CPU
+release-dense,Release dense entries,ms,"32,768 positions",After scan,3.5496,After clone,3.54355,-0.170442,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same dense entries sooner.,Windows,CPU
+release-dense,Release dense entries,ms,"131,072 positions",After scan,15.93765,After clone,15.6021,-2.105392,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same dense entries sooner.,Windows,CPU
+release-dense,Release dense entries,ms,"524,288 positions",After scan,41.54205,After clone,37.4857,-9.764443,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same dense entries sooner.,Windows,CPU
+release-dense,Release dense entries,ms,"1,000,000 positions",After scan,74.26855,After clone,72.0081,-3.043617,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same dense entries sooner.,Windows,CPU
+clone-scatter,Copy scattered entries,ms,"8,192 positions",Scan,1.15165,Clone,0.31625,-72.5394,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same scattered entries faster.,Windows,CPU
+clone-scatter,Copy scattered entries,ms,"32,768 positions",Scan,4.28105,Clone,4.15205,-3.013279,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same scattered entries faster.,Windows,CPU
+clone-scatter,Copy scattered entries,ms,"131,072 positions",Scan,15.93555,Clone,16.63455,4.386419,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same scattered entries faster.,Windows,CPU
+clone-scatter,Copy scattered entries,ms,"524,288 positions",Scan,55.2634,Clone,47.75255,-13.591002,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same scattered entries faster.,Windows,CPU
+clone-scatter,Copy scattered entries,ms,"1,000,000 positions",Scan,159.84585,Clone,119.0834,-25.5011,lower,/CONTROLS.html#copying-a-cache-index,Lower is better,The CPU copies the same scattered entries faster.,Windows,CPU
+release-scatter,Release scattered entries,ms,"8,192 positions",After scan,0.3713,After clone,0.3654,-1.589012,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same scattered entries sooner.,Windows,CPU
+release-scatter,Release scattered entries,ms,"32,768 positions",After scan,2.56965,After clone,2.22315,-13.484327,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same scattered entries sooner.,Windows,CPU
+release-scatter,Release scattered entries,ms,"131,072 positions",After scan,14.85765,After clone,9.84865,-33.713272,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same scattered entries sooner.,Windows,CPU
+release-scatter,Release scattered entries,ms,"524,288 positions",After scan,72.07315,After clone,39.2756,-45.50592,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same scattered entries sooner.,Windows,CPU
+release-scatter,Release scattered entries,ms,"1,000,000 positions",After scan,199.97625,After clone,103.8781,-48.054782,lower,/CONTROLS.html#releasing-the-copied-index,Lower is better,The CPU frees the same scattered entries sooner.,Windows,CPU
+hidden-values,Masked output changes,cases,Negative zero,Original,131,Grouped,0,-100.0,lower,/CONTROLS.html#what-a-hidden-value-can-change,Lower is better,Fewer checks find an effect from a hidden row.,Windows,Vulkan
+hidden-values,Masked output changes,cases,Minus one half,Original,131,Grouped,0,-100.0,lower,/CONTROLS.html#what-a-hidden-value-can-change,Lower is better,Fewer checks find an effect from a hidden row.,Windows,Vulkan
+hidden-values,Masked output changes,cases,Plus one half,Original,0,Grouped,0,,lower,/CONTROLS.html#what-a-hidden-value-can-change,Lower is better,Fewer checks find an effect from a hidden row.,Windows,Vulkan
+expert-rows,Rows per expert,µs,4 rows,Disabled,1368.49,Automatic,777.88,-43.157787,lower,/RESULTS.html#windows-vulkan-measurements,Lower is better,The same expert operation finishes sooner.,Windows,Vulkan
+expert-rows,Rows per expert,µs,8 rows,Disabled,1383.87,Automatic,809.47,-41.506789,lower,/RESULTS.html#windows-vulkan-measurements,Lower is better,The same expert operation finishes sooner.,Windows,Vulkan
+expert-rows,Rows per expert,µs,16 rows,Disabled,1447.03,Automatic,968.77,-33.051146,lower,/RESULTS.html#windows-vulkan-measurements,Lower is better,The same expert operation finishes sooner.,Windows,Vulkan
+expert-rows,Rows per expert,µs,64 rows,Disabled,2726.04,Automatic,2408.28,-11.656469,lower,/RESULTS.html#windows-vulkan-measurements,Lower is better,The same expert operation finishes sooner.,Windows,Vulkan
+expert-rows,Rows per expert,µs,256 · fallback,Disabled,11647.69,Automatic,10563.81,-9.305536,lower,/RESULTS.html#windows-vulkan-measurements,Lower is better,The same expert operation finishes sooner.,Windows,Vulkan
+pi-planning,Pi snapshot planning,ms,One file,Python helper,48.98,Node.js,0.06,-99.877501,lower,/RESULTS.html#time-spent-planning-pi-jobs,Lower is better,The client spends less time preparing jobs.,Windows,CPU
+pi-planning,Pi snapshot planning,ms,Pi package,Python helper,50.77,Node.js,0.19,-99.625763,lower,/RESULTS.html#time-spent-planning-pi-jobs,Lower is better,The client spends less time preparing jobs.,Windows,CPU
+pi-planning,Pi snapshot planning,ms,116 scripts,Python helper,71.48,Node.js,2.55,-96.432569,lower,/RESULTS.html#time-spent-planning-pi-jobs,Lower is better,The client spends less time preparing jobs.,Windows,CPU
+pi-planning,Pi snapshot planning,ms,Every script edited,Python helper,101.76,Node.js,6.39,-93.720519,lower,/RESULTS.html#time-spent-planning-pi-jobs,Lower is better,The client spends less time preparing jobs.,Windows,CPU
+pi-planning,Pi snapshot planning,ms,Four jobs in two folders,Python helper,60.41,Node.js,0.32,-99.470286,lower,/RESULTS.html#time-spent-planning-pi-jobs,Lower is better,The client spends less time preparing jobs.,Windows,CPU
+pooled-long,One million cache cells,µs,One query,Control,1729.58,Gather build,338.76,-80.413742,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,2 equal shares,Control,1852.46,Gather build,459.81,-75.178411,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,3 equal shares,Control,1915.64,Gather build,643.81,-66.391911,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,4 equal shares,Control,2019.72,Gather build,758.16,-62.462123,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,One long + 1 short,Control,1846.98,Gather build,459.56,-75.118301,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,One long + 2 short,Control,1980.18,Gather build,649.8,-67.184801,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-long,One million cache cells,µs,One long + 3 short,Control,2038.28,Gather build,763.58,-62.538022,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same long cache lookup finishes sooner.,Windows,Vulkan
+pooled-short,About 33K cache cells,µs,One query,Control,115.94,Gather build,95.03,-18.035191,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same short cache lookup finishes sooner.,Windows,Vulkan
+pooled-short,About 33K cache cells,µs,2 equal shares,Control,132.92,Gather build,106.99,-19.507975,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same short cache lookup finishes sooner.,Windows,Vulkan
+pooled-short,About 33K cache cells,µs,3 equal shares,Control,138.79,Gather build,116.48,-16.074645,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same short cache lookup finishes sooner.,Windows,Vulkan
+pooled-short,About 33K cache cells,µs,4 equal shares,Control,139.13,Gather build,118.94,-14.511608,lower,/RESULTS.html#one-long-history-alongside-short-requests,Lower is better,The same short cache lookup finishes sooner.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Selector, first",Control,126.46,Opt-in,115.97,-8.295113,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Selector, reverse",Control,128.21,Opt-in,116.12,-9.429842,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Long graph, first",Control,339.23,Opt-in,333.83,-1.59184,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Long graph, reverse",Control,339.74,Opt-in,333.03,-1.97504,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Short control, first",Control,85.22,Opt-in,89.54,5.069233,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Short control, reverse",Control,88.55,Opt-in,86.78,-1.998871,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Two queries, first",Control,458.07,Opt-in,455.98,-0.456262,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+register-pack,Per-lane top-512 selection,µs,"Two queries, reverse",Control,459.86,Opt-in,460.85,0.215283,lower,/RESULTS.html#when-faster-selection-changes-the-whole-graph,Lower is better,The same selection or graph takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, dense",Original,99.06,Mask check,110.14,11.18514,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, separate",Original,156.74,Mask check,86.3,-44.940666,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"2 rows, interleaved",Original,83.78,Mask check,92.6,10.527572,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, dense",Original,164.16,Mask check,182.1,10.928363,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, separate",Original,330.88,Mask check,120.14,-63.690764,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+masked-selection,"Select 512 of 262,144 scores",µs,"4 rows, interleaved",Original,237.9,Mask check,130.8,-45.018916,lower,/RESULTS.html#selecting-scores-with-independent-histories,Lower is better,Choosing the same 512 scores takes less time.,Windows,Vulkan
+spans,Reusing a Vulkan key tile,µs,"256 queries · 32,768 keys",Original,1914.87,Four spans,1698.88,-11.279617,lower,/RESULTS.html#reuse-a-tile-across-32-queries,Lower is better,The same set of keys takes less time to score.,Windows,Vulkan
+spans,Reusing a Vulkan key tile,µs,"256 queries · 131,072 keys",Original,11666.73,Four spans,6904.41,-40.819664,lower,/RESULTS.html#reuse-a-tile-across-32-queries,Lower is better,The same set of keys takes less time to score.,Windows,Vulkan
+spans,Reusing a Vulkan key tile,µs,"256 queries · 262,144 keys",Original,23288.13,Four spans,13701.8,-41.164018,lower,/RESULTS.html#reuse-a-tile-across-32-queries,Lower is better,The same set of keys takes less time to score.,Windows,Vulkan
+spans,Reusing a Vulkan key tile,µs,"128 queries · 131,072 keys",Original,6158.93,Four spans,6140.59,-0.297779,lower,/RESULTS.html#reuse-a-tile-across-32-queries,Lower is better,The same set of keys takes less time to score.,Windows,Vulkan
+span-range,Smaller key tables,µs,256 queries · 128 keys,Original,53.78,Four spans,84.34,56.824098,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,256 queries · 256 keys,Original,77.44,Four spans,84.66,9.323347,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,256 queries · 512 keys,Original,91.03,Four spans,94.04,3.306602,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,256 queries · 768 keys,Original,102.56,Four spans,103.58,0.99454,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,"256 queries · 1,024 keys",Original,110.34,Four spans,122.37,10.902664,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,"256 queries · 2,048 keys",Original,170.59,Four spans,171.85,0.738613,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,"256 queries · 3,072 keys",Original,219.88,Four spans,212.39,-3.406403,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+span-range,Smaller key tables,µs,"256 queries · 4,096 keys",Original,287.31,Four spans,261.9,-8.844106,lower,/RESULTS.html#when-smaller-key-tables-lose,Lower is better,A fixed batch scores the key table sooner.,Windows,Vulkan
+prefill-32768,"Prompt scoring at 32,768 keys",µs,8 queries,Separate,139.86,Tile of 8,114.88,-17.860718,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-32768,"Prompt scoring at 32,768 keys",µs,16 queries,Separate,196.56,Tile of 8,166.69,-15.196378,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-32768,"Prompt scoring at 32,768 keys",µs,32 queries,Separate,305.3,Tile of 8,261.43,-14.369473,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-32768,"Prompt scoring at 32,768 keys",µs,64 queries,Separate,520.48,Tile of 8,463.46,-10.955272,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-32768,"Prompt scoring at 32,768 keys",µs,256 queries,Separate,1845.89,Tile of 8,2910.54,57.676785,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-262144,"Prompt scoring at 262,144 keys",µs,8 queries,Separate,1709.87,Tile of 8,591.18,-65.425442,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-262144,"Prompt scoring at 262,144 keys",µs,16 queries,Separate,2485.88,Tile of 8,1087.48,-56.253721,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-262144,"Prompt scoring at 262,144 keys",µs,32 queries,Separate,3919.1,Tile of 8,2136.88,-45.475237,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-262144,"Prompt scoring at 262,144 keys",µs,64 queries,Separate,6700.33,Tile of 8,4412.87,-34.139513,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+prefill-262144,"Prompt scoring at 262,144 keys",µs,256 queries,Separate,22647.62,Tile of 8,22053.88,-2.621644,lower,/RESULTS.html#prompt-scoring-at-larger-batch-sizes,Lower is better,The same prompt batch finishes scoring sooner.,Windows,Vulkan
+pool-end,CPU input fill at limit 80,µs,"1 × 135,094 positions",Copy,116.14,Read in place,87.7,-24.487687,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-end,CPU input fill at limit 80,µs,"2 × 135,094 positions",Copy,228.62,Read in place,174.47,-23.685592,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-end,CPU input fill at limit 80,µs,"4 × 135,094 positions",Copy,466.7,Read in place,344.6,-26.162417,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-end,CPU input fill at limit 80,µs,"1 × 1,048,576 positions",Copy,1368.0,Read in place,845.05,-38.227339,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-end,CPU input fill at limit 80,µs,"2 × 1,048,576 positions",Copy,2843.35,Read in place,1762.65,-38.007984,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-end,CPU input fill at limit 80,µs,"4 × 1,048,576 positions",Copy,5364.5,Read in place,3360.6,-37.354833,lower,/RESULTS.html#skip-a-copy-of-pool-positions,Lower is better,The CPU fills the same input buffer sooner.,Windows,CPU
+pool-integration,CPU stages at four full histories,µs,Relinked · A then B,A · copy,5113.35,B · in place,3962.45,-22.507749,lower,/RESULTS.html#four-histories-through-the-cache,Lower is better,The same four histories take less CPU time.,Windows,CPU
+pool-integration,CPU stages at four full histories,µs,Relinked · B then A,A · copy,5219.85,B · in place,3940.55,-24.508367,lower,/RESULTS.html#four-histories-through-the-cache,Lower is better,The same four histories take less CPU time.,Windows,CPU
+pool-integration,CPU stages at four full histories,µs,Standalone · A then B,A · copy,5257.6,B · in place,3502.7,-33.378348,lower,/RESULTS.html#four-histories-through-the-cache,Lower is better,The same four histories take less CPU time.,Windows,CPU
+pool-integration,CPU stages at four full histories,µs,Standalone · B then A,A · copy,7961.0,B · in place,3498.5,-56.054516,lower,/RESULTS.html#four-histories-through-the-cache,Lower is better,The same four histories take less CPU time.,Windows,CPU
+host-bookkeeping,CPU work per cache step,µs,1 active slot,Control,2197.131,Compact,115.2625,-94.753954,lower,/RESULTS.html#cpu-work-per-cache-step,Lower is better,The CPU spends less time managing each step.,Windows,CPU
+host-bookkeeping,CPU work per cache step,µs,2 active slots,Control,2289.875,Compact,226.7185,-90.099088,lower,/RESULTS.html#cpu-work-per-cache-step,Lower is better,The CPU spends less time managing each step.,Windows,CPU
+host-bookkeeping,CPU work per cache step,µs,4 active slots,Control,2606.9935,Compact,518.3685,-80.116234,lower,/RESULTS.html#cpu-work-per-cache-step,Lower is better,The CPU spends less time managing each step.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Prefill, fresh",16 marks,100,80 marks,61.76,-38.24,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Prefill, retained",16 marks,100,80 marks,84.9,-15.1,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Mixed, fresh",16 marks,100,80 marks,63.84,-36.16,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Mixed, retained",16 marks,100,80 marks,84.87,-15.13,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Decode, fresh",16 marks,100,80 marks,100.0,0.0,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+inline-marks,CPU time by batch and state,% of 16,"Decode, retained",16 marks,100,80 marks,99.7,-0.3,lower,/RESULTS.html#when-16-inline-marks-run-out,Lower is better,Below 100% beats the 16-mark CPU time.,Windows,CPU
+tile-crossover,Two queries on expanded keys,µs,"32,768 pooled keys",Eight positions,55.36,Two positions,39.505,-28.639812,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"40,960 pooled keys",Eight positions,67.455,Two positions,48.285,-28.418946,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"49,152 pooled keys",Eight positions,83.795,Two positions,56.31,-32.800286,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"57,344 pooled keys",Eight positions,99.45,Two positions,64.21,-35.434892,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"65,536 pooled keys",Eight positions,123.87,Two positions,98.695,-20.323726,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"81,920 pooled keys",Eight positions,225.76,Two positions,250.0,10.737066,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+tile-crossover,Two queries on expanded keys,µs,"98,304 pooled keys",Eight positions,267.96,Two positions,295.345,10.219809,lower,/RESULTS.html#where-the-result-changes,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+direct-gather,Gather and score two queries,µs,"8,192 pooled keys",Separate,83.895,Fused,55.44,-33.917397,lower,/RESULTS.html#gather-and-score-in-one-pass,Lower is better,Reading and scoring the same keys takes less time.,Windows,Vulkan
+direct-gather,Gather and score two queries,µs,"32,768 pooled keys",Separate,140.575,Fused,78.935,-43.848479,lower,/RESULTS.html#gather-and-score-in-one-pass,Lower is better,Reading and scoring the same keys takes less time.,Windows,Vulkan
+direct-gather,Gather and score two queries,µs,"65,536 pooled keys",Separate,340.54,Fused,94.27,-72.317496,lower,/RESULTS.html#gather-and-score-in-one-pass,Lower is better,Reading and scoring the same keys takes less time.,Windows,Vulkan
+direct-gather,Gather and score two queries,µs,"131,072 pooled keys",Separate,922.725,Fused,168.67,-81.720448,lower,/RESULTS.html#gather-and-score-in-one-pass,Lower is better,Reading and scoring the same keys takes less time.,Windows,Vulkan
+direct-gather,Gather and score two queries,µs,"262,144 pooled keys",Separate,1750.65,Fused,267.965,-84.6934,lower,/RESULTS.html#gather-and-score-in-one-pass,Lower is better,Reading and scoring the same keys takes less time.,Windows,Vulkan
+short-indexer,Scoring two queries,µs,"8,192 pooled keys",Eight positions,19.095,Two positions,14.07,-26.315789,lower,/RESULTS.html#when-a-smaller-tile-loses,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+short-indexer,Scoring two queries,µs,"32,768 pooled keys",Eight positions,57.35,Two positions,40.215,-29.877942,lower,/RESULTS.html#when-a-smaller-tile-loses,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+short-indexer,Scoring two queries,µs,"131,072 pooled keys",Eight positions,345.83,Two positions,394.625,14.109534,lower,/RESULTS.html#when-a-smaller-tile-loses,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+short-indexer,Scoring two queries,µs,"262,144 pooled keys",Eight positions,666.185,Two positions,761.055,14.240789,lower,/RESULTS.html#when-a-smaller-tile-loses,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+row-selection,List and mask for 16 queries,µs,"32,768 cells",Scan,54.83,Paired,26.26,-52.106511,lower,/RESULTS.html#paired-row-selection,Lower is better,The list and mask are ready sooner.,Windows,Vulkan
+row-selection,List and mask for 16 queries,µs,"131,072 cells",Scan,198.87,Paired,26.82,-86.513803,lower,/RESULTS.html#paired-row-selection,Lower is better,The list and mask are ready sooner.,Windows,Vulkan
+row-selection,List and mask for 16 queries,µs,"1,048,576 cells",Scan,1031.71,Paired,27.39,-97.345184,lower,/RESULTS.html#paired-row-selection,Lower is better,The list and mask are ready sooner.,Windows,Vulkan
+kv-reads,"Attention over 32,768 cells",µs,32 slices,Control,1074.09,Direct,485.82,-54.769153,lower,/RESULTS.html#direct-reads-from-the-kv-cache,Lower is better,Attention reads the same cache rows faster.,Windows,Vulkan
+kv-reads,"Attention over 32,768 cells",µs,64 slices,Control,1664.97,Direct,968.81,-41.812165,lower,/RESULTS.html#direct-reads-from-the-kv-cache,Lower is better,Attention reads the same cache rows faster.,Windows,Vulkan
+kv-reads,"Attention over 32,768 cells",µs,128 slices,Control,2814.7,Direct,1988.03,-29.369737,lower,/RESULTS.html#direct-reads-from-the-kv-cache,Lower is better,Attention reads the same cache rows faster.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Current, 1 → 256",Off,20.912814,On,20.169925,-3.552315,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 1 → 256",Off,20.875699,On,20.132314,-3.561007,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 1 → 256, no replay",Off,21.352513,On,20.483936,-4.067798,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 2 → 256",Off,21.127351,On,20.309969,-3.868833,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 4 → 256",Off,21.593151,On,20.734858,-3.974839,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 1 → 64",Off,10.810213,On,10.115516,-6.426303,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 1 → 1",Off,3.237104,On,3.209708,-0.846312,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-pair,Time for two graphs,ms,"Growth, 256 → 256",Off,37.170115,On,37.211118,0.110312,lower,/RESULTS.html#when-graph-width-changes,Lower is better,Both graphs finish in less total time.,Windows,Vulkan
+submit-first,First graph in the pair,ms,"Current, 1 → 256",Off,1.807885,On,1.865849,3.206177,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 1 → 256",Off,1.810963,On,1.854768,2.418879,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 1 → 256, no replay",Off,2.097193,On,2.102482,0.252194,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 2 → 256",Off,1.884008,On,1.923262,2.083537,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 4 → 256",Off,2.410763,On,2.428376,0.730599,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 1 → 64",Off,1.633884,On,1.622013,-0.726551,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+submit-first,First graph in the pair,ms,"Growth, 1 → 1",Off,1.62106,On,1.607555,-0.833097,lower,/RESULTS.html#check-the-first-graph-separately,Lower is better,"The first graph finishes sooner, even in a pair.",Windows,Vulkan
+gather-two,Two queries in one graph,µs,"2 equal · 250,112 rows",Separate heads,460.525,Shared key,463.585,0.664459,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+gather-two,Two queries in one graph,µs,"2 uneven · 250,432 rows",Separate heads,461.615,Shared key,468.965,1.592236,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+gather-two,Two queries in one graph,µs,"2 uneven · 312,512 rows",Separate heads,519.47,Shared key,525.795,1.217587,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+gather-two,Two queries in one graph,µs,"2 equal · 500,032 rows",Separate heads,791.075,Shared key,789.375,-0.214897,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same two queries finish scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"3 equal · 250,112 rows",Separate heads,646.58,Shared key,593.685,-8.180736,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"4 equal · 250,112 rows",Separate heads,759.245,Shared key,708.785,-6.646076,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"4 uneven · 251,072 rows",Separate heads,760.615,Shared key,708.565,-6.843147,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"4 uneven · 500,864 rows",Separate heads,1376.775,Shared key,1265.955,-8.049246,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"3 equal · 750,016 rows",Separate heads,1640.09,Shared key,1483.52,-9.546427,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-wide,Three or four queries,µs,"4 equal · 1,000,064 rows",Separate heads,2559.245,Shared key,2357.83,-7.870095,lower,/RESULTS.html#when-four-scoring-heads-benefit,Lower is better,The same wider batch finishes scoring sooner.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"3 equal · 32,768 keys",Original,100,Guarded,96.45,-3.55,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"4 equal · 32,768 keys",Original,100,Guarded,94.33,-5.67,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"3 equal · 250,112 keys",Original,100,Guarded,92.28,-7.72,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"4 equal · 250,112 keys",Original,100,Guarded,91.84,-8.16,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"4 uneven · 251,072 keys",Original,100,Guarded,92.8,-7.2,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"4 uneven · 500,864 keys",Original,100,Guarded,92.74,-7.26,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"3 equal · 750,016 keys",Original,100,Guarded,91.22,-8.78,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-guarded,Graph time by query count,% of stock,"4 equal · 1,000,064 keys",Original,100,Guarded,90.18,-9.82,lower,/RESULTS.html#keep-the-two-query-path-unchanged,Lower is better,Below 100% means less time than the original.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"2 short · 8,192 keys",Baseline,100,Probe,102.14,2.14,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"2 uneven · 312,512 keys",Baseline,100,Probe,100.49,0.49,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"2 equal · 500,032 keys",Baseline,100,Probe,89.23,-10.77,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"4 uneven · 500,864 keys",Baseline,100,Probe,89.45,-10.55,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"3 equal · 750,016 keys",Baseline,100,Probe,83.55,-16.45,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-reuse,Repeated rows in a graph,% of baseline,"4 equal · 1,000,064 keys",Baseline,100,Probe,82.41,-17.59,lower,/RESULTS.html#when-can-agents-share-a-score,Lower is better,Below 100% means less time than the baseline.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"2 shared · 67,648 keys",Tiled,100,Check IDs,105.26,5.26,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"2 separate · 67,712 keys",Tiled,100,Check IDs,104.51,4.51,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"3 shared · 101,440 keys",Tiled,100,Check IDs,92.08,-7.92,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"3 separate · 101,504 keys",Tiled,100,Check IDs,100.46,0.46,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"4 shared · 135,232 keys",Tiled,100,Check IDs,91.4,-8.6,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+gather-full-table,"4,194,304 backing rows",% of tiled,"4 separate · 135,296 keys",Tiled,100,Check IDs,102.08,2.08,lower,/RESULTS.html#sharing-rows-in-a-full-table,Lower is better,Below 100% means less time than the tiled path.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,64 dims · 1 token,Handwritten,44.68,Corrected,43.57,-2.484333,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,64 dims · 4 tokens,Handwritten,44.65,Corrected,42.84,-4.053751,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,64 dims · 33 tokens,Handwritten,38.69,Corrected,37.18,-3.902817,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,256 dims · 1 token,Handwritten,43.75,Corrected,43.69,-0.137143,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,256 dims · 4 tokens,Handwritten,42.73,Corrected,43.51,1.825415,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rope-rounding,Warm rotary graph time,µs,256 dims · 33 tokens,Handwritten,37.07,Corrected,37.41,0.917184,lower,/RESULTS.html#vulkan-rope-rounding,Lower is better,The same rotation takes less time to compute.,Windows,Vulkan
+rank-once,Time to expand selected rows,µs,"8,192 × 8",Original,60.53,Rank once,48.88,-19.246655,lower,/RESULTS.html#rank-each-pick-once,Lower is better,The same selected rows are ready sooner.,Windows,Vulkan
+rank-once,Time to expand selected rows,µs,"33,856 × 8",Original,55.89,Rank once,46.65,-16.532475,lower,/RESULTS.html#rank-each-pick-once,Lower is better,The same selected rows are ready sooner.,Windows,Vulkan
+rank-once,Time to expand selected rows,µs,"33,856 × 24",Original,88.67,Rank once,55.79,-37.081313,lower,/RESULTS.html#rank-each-pick-once,Lower is better,The same selected rows are ready sooner.,Windows,Vulkan
+rank-once,Time to expand selected rows,µs,"1,048,640 × 16",Original,73.28,Rank once,50.21,-31.481987,lower,/RESULTS.html#rank-each-pick-once,Lower is better,The same selected rows are ready sooner.,Windows,Vulkan
+rank-once,Time to expand selected rows,µs,"33,856 × 256 grouped",Original,141.5,Rank once,142.43,0.657244,lower,/RESULTS.html#rank-each-pick-once,Lower is better,The same selected rows are ready sooner.,Windows,Vulkan
+rope-phase,"Error at position 1,048,000",RMS %,Reduce the angle,Rounding,1.6374,Next change,1.175,-28.239893,lower,/RESULTS.html#rotary-error-at-large-positions,Lower is better,Less error means a closer match to the reference.,Windows,Vulkan
+rope-phase,"Error at position 1,048,000",RMS %,Keep the remainder,Rounding,1.6374,Next change,1.0907,-33.388299,lower,/RESULTS.html#rotary-error-at-large-positions,Lower is better,Less error means a closer match to the reference.,Windows,Vulkan
+rope-phase,"Error at position 1,048,000",RMS %,Use a logarithmic step,Rounding,1.6374,Next change,0.5388,-67.094174,lower,/RESULTS.html#rotary-error-at-large-positions,Lower is better,Less error means a closer match to the reference.,Windows,Vulkan
+compiler,First-use work in the test,ms,Shader compiler,Control,1678.7,Reuse,681.3,-59.415024,lower,/RESULTS.html#reuse-shader-compiler-output,Lower is better,The shader or pipeline is ready sooner.,Windows,Vulkan
+compiler,First-use work in the test,ms,Pipeline creation,Control,7.2,Reuse,6.1,-15.277778,lower,/RESULTS.html#reuse-shader-compiler-output,Lower is better,The shader or pipeline is ready sooner.,Windows,Vulkan
+slot-selection,Mean remaining input,positions,2 slots,Original,38434,Guarded,35252,-8.279128,lower,/RESULTS.html#picking-an-idle-slot,Lower is better,Fewer input positions remain to process.,Windows,CPU replay
+slot-selection,Mean remaining input,positions,3 slots,Original,34308,Guarded,29104,-15.168474,lower,/RESULTS.html#picking-an-idle-slot,Lower is better,Fewer input positions remain to process.,Windows,CPU replay
+slot-selection,Mean remaining input,positions,4 slots,Original,31188,Guarded,24645,-20.979223,lower,/RESULTS.html#picking-an-idle-slot,Lower is better,Fewer input positions remain to process.,Windows,CPU replay
+checkpoint-gaps,Total gap on return,positions,4 checkpoints,Original,28195520,Spread,5721092,-79.709216,lower,/RESULTS.html#returning-from-a-side-branch,Lower is better,Less input must be replayed after a branch.,Windows,CPU replay
+checkpoint-gaps,Total gap on return,positions,8 checkpoints,Original,11880528,Spread,2371000,-80.042975,lower,/RESULTS.html#returning-from-a-side-branch,Lower is better,Less input must be replayed after a branch.,Windows,CPU replay
+checkpoint-gaps,Total gap on return,positions,32 checkpoints,Original,5262576,Spread,11160,-99.787937,lower,/RESULTS.html#returning-from-a-side-branch,Lower is better,Less input must be replayed after a branch.,Windows,CPU replay
+helper-batches,Rows before the helper can reply,rows,Batch 1,Backfill,1024,Hold,1024,0.0,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits,Trade-off,Fewer rows favor the helper over the long job.,Windows,CPU replay
+helper-batches,Rows before the helper can reply,rows,Batch 2,Backfill,1024,Hold,16,-98.4375,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits,Trade-off,Fewer rows favor the helper over the long job.,Windows,CPU replay
+helper-batches,Rows before the helper can reply,rows,Batch 3,Backfill,1024,Hold,256,-75.0,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits,Trade-off,Fewer rows favor the helper over the long job.,Windows,CPU replay
+helper-batches,Rows before the helper can reply,rows,Batch 4,Backfill,1024,Hold,4,-99.609375,tradeoff,/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits,Trade-off,Fewer rows favor the helper over the long job.,Windows,CPU replay
+file-prefixes,Distinct file prefixes,bytes,Two pairs,By name,32876,Grouped,16464,-49.920915,lower,/RESULTS.html#four-workers-with-different-files,Lower is better,Fewer distinct bytes mean less duplicate input.,Platform independent,File layout
+file-prefixes,Distinct file prefixes,bytes,Three plus one,By name,32876,Grouped,16464,-49.920915,lower,/RESULTS.html#four-workers-with-different-files,Lower is better,Fewer distinct bytes mean less duplicate input.,Platform independent,File layout
+file-prefixes,Distinct file prefixes,bytes,Overlapping sets,By name,16510,Grouped,16496,-0.084797,lower,/RESULTS.html#four-workers-with-different-files,Lower is better,Fewer distinct bytes mean less duplicate input.,Platform independent,File layout
+file-prefixes,Distinct file prefixes,bytes,Edits before the library,By name,32918,Grouped,16492,-49.899751,lower,/RESULTS.html#four-workers-with-different-files,Lower is better,Fewer distinct bytes mean less duplicate input.,Platform independent,File layout
+file-prefixes,Distinct file prefixes,bytes,All different,By name,32876,Grouped,32876,0.0,lower,/RESULTS.html#four-workers-with-different-files,Lower is better,Fewer distinct bytes mean less duplicate input.,Platform independent,File layout
+edits-three,Three edited snapshots,bytes,Field guide repo,Grouped,97649285,Aligned,96066473,-1.620915,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Three workers repeat less file content.,Platform independent,File layout
+edits-three,Three edited snapshots,bytes,Server,Grouped,22932282,Aligned,22863887,-0.298248,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Three workers repeat less file content.,Platform independent,File layout
+edits-three,Three edited snapshots,bytes,Vulkan,Grouped,84925924,Aligned,78628662,-7.415006,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Three workers repeat less file content.,Platform independent,File layout
+edits-three,Three edited snapshots,bytes,Common code,Grouped,45861713,Aligned,45425964,-0.950137,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Three workers repeat less file content.,Platform independent,File layout
+edits-three,Three edited snapshots,bytes,Tests,Grouped,260831129,Aligned,259193453,-0.627868,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Three workers repeat less file content.,Platform independent,File layout
+edits-four,Four edited snapshots,bytes,Field guide repo,Paired,106881807,Aligned,105256214,-1.520926,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Four workers repeat less file content.,Platform independent,File layout
+edits-four,Four edited snapshots,bytes,Server,Paired,22601515,Aligned,22274309,-1.447717,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Four workers repeat less file content.,Platform independent,File layout
+edits-four,Four edited snapshots,bytes,Vulkan,Paired,92504940,Aligned,89279458,-3.486821,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Four workers repeat less file content.,Platform independent,File layout
+edits-four,Four edited snapshots,bytes,Common code,Paired,46229535,Aligned,45752033,-1.032894,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Four workers repeat less file content.,Platform independent,File layout
+edits-four,Four edited snapshots,bytes,Tests,Paired,270434082,Aligned,268476540,-0.723852,lower,/RESULTS.html#ordering-edited-files-across-workers,Lower is better,Four workers repeat less file content.,Platform independent,File layout
+four-snapshots,Four consecutive revisions,bytes,Field guide repo,Grouped,107511047,Paired,106881807,-0.585279,lower,/RESULTS.html#pairing-four-consecutive-revisions,Lower is better,The four revisions repeat less file content.,Platform independent,File layout
+four-snapshots,Four consecutive revisions,bytes,Server,Grouped,22601515,Paired,22601515,0.0,lower,/RESULTS.html#pairing-four-consecutive-revisions,Lower is better,The four revisions repeat less file content.,Platform independent,File layout
+four-snapshots,Four consecutive revisions,bytes,Vulkan,Grouped,98341971,Paired,92504940,-5.935442,lower,/RESULTS.html#pairing-four-consecutive-revisions,Lower is better,The four revisions repeat less file content.,Platform independent,File layout
+four-snapshots,Four consecutive revisions,bytes,Common code,Grouped,46382473,Paired,46229535,-0.329732,lower,/RESULTS.html#pairing-four-consecutive-revisions,Lower is better,The four revisions repeat less file content.,Platform independent,File layout
+four-snapshots,Four consecutive revisions,bytes,Tests,Grouped,271264573,Paired,270434082,-0.306155,lower,/RESULTS.html#pairing-four-consecutive-revisions,Lower is better,The four revisions repeat less file content.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Field guide repo,By name,66049477,Unchanged first,30180686,-54.305942,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Server,By name,15613468,Unchanged first,14668935,-6.049476,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Vulkan,By name,43774828,Unchanged first,36630727,-16.320112,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Common code,By name,24449682,Unchanged first,24764754,1.288655,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Benchmark,By name,206090,Unchanged first,216999,5.293318,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Examples,By name,697547,Unchanged first,697719,0.024658,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+snapshot-history,Text after the first change,bytes,Tests,By name,145648105,Unchanged first,93516237,-35.793029,lower,/RESULTS.html#file-order-across-edits,Lower is better,Fewer bytes fall outside the shared start.,Platform independent,File layout
+edit-prefix,Shared start after two edits,bytes,0 declarations before edit,By name,75,Later edit first,85,13.333333,higher,/RESULTS.html#two-versions-of-an-edited-file,Higher is better,A longer identical start allows more reuse.,Platform independent,File layout
+edit-prefix,Shared start after two edits,bytes,36 declarations before edit,By name,75,Later edit first,1561,1981.333333,higher,/RESULTS.html#two-versions-of-an-edited-file,Higher is better,A longer identical start allows more reuse.,Platform independent,File layout
+edit-prefix,Shared start after two edits,bytes,144 declarations before edit,By name,75,Later edit first,5989,7885.333333,higher,/RESULTS.html#two-versions-of-an-edited-file,Higher is better,A longer identical start allows more reuse.,Platform independent,File layout

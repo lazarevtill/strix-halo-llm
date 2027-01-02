@@ -2,6 +2,7 @@
 layout: guide
 order: 14
 section: Operate
+platform: Windows
 title: "Find engines, logs and storage"
 description: "Locate each build, avoid duplicate storage and prepare a rollback without losing raw runs."
 keywords: "MODELS_DIR Get-StrixEngine paths.ps1 junction hardlink logs storage backup rollback cleanup"

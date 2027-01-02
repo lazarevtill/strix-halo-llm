@@ -134,7 +134,7 @@ if (search) {
 
   const guides = Array.from(document.querySelectorAll(".entry"), entry => ({
     url: entry.pathname, title: entry.querySelector("strong").textContent,
-    description: entry.querySelector("small").textContent, category: entry.closest(".group").querySelector("h3").textContent,
+    platform: entry.querySelector("small b")?.textContent, description: entry.querySelector("small").textContent, category: entry.closest(".group").querySelector("h3").textContent,
     terms: (entry.textContent + " " + entry.dataset.terms).toLowerCase(), sections: []
   }));
   const groups = Array.from(document.querySelectorAll(".group"));
@@ -152,7 +152,7 @@ if (search) {
     for (const guide of guides) {
       const hit = (query === "ttft" && recipeMatch(guide, "time to first token", ["time to first token"])) ||
         recipeMatch(guide, query, terms);
-      if (hit) hits.push({ ...hit, source: hit.score ? guide.title : guide.category });
+      if (hit) hits.push({ ...hit, source: hit.score ? guide.title : guide.category, platform: guide.platform });
     }
     for (const hit of hits.sort((a, b) => b.score - a.score)) {
       const link = document.createElement("a");
@@ -164,7 +164,7 @@ if (search) {
       const title = document.createElement("strong");
       title.textContent = hit.title;
       const excerpt = document.createElement("small");
-      excerpt.textContent = hit.text;
+      excerpt.textContent = hit.score && hit.platform ? hit.platform + " · " + hit.text : hit.text;
       body.append(title, excerpt);
       link.append(source, body);
       matches.append(link);
@@ -219,28 +219,50 @@ const gallery = document.getElementById("choose-a-chart");
 const chartIndex = gallery || document.getElementById("read-the-benchmark-charts");
 if (chartIndex) {
   fetch("/assets/charts/data.json").then(response => response.json()).then(data => {
-    const directions = {
-      lower: "Lower is better for this measurement.",
-      higher: "Higher means more shared text.",
-      tradeoff: "Fewer rows for the helper defer work for the long request."
-    };
+    const filters = document.createElement("div");
+    filters.className = "chart-filters";
+    const platform = document.createElement("label");
+    platform.textContent = "Platform and scope";
+    const scope = document.createElement("select");
+    scope.id = "chart-platform";
+    scope.add(new Option("All measurements", ""));
+    const choices = Object.entries(data).sort((a, b) => a[1].title.localeCompare(b[1].title, "en"));
+    for (const [key, chart] of choices) {
+      if (!/^[a-z0-9-]+$/.test(key) || !/^\/(RESULTS|SCHEDULING|CONTROLS)\.html#[\w-]+$/.test(chart.url) ||
+          !chart.platform_label || !chart.goal || !chart.why) return;
+    }
+    for (const label of [...new Set(choices.map(([, chart]) => chart.platform_label))].sort()) {
+      const count = choices.filter(([, chart]) => chart.platform_label === label).length;
+      scope.add(new Option(label + " (" + count + ")", label));
+    }
+    platform.append(scope);
     const picker = document.createElement("label");
     picker.className = "chart-picker";
     picker.textContent = "Compare measurements";
     const select = document.createElement("select");
-    select.add(new Option("Choose an experiment", ""));
-    const groups = new Map();
-    for (const [key, chart] of Object.entries(data).sort((a, b) => a[1].title.localeCompare(b[1].title, "en"))) {
-      if (!/^[a-z0-9-]+$/.test(key) || !/^\/(RESULTS|SCHEDULING|CONTROLS)\.html#[\w-]+$/.test(chart.url) || !directions[chart.direction]) return;
-      if (!groups.has(chart.topic)) {
-        const group = document.createElement("optgroup");
-        group.label = chart.topic;
-        groups.set(chart.topic, group);
-        select.append(group);
+    function fillChoices() {
+      select.replaceChildren(new Option("Choose an experiment", ""));
+      const groups = new Map();
+      for (const [key, chart] of choices) {
+        if (scope.value && scope.value !== chart.platform_label) continue;
+        if (!groups.has(chart.topic)) {
+          const group = document.createElement("optgroup");
+          group.label = chart.topic;
+          groups.set(chart.topic, group);
+          select.append(group);
+        }
+        groups.get(chart.topic).append(new Option(chart.title, key));
       }
-      groups.get(chart.topic).append(new Option(chart.title, key));
     }
+    fillChoices();
+    scope.addEventListener("change", () => {
+      const key = select.value;
+      fillChoices();
+      select.value = key && (!scope.value || data[key].platform_label === scope.value) ? key : select.options[1].value;
+      select.dispatchEvent(new Event("change"));
+    });
     picker.append(select);
+    filters.append(platform, picker);
     const view = document.createElement("div");
     view.className = "chart-view";
     view.hidden = true;
@@ -272,7 +294,9 @@ if (chartIndex) {
       note.textContent = chart.note;
       table.replaceChildren();
       const caption = table.createCaption();
-      caption.textContent = chart.title + " (" + chart.unit + "). " + directions[chart.direction] + " ";
+      const goal = document.createElement("strong");
+      goal.textContent = chart.goal;
+      caption.append(chart.platform_label + " · " + chart.title + " (" + chart.unit + "). ", goal, ". " + chart.why + " ");
       const finding = document.createElement("a");
       finding.href = chart.url;
       finding.textContent = "Read the finding";
@@ -297,9 +321,13 @@ if (chartIndex) {
       }
     });
     view.append(note, original, table);
-    chartIndex.nextElementSibling.after(picker, view);
+    chartIndex.nextElementSibling.after(filters, view);
     if (gallery) {
       const show = key => {
+        if (scope.value && data[key].platform_label !== scope.value) {
+          scope.value = "";
+          fillChoices();
+        }
         select.value = key;
         select.dispatchEvent(new Event("change"));
       };

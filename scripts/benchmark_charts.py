@@ -427,14 +427,14 @@ def charts():
     }
 
 
-def svg(title, unit, labels, rows):
+def svg(title, unit, labels, rows, goal, why, platform_label):
     # Both series start at zero. One scale per figure, including unchanged cases.
-    height = 82 + 84 * len(rows)
+    height = 138 + 84 * len(rows)
     limit = max(max(a, b) for _, a, b in rows)
     colors = ["#232327", "#d9132a"]
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="448" height="{height}" viewBox="0 0 448 {height}" role="img" aria-labelledby="t d">',
              f'<title id="t">{escape(title)} ({escape(unit)})</title>',
-             f'<desc id="d">{escape(labels[0])} versus {escape(labels[1])}. ' +
+             f'<desc id="d">{escape(platform_label)}. {escape(goal)}. {escape(why)} {escape(labels[0])} versus {escape(labels[1])}. ' +
              ". ".join(f"{escape(key)} {a:,} vs {b:,}" for key, a, b in rows) + ".</desc>",
              '<rect width="100%" height="100%" fill="#f6f6f7"/>',
              '<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">',
@@ -444,8 +444,12 @@ def svg(title, unit, labels, rows):
         x = 16 + i * 142
         parts += [f'<rect x="{x}" y="44" width="15" height="10" fill="{colors[i]}"/>',
                   f'<text x="{x + 22}" y="55">{escape(label)}</text>']
+    parts += ['<path d="M16 70H432" stroke="#d9d9de"/>',
+              f'<text x="16" y="94" font-size="18" font-weight="600">{escape(goal)}</text>',
+              f'<text x="432" y="94" text-anchor="end" fill="#3a3a40">{escape(platform_label)}</text>',
+              f'<text x="16" y="115">{escape(why)}</text>']
     for i, (key, a, b) in enumerate(rows):
-        y = 92 + 84 * i
+        y = 148 + 84 * i
         change = (b / a - 1) * 100 if a else 0
         amount = "<0.1%" if abs(change) < 0.05 else f"{abs(change):.1f}%"
         delta = "Unchanged" if a == b else amount + (" less" if b < a else " more")
@@ -465,7 +469,7 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true", help="Check generated files without writing")
     args = parser.parse_args()
     data = charts()
-    assets = {key + ".svg": svg(**chart) for key, chart in data.items()}
+    assets = {}
     # The rendered guide check verifies the fragments against Jekyll's heading IDs.
     for guide in ("RESULTS", "SCHEDULING", "CONTROLS"):
         source = (OUT.parents[1] / (guide + ".md")).read_text(encoding="utf-8")
@@ -479,6 +483,13 @@ if __name__ == "__main__":
         if "url" not in chart:
             raise ValueError(f"Missing chart reference: {key}")
         chart["direction"] = {"edit-prefix": "higher", "helper-batches": "tradeoff"}.get(key, "lower")
+    goals = {"lower": "Lower is better", "higher": "Higher is better", "tradeoff": "Trade-off"}
+    platforms = {
+        "Windows · CPU": ("Windows", "CPU"),
+        "Windows · CPU replay": ("Windows", "CPU replay"),
+        "Windows · Vulkan": ("Windows", "Vulkan"),
+        "Platform independent": ("Platform independent", "File layout"),
+    }
     catalog = (OUT.parents[1] / "CHARTS.md").read_text(encoding="utf-8")
     topic = ""
     for line in catalog.splitlines():
@@ -486,28 +497,34 @@ if __name__ == "__main__":
             topic = line[3:]
         if not line.startswith("- ["):
             continue
-        match = re.fullmatch(r"- \[(.+?)\]\(assets/charts/([\w-]+)\.svg\) · (.+) \[Finding\]\((.+?)\)", line)
+        match = re.fullmatch(r"- \[(.+?)\]\(assets/charts/([\w-]+)\.svg\) · \*([^*]+)\* · (.+?) \*\*(.+?)\*\* · (.+?) \[Finding\]\((.+?)\)", line)
         if not match or not topic:
             raise ValueError(f"Invalid chart link: {line}")
-        title, key, note, source = match.groups()
+        title, key, tag, note, goal, why, source = match.groups()
+        platform, backend = platforms[tag]
         chart = data[key]
         if ("topic" in chart or chart["title"] != title
+                or goal != goals[chart["direction"]] or not why.strip()
                 or chart["url"] != "/" + source.replace(".md#", ".html#")):
             raise ValueError(f"Duplicate or mismatched chart: {key}")
-        chart.update(topic=topic, note=note)
+        chart.update(topic=topic, note=note, goal=goal, why=why, platform=platform,
+                     backend=backend, platform_label=tag)
+        assets[key + ".svg"] = svg(title, chart["unit"], chart["labels"], chart["rows"], goal, why, tag)
     if any("topic" not in chart for chart in data.values()):
         raise ValueError("Chart missing from CHARTS.md")
     output = StringIO()
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(["chart", "title", "unit", "input", "control_label", "control",
-                     "candidate_label", "candidate", "change_pct", "direction", "finding"])
+                     "candidate_label", "candidate", "change_pct", "direction", "finding", "goal", "why",
+                     "platform", "backend"])
     for key, chart in data.items():
         for name, a, b in chart["rows"]:
             if a < 0 or b < 0 or (not a and b):
                 raise ValueError(f"Invalid denominator for {key}")
             change = round(100 * (b - a) / a, 6) if a else ""
             writer.writerow([key, chart["title"], chart["unit"], name, chart["labels"][0], a,
-                             chart["labels"][1], b, change, chart.get("direction", ""), chart.get("url", "")])
+                             chart["labels"][1], b, change, chart["direction"], chart["url"], chart["goal"], chart["why"],
+                             chart["platform"], chart["backend"]])
     assets["data.csv"] = output.getvalue()
     assets["data.json"] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if not args.check:

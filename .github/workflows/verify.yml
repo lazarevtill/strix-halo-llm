@@ -59,7 +59,7 @@ jobs:
           shellcheck --version
 
       - name: shellcheck
-        run: shellcheck scripts/linux/*.sh scripts/macos/*.sh
+        run: shellcheck scripts/linux/*.sh scripts/macos/*.sh evals/linux/check.sh
 
   python:
     name: python compile + rescore self-test
@@ -96,8 +96,8 @@ jobs:
       # A real self-test, not a smoke import: it asserts defines() and the
       # strict/rescued/best turn selection against the failure shapes that
       # produced bugs 12 and 10. Needs no GPU, no Docker, no private cases.
-      - name: rescore self-test
-        run: python evals/test-rescore.py
+      - name: Check Linux launchers and scoring offline
+        run: bash evals/linux/check.sh
       - name: Verify Pi session boundaries offline
         run: |
           node scripts/pi/pi-jobs.test.mjs
@@ -175,6 +175,9 @@ jobs:
           Write-Host ("{0} file(s) parsed, {1} with errors" -f $files.Count, $bad)
           if ($bad -gt 0) { exit 1 }
 
+      - name: Check Windows launchers and scoring offline
+        shell: powershell
+        run: .\evals\windows\check.ps1
       - name: Check release selection offline
         shell: powershell
         run: .\scripts\windows\test-fetch-llamacpp.ps1

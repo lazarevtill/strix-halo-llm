@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="448" height="754" viewBox="0 0 448 754" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="810" viewBox="0 0 448 810" role="img" aria-labelledby="t d">
 <title id="t">Time for two graphs (ms)</title>
-<desc id="d">Off versus On. Current, 1 → 256 20.912814 vs 20.169925. Growth, 1 → 256 20.875699 vs 20.132314. Growth, 1 → 256, no replay 21.352513 vs 20.483936. Growth, 2 → 256 21.127351 vs 20.309969. Growth, 4 → 256 21.593151 vs 20.734858. Growth, 1 → 64 10.810213 vs 10.115516. Growth, 1 → 1 3.237104 vs 3.209708. Growth, 256 → 256 37.170115 vs 37.211118.</desc>
+<desc id="d">Windows · Vulkan. Lower is better. Both graphs finish in less total time. Off versus On. Current, 1 → 256 20.912814 vs 20.169925. Growth, 1 → 256 20.875699 vs 20.132314. Growth, 1 → 256, no replay 21.352513 vs 20.483936. Growth, 2 → 256 21.127351 vs 20.309969. Growth, 4 → 256 21.593151 vs 20.734858. Growth, 1 → 64 10.810213 vs 10.115516. Growth, 1 → 1 3.237104 vs 3.209708. Growth, 256 → 256 37.170115 vs 37.211118.</desc>
 <rect width="100%" height="100%" fill="#f6f6f7"/>
 <g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
 <text x="16" y="27" font-weight="600" font-size="18">Time for two graphs</text>
@@ -10,60 +10,64 @@
 <rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
 <text x="180" y="55">On</text>
 <path d="M16 70H432" stroke="#d9d9de"/>
-<text x="16" y="92" font-weight="600">Current, 1 → 256</text>
-<text x="432" y="92" text-anchor="end">3.6% less</text>
-<rect x="16" y="102" width="168.601" height="11" fill="#232327"/>
-<text x="432" y="113" text-anchor="end">20.91</text>
-<rect x="16" y="123" width="162.612" height="11" fill="#d9132a"/>
-<text x="432" y="134" text-anchor="end">20.17</text>
-<path d="M16 154H432" stroke="#d9d9de"/>
-<text x="16" y="176" font-weight="600">Growth, 1 → 256</text>
-<text x="432" y="176" text-anchor="end">3.6% less</text>
-<rect x="16" y="186" width="168.302" height="11" fill="#232327"/>
-<text x="432" y="197" text-anchor="end">20.88</text>
-<rect x="16" y="207" width="162.309" height="11" fill="#d9132a"/>
-<text x="432" y="218" text-anchor="end">20.13</text>
-<path d="M16 238H432" stroke="#d9d9de"/>
-<text x="16" y="260" font-weight="600">Growth, 1 → 256, no replay</text>
-<text x="432" y="260" text-anchor="end">4.1% less</text>
-<rect x="16" y="270" width="172.146" height="11" fill="#232327"/>
-<text x="432" y="281" text-anchor="end">21.35</text>
-<rect x="16" y="291" width="165.144" height="11" fill="#d9132a"/>
-<text x="432" y="302" text-anchor="end">20.48</text>
-<path d="M16 322H432" stroke="#d9d9de"/>
-<text x="16" y="344" font-weight="600">Growth, 2 → 256</text>
-<text x="432" y="344" text-anchor="end">3.9% less</text>
-<rect x="16" y="354" width="170.331" height="11" fill="#232327"/>
-<text x="432" y="365" text-anchor="end">21.13</text>
-<rect x="16" y="375" width="163.741" height="11" fill="#d9132a"/>
-<text x="432" y="386" text-anchor="end">20.31</text>
-<path d="M16 406H432" stroke="#d9d9de"/>
-<text x="16" y="428" font-weight="600">Growth, 4 → 256</text>
-<text x="432" y="428" text-anchor="end">4.0% less</text>
-<rect x="16" y="438" width="174.086" height="11" fill="#232327"/>
-<text x="432" y="449" text-anchor="end">21.59</text>
-<rect x="16" y="459" width="167.167" height="11" fill="#d9132a"/>
-<text x="432" y="470" text-anchor="end">20.73</text>
-<path d="M16 490H432" stroke="#d9d9de"/>
-<text x="16" y="512" font-weight="600">Growth, 1 → 64</text>
-<text x="432" y="512" text-anchor="end">6.4% less</text>
-<rect x="16" y="522" width="87.153" height="11" fill="#232327"/>
-<text x="432" y="533" text-anchor="end">10.81</text>
-<rect x="16" y="543" width="81.552" height="11" fill="#d9132a"/>
-<text x="432" y="554" text-anchor="end">10.12</text>
-<path d="M16 574H432" stroke="#d9d9de"/>
-<text x="16" y="596" font-weight="600">Growth, 1 → 1</text>
-<text x="432" y="596" text-anchor="end">0.8% less</text>
-<rect x="16" y="606" width="26.098" height="11" fill="#232327"/>
-<text x="432" y="617" text-anchor="end">3.24</text>
-<rect x="16" y="627" width="25.877" height="11" fill="#d9132a"/>
-<text x="432" y="638" text-anchor="end">3.21</text>
-<path d="M16 658H432" stroke="#d9d9de"/>
-<text x="16" y="680" font-weight="600">Growth, 256 → 256</text>
-<text x="432" y="680" text-anchor="end">0.1% more</text>
-<rect x="16" y="690" width="299.669" height="11" fill="#232327"/>
-<text x="432" y="701" text-anchor="end">37.17</text>
-<rect x="16" y="711" width="300.000" height="11" fill="#d9132a"/>
-<text x="432" y="722" text-anchor="end">37.21</text>
+<text x="16" y="94" font-size="18" font-weight="600">Lower is better</text>
+<text x="432" y="94" text-anchor="end" fill="#3a3a40">Windows · Vulkan</text>
+<text x="16" y="115">Both graphs finish in less total time.</text>
+<path d="M16 126H432" stroke="#d9d9de"/>
+<text x="16" y="148" font-weight="600">Current, 1 → 256</text>
+<text x="432" y="148" text-anchor="end">3.6% less</text>
+<rect x="16" y="158" width="168.601" height="11" fill="#232327"/>
+<text x="432" y="169" text-anchor="end">20.91</text>
+<rect x="16" y="179" width="162.612" height="11" fill="#d9132a"/>
+<text x="432" y="190" text-anchor="end">20.17</text>
+<path d="M16 210H432" stroke="#d9d9de"/>
+<text x="16" y="232" font-weight="600">Growth, 1 → 256</text>
+<text x="432" y="232" text-anchor="end">3.6% less</text>
+<rect x="16" y="242" width="168.302" height="11" fill="#232327"/>
+<text x="432" y="253" text-anchor="end">20.88</text>
+<rect x="16" y="263" width="162.309" height="11" fill="#d9132a"/>
+<text x="432" y="274" text-anchor="end">20.13</text>
+<path d="M16 294H432" stroke="#d9d9de"/>
+<text x="16" y="316" font-weight="600">Growth, 1 → 256, no replay</text>
+<text x="432" y="316" text-anchor="end">4.1% less</text>
+<rect x="16" y="326" width="172.146" height="11" fill="#232327"/>
+<text x="432" y="337" text-anchor="end">21.35</text>
+<rect x="16" y="347" width="165.144" height="11" fill="#d9132a"/>
+<text x="432" y="358" text-anchor="end">20.48</text>
+<path d="M16 378H432" stroke="#d9d9de"/>
+<text x="16" y="400" font-weight="600">Growth, 2 → 256</text>
+<text x="432" y="400" text-anchor="end">3.9% less</text>
+<rect x="16" y="410" width="170.331" height="11" fill="#232327"/>
+<text x="432" y="421" text-anchor="end">21.13</text>
+<rect x="16" y="431" width="163.741" height="11" fill="#d9132a"/>
+<text x="432" y="442" text-anchor="end">20.31</text>
+<path d="M16 462H432" stroke="#d9d9de"/>
+<text x="16" y="484" font-weight="600">Growth, 4 → 256</text>
+<text x="432" y="484" text-anchor="end">4.0% less</text>
+<rect x="16" y="494" width="174.086" height="11" fill="#232327"/>
+<text x="432" y="505" text-anchor="end">21.59</text>
+<rect x="16" y="515" width="167.167" height="11" fill="#d9132a"/>
+<text x="432" y="526" text-anchor="end">20.73</text>
+<path d="M16 546H432" stroke="#d9d9de"/>
+<text x="16" y="568" font-weight="600">Growth, 1 → 64</text>
+<text x="432" y="568" text-anchor="end">6.4% less</text>
+<rect x="16" y="578" width="87.153" height="11" fill="#232327"/>
+<text x="432" y="589" text-anchor="end">10.81</text>
+<rect x="16" y="599" width="81.552" height="11" fill="#d9132a"/>
+<text x="432" y="610" text-anchor="end">10.12</text>
+<path d="M16 630H432" stroke="#d9d9de"/>
+<text x="16" y="652" font-weight="600">Growth, 1 → 1</text>
+<text x="432" y="652" text-anchor="end">0.8% less</text>
+<rect x="16" y="662" width="26.098" height="11" fill="#232327"/>
+<text x="432" y="673" text-anchor="end">3.24</text>
+<rect x="16" y="683" width="25.877" height="11" fill="#d9132a"/>
+<text x="432" y="694" text-anchor="end">3.21</text>
+<path d="M16 714H432" stroke="#d9d9de"/>
+<text x="16" y="736" font-weight="600">Growth, 256 → 256</text>
+<text x="432" y="736" text-anchor="end">0.1% more</text>
+<rect x="16" y="746" width="299.669" height="11" fill="#232327"/>
+<text x="432" y="757" text-anchor="end">37.17</text>
+<rect x="16" y="767" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="778" text-anchor="end">37.21</text>
 </g>
 </svg>

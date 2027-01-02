@@ -9,6 +9,7 @@ sitemap: false
   {% assign sections = rendered | replace: '<h2 id="', '<h3 id="' | replace: '</h2>', '</h3>' | split: '<h3 id="' | shift %}
   {
     "title": {{ item.title | jsonify }},
+    "platform": {{ item.platform | jsonify }},
     "section": {{ item.section | jsonify }},
     "description": {{ item.description | jsonify }},
     "url": {{ item.url | jsonify }},
