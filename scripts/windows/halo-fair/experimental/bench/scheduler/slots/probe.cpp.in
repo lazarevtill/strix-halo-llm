@@ -1,0 +1,265 @@
+// Exercise the scheduler's actual select, get_reuse and get_shareable_prefix.
+#include <algorithm>
+#include <cassert>
+#include <cinttypes>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <list>
+#include <memory>
+#include <vector>
+#ifdef NDEBUG
+#error Enable assertions for this replay
+#endif
+#define SLT_INF(...) ((void)0)
+#define SLT_TRC(...) ((void)0)
+#define SRV_TRC(...) ((void)0)
+using llama_pos = int32_t;
+using common_adapter_lora_info = int;
+using adapters = std::vector<int>;
+struct common_prompt_checkpoint {
+    int32_t n_tokens, pos_min, pos_max;
+};
+struct server_tokens {
+    int n=0, common=0;
+    bool media=false;
+    size_t size() const { return size_t(n); }
+    size_t n_media() const { return media?1:0; }
+    bool empty() const { return n==0; }
+    int32_t pos_next(int32_t p) const { return p; }
+    size_t size_up_to_pos(llama_pos p) const { return std::min(size_t(p),size()); }
+    size_t get_common_prefix(const server_tokens & b) const {
+        assert(common>=0 && common<=n && common<=b.n);
+        return size_t(common);
+    }
+};
+struct server_prompt_reuse {
+    int32_t n_past=0;
+    llama_pos pos_next=0;
+    std::shared_ptr<const common_prompt_checkpoint> ckpt;
+};
+struct server_prompt {
+    server_tokens tokens;
+    std::list<std::shared_ptr<const common_prompt_checkpoint>> checkpoints;
+    adapters lora;
+    int n_tokens() const { return tokens.n; }
+    server_prompt_reuse get_reuse(int32_t,bool,int32_t,llama_pos) const;
+    int32_t get_shareable_prefix(const server_tokens &,bool) const;
+    void mark(int n) {
+        assert(n>0 && n<=tokens.n && (checkpoints.empty()||checkpoints.back()->n_tokens<n));
+        checkpoints.push_back(std::make_shared<common_prompt_checkpoint>(common_prompt_checkpoint{n,n-1,n-1}));
+    }
+};
+enum kind { SERVER_TASK_TYPE_COMPLETION, SERVER_TASK_TYPE_INFILL, OTHER };
+struct server_task {
+    int id_slot=-1;
+    kind type=SERVER_TASK_TYPE_COMPLETION;
+    struct { bool cache_prompt=true; int n_cache_reuse=0; } params;
+    bool parent=false,child=false,stateless=false;
+    int n_tokens_shared=0;
+    server_tokens tokens;
+    bool is_parent() const { return parent; }
+    bool is_child() const { return child; }
+    bool is_stateless() const { return stateless; }
+};
+struct server_slot_info {
+    int id;
+    const server_prompt * prompt;
+    bool is_processing=false;
+    bool is_paused=false;
+    bool is_text_only=true;
+    int64_t t_last_used=0;
+    int n_ctx=1048576;
+};
+struct server_prompt_cache {
+    bool better=false;
+    bool has_better(const server_prompt &, const server_tokens &, const adapters &, int) const {
+        return better;
+    }
+};
+struct server_slot_plan { int id_slot=-1; bool update_cache=false; };
+using group = std::vector<server_slot_info>;
+struct server_slot_sched {
+    float slot_prompt_similarity=.1f;
+    bool donor_exact=true;
+    server_slot_plan select(const group &,const server_task &,const adapters &,const server_prompt_cache *) const;
+    server_slot_plan stock(const group &,const server_task &,const adapters &,const server_prompt_cache *) const;
+};
+static bool lora_should_clear_cache(const adapters & a,const adapters & b) { return a!=b; }
+
+@REUSE@
+@FREE@
+@STOCK@
+@TRIAL@
+@SHARE@
+
+static void controls(bool enabled) {
+    server_task t;
+    t.tokens.n=65536;
+    server_prompt a,b;
+    a.tokens=b.tokens={49152,45056};
+    a.mark(49148);
+    b.mark(44032);
+    b.mark(49148);
+    group g{{0,&a},{1,&b}};
+    server_slot_sched s;
+    auto test=[&](int64_t stock,int64_t trial) {
+        auto x=s.stock(g,t,{},nullptr);
+        auto y=s.select(g,t,{},nullptr);
+        assert(x.id_slot==stock && y.id_slot==(enabled?trial:stock));
+        assert(!x.update_cache && !y.update_cache);
+    };
+    test(0,1);
+    a.tokens.common=46080;
+    test(0,1);
+    a.tokens.common=45056;
+    s.donor_exact=false; test(0,0); s.donor_exact=true;
+    t.id_slot=0; test(0,0);
+    t.id_slot=1; test(1,1);
+    t.id_slot=2; test(0,0);
+    t.id_slot=-1;
+    t.type=SERVER_TASK_TYPE_INFILL; test(0,1);
+    t.type=OTHER; test(0,0);
+    t.type=SERVER_TASK_TYPE_COMPLETION;
+    t.params.cache_prompt=false; test(0,0); t.params.cache_prompt=true;
+    t.params.n_cache_reuse=32; test(0,0); t.params.n_cache_reuse=0;
+    t.stateless=true; test(0,0); t.stateless=false;
+    t.n_tokens_shared=256; test(0,0); t.n_tokens_shared=0;
+    t.parent=true; test(0,0); t.parent=false;
+    t.child=true; test(0,0); t.child=false;
+    t.tokens.media=true; test(0,0); t.tokens.media=false;
+    g[1].is_text_only=false; test(0,0); g[1].is_text_only=true;
+    server_prompt idle;
+    g.push_back({2,&idle,true});
+    test(0,0);
+    g.pop_back();
+    g[1].is_processing=true; test(0,0);
+    t.id_slot=1; test(1,1); t.id_slot=-1;
+    g[0].is_processing=true; test(-1,-1);
+    g[0].is_processing=g[1].is_processing=false;
+    g[1].is_paused=true; test(-1,-1); g[1].is_paused=false;
+    b.lora={1}; test(0,0);
+    assert(s.select(g,t,{1},nullptr).id_slot==1);
+    a.lora={1};
+    assert(s.select(g,t,{1},nullptr).id_slot==0);
+    a.lora.clear(); b.lora.clear();
+    s.slot_prompt_similarity=0; test(0,0);
+    s.slot_prompt_similarity=.75f; test(0,0);
+    s.slot_prompt_similarity=.1f;
+    server_prompt_cache cache;
+    assert(!s.select(g,t,{},&cache).update_cache && s.select(g,t,{},&cache).id_slot==0);
+    cache.better=true;
+    assert(s.select(g,t,{},&cache).update_cache);
+    cache.better=false;
+    b.tokens.n=a.tokens.n=100000;
+    assert(s.select(g,t,{},&cache).update_cache);
+    b.tokens.n=a.tokens.n=49152;
+    // When the input ends at the match, at least one more token must be processed.
+    t.tokens.n=45056;
+    test(0,1);
+    b.checkpoints.clear();
+    b.mark(45056);
+    test(0,0);
+    t.tokens.n=65536;
+    test(0,1);
+    a.tokens.common=49152;
+    test(0,0);
+    t.tokens.n=49152;
+    test(0,0);
+    a.tokens.common=40000;
+    t.tokens.n=65536;
+    b.tokens.common=40000;
+    test(0,0);
+    b.tokens.common=40001;
+    test(1,1);
+    // A small immediate gain can displace a better hit on the next turn.
+    a.tokens.common=b.tokens.common=45056;
+    a.checkpoints.clear(); b.checkpoints.clear();
+    a.mark(43776); b.mark(44032);
+    test(0,0);
+    const int now_a=a.get_shareable_prefix(t.tokens,true);
+    const int now_b=b.get_shareable_prefix(t.tokens,true);
+    assert(now_a==43776 && now_b==44032);
+    // The next input extends B and diverges from the new history at position 45056.
+    b.tokens.common=49152;
+    server_prompt filled_a,filled_b;
+    filled_a.tokens=filled_b.tokens={65588,45056};
+    filled_a.mark(now_a); filled_b.mark(now_b);
+    filled_a.mark(65532); filled_b.mark(65532);
+    auto after_a=s.stock({{0,&filled_a},{1,&b}},t,{},nullptr);
+    auto after_b=s.select({{0,&a},{1,&filled_b}},t,{},nullptr);
+    assert(after_a.id_slot==1 && after_b.id_slot==0);
+    const int next_a=b.get_shareable_prefix(t.tokens,true);
+    const int next_b=filled_b.get_shareable_prefix(t.tokens,true);
+    assert(next_a==49152 && next_b==44032);
+    auto actual=s.select({{0,&filled_a},{1,&b}},t,{},nullptr);
+    assert(actual.id_slot==1);
+    assert((now_a+next_a)-(now_b+next_b)==4864);
+}
+
+static int expected(const server_prompt & p, int n) {
+    auto len=p.tokens.common;
+    if (len==p.tokens.n && len<n) return len;
+    int result=0;
+    for(const auto & ck:p.checkpoints) {
+        if (ck->n_tokens<=len && ck->n_tokens<n) result=ck->n_tokens;
+    }
+    return result;
+}
+static void sweep(int width,bool enabled) {
+    server_task t;
+    server_slot_sched s;
+    t.tokens.n=65536;
+    const int lengths[]={4096,16384,32768,32768,32768,40960,49152,57344,61440,65536};
+    const int positions[]={1024,16384,0,8192,32508,0,49152,32768,256,65276};
+    int cases=1;
+    for(int i=0;i<width;i++)cases*=10;
+    int improved=0,equal_lcp=0,largest=0;
+    int64_t total=0, initial=0, maximum=0;
+    for(int id=0;id<cases;++id) {
+        std::vector<server_prompt> states(width);
+        group g;
+        int key=id;
+        int raw=-1,opt=-1,score=-1,raw_n=0,tie=0;
+        for(int j=0;j<width;++j) {
+            auto & p=states[j];
+            int v=key%10; key/=10;
+            int n=lengths[v];
+            p.tokens={v==6?n:73728,n};
+            if(positions[v])p.mark(positions[v]);
+            if(v!=6)p.mark(73724);
+            g.push_back({j,&p});
+            int hit=expected(p,t.tokens.n);
+            assert(p.get_shareable_prefix(t.tokens,true)==hit);
+            if(float(n)/t.tokens.n<=s.slot_prompt_similarity)continue;
+            if(n>raw_n){raw=j;raw_n=n;}
+            if(hit>score || (hit==score && n>tie)){opt=j;score=hit;tie=n;}
+        }
+        if(raw<0)opt=raw=0;
+        const int keep=expected(states[raw],t.tokens.n);
+        maximum+=expected(states[opt],t.tokens.n)-keep;
+        if(keep>0 && 2*score<=states[opt].tokens.n+keep)opt=raw;
+        auto a=s.stock(g,t,{},nullptr);
+        auto b=s.select(g,t,{},nullptr);
+        assert(a.id_slot==raw && b.id_slot==(enabled?opt:raw));
+        int diff=expected(states[b.id_slot],t.tokens.n)-expected(states[raw],t.tokens.n);
+        initial += t.tokens.n - expected(states[raw], t.tokens.n);
+        assert(diff>=0);
+        if(diff>0) {
+            ++improved;
+            equal_lcp+=states[raw].tokens.common==states[opt].tokens.common;
+            total+=diff;
+            largest=std::max(largest,diff);
+        }
+    }
+    std::printf("%d,%d,%d,%d,%d,%" PRId64 ",%" PRId64 ",%" PRId64 "\n",width,cases,improved,equal_lcp,largest,total,initial,maximum);
+}
+int main(int argc,char **argv) {
+    assert(argc==2 && (!std::strcmp(argv[1],"1")||!std::strcmp(argv[1],"0")));
+    bool enabled=argv[1][0]=='1';
+    controls(enabled);
+    std::puts("slots,cases,improved,tied,largest,total,initial,maximum");
+    sweep(2,enabled);
+    sweep(3,enabled);
+    sweep(4,enabled);
+}

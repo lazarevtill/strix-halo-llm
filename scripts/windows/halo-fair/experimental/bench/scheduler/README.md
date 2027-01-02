@@ -4,6 +4,8 @@ Use this source build if a helper waits behind a large prompt, even when a serve
 
 For a parent that loses its place after a side task, run the [checkpoint retention replay](checkpoints/README.md). It checks the full-list refresh case separately from branch length and requires no GPU.
 
+When two idle slots share text but restore different amounts of state, compare [slot selection and checkpoint placement](slots/README.md) before changing the eviction policy.
+
 ## Build
 
 Use a clean copy of `scripts/windows/halo-fair`. Follow the [Windows build prerequisites](https://strix.lazarev.cloud/BUILD.html) and use Python 3.10 or newer. From the build folder in PowerShell, run the following.

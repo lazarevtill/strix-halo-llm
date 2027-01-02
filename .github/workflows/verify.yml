@@ -190,6 +190,23 @@ jobs:
           "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath > vs-path.txt || exit /b 1
           set /p "VSROOT="<vs-path.txt || exit /b 1
           call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          mkdir slot-raw\tools\server || exit /b 1
+          git -C src show HEAD:tools/server/server-slot-sched.cpp > slot-raw\tools\server\server-slot-sched.cpp || exit /b 1
+          git -C src show HEAD:tools/server/server-context.cpp > slot-raw\tools\server\server-context.cpp || exit /b 1
+          set "SLOTS=experimental\bench\scheduler\slots"
+          python -IB %SLOTS%\replay.py generate slot-raw . || exit /b 1
+          cl /nologo /std:c++17 /EHsc /O2 /W3 /utf-8 /D_CRT_SECURE_NO_WARNINGS probe.cpp || exit /b 1
+          set "LLAMA_HALO_REUSE_IDLE="
+          probe.exe 0 > off.csv || exit /b 1
+          python -IB %SLOTS%\replay.py check off.csv 0 || exit /b 1
+          set "LLAMA_HALO_REUSE_IDLE=1"
+          probe.exe 1 > on.csv || exit /b 1
+          set "LLAMA_HALO_REUSE_IDLE="
+          python -IB %SLOTS%\replay.py check on.csv 1 || exit /b 1
+          python -IB %SLOTS%\tail.py slot-raw tail.cpp || exit /b 1
+          cl /nologo /std:c++17 /EHsc /O2 /W4 /WX /utf-8 tail.cpp || exit /b 1
+          tail.exe > tail.csv || exit /b 1
+          python -IB %SLOTS%\tail.py tail.csv || exit /b 1
           cl /nologo /std:c++17 /EHsc /O2 /utf-8 policy.cpp || exit /b 1
           policy.exe || exit /b 1
           python -IB experimental\bench\scheduler\checkpoints\replay.py src rewind.cpp || exit /b 1

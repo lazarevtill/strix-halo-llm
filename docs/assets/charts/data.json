@@ -1117,6 +1117,33 @@
     "url": "/RESULTS.html#reuse-shader-compiler-output",
     "direction": "lower"
   },
+  "slot-selection": {
+    "title": "Mean remaining input",
+    "unit": "positions",
+    "labels": [
+      "Original",
+      "Guarded"
+    ],
+    "rows": [
+      [
+        "2 slots",
+        38434,
+        35252
+      ],
+      [
+        "3 slots",
+        34308,
+        29104
+      ],
+      [
+        "4 slots",
+        31188,
+        24645
+      ]
+    ],
+    "url": "/RESULTS.html#picking-an-idle-slot",
+    "direction": "lower"
+  },
   "checkpoint-gaps": {
     "title": "Total gap on return",
     "unit": "positions",

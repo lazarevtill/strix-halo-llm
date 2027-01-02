@@ -1,0 +1,19 @@
+            // Keep the raw similarity threshold. Only compare checkpoints among eligible slots.
+            if (f_sim_cur > slot_prompt_similarity) {
+                int32_t reuse = 0;
+                if (by_checkpoint && lcp_len > 0) {
+                    const bool extends = lcp_len < task.tokens.size();
+                    reuse = extends && lcp_len == tokens.size() ? int32_t(lcp_len) :
+                            slot.prompt->get_reuse(int32_t(lcp_len), extends, 0, INT32_MAX).n_past;
+                }
+                if (reuse > best_reuse || (reuse == best_reuse && reuse > 0 && f_sim_cur > better_sim)) {
+                    best_reuse = reuse;
+                    better_sim = f_sim_cur;
+                    better = &slot;
+                }
+                if (f_sim_cur > f_sim_best) {
+                    raw_reuse = reuse;
+                    f_sim_best = f_sim_cur;
+                    ret = &slot;
+                }
+            }

@@ -1,0 +1,16 @@
+        static const bool ranked = [] {
+            const char * value = std::getenv("LLAMA_HALO_REUSE_IDLE");
+            return value && std::strcmp(value, "1") == 0;
+        }();
+        const bool by_checkpoint = ranked && prompt_cache == nullptr && donor_exact && task.id_slot == -1 &&
+                (task.type == SERVER_TASK_TYPE_COMPLETION || task.type == SERVER_TASK_TYPE_INFILL) &&
+                task.params.cache_prompt && task.params.n_cache_reuse == 0 &&
+                !task.is_stateless() && !task.is_parent() && !task.is_child() && task.n_tokens_shared == 0 &&
+                task.tokens.n_media() == 0 && lora.empty() &&
+                std::all_of(slots.begin(), slots.end(), [](const server_slot_info & s) {
+                    return !s.is_processing && s.is_text_only && s.prompt->lora.empty();
+                });
+        int32_t best_reuse = 0;
+        int32_t raw_reuse = 0;
+        const server_slot_info * better = nullptr;
+        float better_sim = 0;

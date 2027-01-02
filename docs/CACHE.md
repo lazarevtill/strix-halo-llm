@@ -200,6 +200,23 @@ Use one in-memory state per authorized workspace and reset it on any access chan
 
 The first edit can shorten a useful prefix. Repeated edits to the same few files are a better fit. [Compare both histories and the regressions](RESULTS.md#file-order-across-edits). Test cached tokens, response time and correctness on your own requests before adopting it.
 
+### Keep new files after the stable source
+
+If a worker keeps the same target and reads more references on each turn, start with the target. Pass the **entire current set** to `advance_snapshot` each time. It appends new names even if they sort before files already sent.
+
+```python
+from scripts.shared_context import advance_snapshot
+
+files = {"worker.py": "def run(): return 1"}
+state, first = advance_snapshot({}, files)
+state, second = advance_snapshot(state, {**files, "api.py": "VERSION = 3"})
+assert second.startswith(first)
+```
+
+Put the new question after the file block. To ask for an exact edit, quote the current line again beside the question if helpful. Include that extra text in the cost. Test retrieval separately by removing the quote.
+
+Why order matters here is visible in the [server's checkpoint rules](https://github.com/ggml-org/llama.cpp/blob/fa786e7e98e32a671afe3bdae7fefb98f21f2d8c/tools/server/server-context.cpp#L4872-L4956). On a path that needs a checkpoint to rewind, a large target repeated **after** a growing list can move the first change before both end checkpoints. An unchanged prefix can still require a long replay. Compare the restored position and new token count on the next turn. Check the edit itself too.
+
 ### Check what the server actually sees
 
 For a local llama.cpp server with the template endpoints enabled, send a synthetic chat body to `POST /apply-template`. Pass its `prompt` string to `POST /tokenize` as `content`, with `parse_special` true and `add_special` false. Compare the returned token IDs from the beginning and stop at the first difference. Keep all prompts and token IDs private.
@@ -217,6 +234,10 @@ For each completed request, record the formatted prompt length, newly evaluated 
 - **User impact** = compare first-token latency, longest stream pause and total completion time for warm, cold and interrupted turns. [Decode TPS](BENCHMARKS.md#calculate-tps) alone misses most of the cost of rereading a repository.
 
 A slot selected by longest common prefix (LCP) can still process the entire prompt. Check for `restored context checkpoint` or `forcing full prompt re-processing` before calling it a hit.
+
+If two idle slots match the same text, compare the checkpoints **in both slots** before blaming expiry. The winner can have only checkpoints after the split. A sibling can still hold one just before it. For a clean test, record the matched length, restored position, slot, new tokens and first-token delay. Then ask each worker to resume its own branch. [See the slot comparison and a two-turn loss](RESULTS.md#picking-an-idle-slot).
+
+For concurrent workers, record three intervals separately. All requests can be open while only one slot reads the shared input. For each worker record the send time, the first and last nonempty output event, the first and last tool-argument fragment and completion. For each interval, overlap across **all** workers is `max(0, earliest_end − latest_start)`. If a worker has fewer than two events, report the stream overlap as unknown. HTTP headers, heartbeats and empty role deltas do not count as output. Gateway buffering can bunch events together. Use server-side token timings to measure decode speed.
 
 ## Size the KV payload from the startup log
 

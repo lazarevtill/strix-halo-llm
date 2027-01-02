@@ -17,6 +17,14 @@ BENCH = SCRIPTS / "windows/halo-fair/experimental/bench"
 OUT = SCRIPTS.parent / "docs/assets/charts"
 
 
+def slot_rows():
+    """Mean positions still needed to finish a synthetic input of length 65,536."""
+    folder = BENCH / "scheduler/slots"
+    result = runpy.run_path(str(folder / "replay.py"))["verify"](folder / "on.csv", True)
+    return [[f"{slots} slots", round(initial / n), round((initial - saved) / n)]
+            for slots, n, _, _, _, saved, initial, _ in result]
+
+
 def checkpoint_rows():
     folder = BENCH / "scheduler/checkpoints"
     summary = runpy.run_path(str(folder / "replay.py"))["summarize"](folder / "branches.csv")
@@ -396,6 +404,8 @@ def charts():
         "rope-phase": dict(title="Error at position 1,048,000", unit="RMS %",
                            labels=["Rounding", "Next change"], rows=phase_rows()),
         "compiler": dict(title="First-use work in the test", unit="ms", labels=["Control", "Reuse"], rows=compile_ms),
+        "slot-selection": dict(title="Mean remaining input", unit="positions",
+                               labels=["Original", "Guarded"], rows=slot_rows()),
         "checkpoint-gaps": dict(title="Total gap on return", unit="positions",
                                 labels=["Original", "Spread"], rows=checkpoint_rows()),
         "helper-batches": dict(title="Rows before the helper can reply", unit="rows",

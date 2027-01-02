@@ -4,7 +4,7 @@ order: 16
 section: Reference
 title: "What the experiments established"
 description: "Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay."
-keywords: "align_edits snapshot ordering Vulkan RoPE phase error range reduction logarithmic frequency step FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
+keywords: "idle slot selection restorable checkpoint LLAMA_HALO_REUSE_IDLE align_edits snapshot ordering Vulkan RoPE phase error range reduction logarithmic frequency step FUSION_EXACT_NORM_MUL_ROPE fma rounding generated shader Pi planPiJobs Node.js Python process planning overhead GGML_VK_INDEXER_SPANS Vulkan tile reuse small key tables crossover CPU pool ends position copy split_four four snapshots pairings advance_snapshot file ordering repeated edits repository history GGML_VK_GATHER_HEADS four heads FMA rounding GGML_VK_GROW_SUBMIT GGML_VK_CURRENT_SUBMIT Vulkan command buffers graph replay GGML_VK_TOPK_REGISTER register packing top-512 AMD RDNA3 Vulkan pooled decode POOLED_DECODE concurrent short long shared cache cells masked top-k selection GGML_VK_TOPK_MASKED prefill prompt batch size GGML_VK_INDEXER_PREFILL graph fusion Q5_1 workgroup size LIGHTNING_INDEXER INDEXER_GATHER repeated rows shared storage physical ID reuse backing rows charts align_pair edited headers shared prefix grouped file prefixes agent snapshots shader compiler Halo Fair Vulkan kernel comparison benchmark MUL_MAT_ID latency TTFT results findings experiments history decisions measured validation checks speed accuracy long context recall quantization reference fidelity task success KLD experimental prefix sharing donor slot deadlock Q5_1 direct gather FLASH_ATTN_EXT ggml_internal_top_k_rows paired rows"
 ---
 
 # What the experiments established
@@ -185,6 +185,28 @@ A reviewer reads a long side branch. When the parent resumes, the server needs a
 The CPU test supplies 576 synthetic histories per limit to the extracted C++ retention loop. Forward spaces older entries from the previous checkpoint kept. Spread keeps the latest existing entry when possible and removes the older entry that costs the least over uniformly distributed return points. The chart sums positions across cases. Timing, state compatibility and actual GPU reuse require separate checks.
 
 A separate refresh test exposed an avoidable eviction. A full list can drop its oldest entry before noticing the new checkpoint replaces one already there. [Replay the cases and check the small refresh patch](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/checkpoints). It left all 1,728 branch results unchanged and preserved unrelated entries during repeated refreshes.
+
+## Picking an idle slot
+
+Two idle slots match the first 45,056 positions of a request. One has only checkpoints **after** the split. The other can restore position 44,032. If the first slot wins the tie, a request that seemed warm may start at zero.
+
+**Check the next turn too.** In a different example, moving to another slot saves 256 positions now. The next request needs the branch that move overwrote. It has to repeat 5,120 positions, for a net loss of 4,864.
+
+The trial compares checkpoints when every slot is idle. It switches if the usual choice would start at zero, or if the extra work saved exceeds the suffix the move would replace. This rule protects the branch in the second example. It cannot predict which worker will return.
+
+![Mean positions left in a 65,536-position input fell from 38,434 to 35,252 with two slots and from 31,188 to 24,645 with four.](assets/charts/slot-selection.svg)
+
+| Idle slots | Changed choice helped | Of those, tied on prefix length | Largest saving | Mean left if only this turn mattered |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 14 of 100 | 2 | 48,896 | 33,069 |
+| 3 | 194 of 1,000 | 17 | 48,896 | 25,513 |
+| 4 | 2,154 of 10,000 | 108 | 48,896 | 20,419 |
+
+All amounts are input positions. The CPU replay gives each slot ten synthetic states and weighs every ordered combination equally. The chart compares the original selector with the guarded trial. The last column shows the lower bound on remaining work for this turn among eligible slots. Real workloads have different frequencies, checkpoint costs and memory pressure.
+
+**Would another checkpoint help?** An extra save helped 864 of 6,966 immediate returns in a separate replay. It can evict an older checkpoint. One follow-up request then had to repeat 32,768 positions.
+
+[Run both CPU replays](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/slots). The selection change is off by default in the generated source. The extra checkpoint stays in the test. Measure time to first output and the next request to each branch before enabling a change.
 
 ## Staggered coding requests
 

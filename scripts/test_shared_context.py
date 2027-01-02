@@ -24,6 +24,18 @@ class SnapshotTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 advance_snapshot(first, bad)
 
+    def test_new_references_follow_the_existing_snapshot(self):
+        target = {"worker.py": "def run():\n    return 1\n"}
+        state, first = advance_snapshot({}, target)
+        state, second = advance_snapshot(state, {**target, "a.py": "é\n"})
+        state, third = advance_snapshot(state, {**state, "0.py": "extra"})
+        self.assertTrue(second.startswith(first) and third.startswith(second))
+        self.assertEqual(list(state), ["worker.py", "a.py", "0.py"])
+        self.assertEqual(dict(map(json.loads, third.split("\n")[:-1])), state)
+        _, fourth = advance_snapshot(state, {**state, "worker.py": "return 2"})
+        self.assertFalse(fourth.startswith(first))
+        self.assertNotIn("return 1", fourth)
+
     def test_advance_favors_a_repeated_edit_but_can_lose_first(self):
         from os.path import commonprefix
 

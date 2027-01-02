@@ -1,0 +1,176 @@
+#include <algorithm>
+#include <cassert>
+#include <cinttypes>
+#include <cstdio>
+#include <iterator>
+#include <list>
+#include <memory>
+#include <vector>
+#ifdef NDEBUG
+#error Assertions must be enabled.
+#endif
+#define SLT_TRC(...) ((void)0)
+#define SLT_WRN(...) ((void)cur)
+struct state { int64_t n_tokens; int id_task; };
+struct request {
+    int id, length;
+    int n_tokens() const { return length; }
+};
+struct prompt_t {
+    int n = 0;
+    std::list<std::shared_ptr<state>> checkpoints;
+    int n_tokens() const { return n; }
+};
+struct server_slot { request *task; prompt_t prompt; };
+struct limits { int n_ctx_checkpoints; int checkpoint_min_step; };
+struct messages {
+    std::vector<int> points;
+    bool is_user_start(int n) const {
+        return std::binary_search(points.begin(), points.end(), n);
+    }
+};
+struct outcome {
+    std::vector<int> saved;
+    int batches = 0;
+    int hit(int prefix) const {
+        auto it=std::upper_bound(saved.begin(), saved.end(), prefix);
+        return it == saved.begin() ? 0 : *std::prev(it);
+    }
+};
+struct engine {
+    limits params_base;
+    void save(server_slot & slot, int64_t n_tokens_cur) {
+@PRUNE@
+        auto & p=slot.prompt;
+        const auto n=p.n_tokens()-n_tokens_cur;
+        assert(n>0 && p.checkpoints.size()<size_t(params_base.n_ctx_checkpoints));
+        assert(p.checkpoints.empty() || p.checkpoints.back()->n_tokens<n);
+        p.checkpoints.push_back(std::make_shared<state>(state{n,id_task}));
+    }
+    template<int n_ubatch>
+    outcome run(int total, int n_batch, const messages & spans, bool extra, bool permit=true) {
+        request task{1,total};
+        server_slot slot{&task,{}};
+        outcome out;
+        const int last_user_pos=spans.points.back();
+        const bool has_mtmd=false;
+        while(slot.prompt.n_tokens()<total){
+            bool do_checkpoint=permit && params_base.n_ctx_checkpoints>0;
+            const int n_tokens_start=slot.prompt.n_tokens();
+            const int pos_min=n_tokens_start>0 ? 0 : -1;
+            for(int i=0;i<n_batch && slot.prompt.n_tokens()<total;++i){
+                ++slot.prompt.n;
+@BREAK@
+            }
+            ++out.batches;
+@EARLY@
+            if(slot.prompt.n_tokens()!=total){
+                if(extra) {
+                        // Save one more rollback point without splitting a batch.
+                        // Leave room for the two normal end checkpoints.
+                        const int64_t cut = int64_t(slot.task->n_tokens()) - params_base.checkpoint_min_step - n_batch;
+                        const bool save_tail = do_checkpoint &&
+                            params_base.n_ctx_checkpoints >= 4 &&
+                            params_base.checkpoint_min_step >= n_batch &&
+                            slot.prompt.checkpoints.size() + 3 <= size_t(params_base.n_ctx_checkpoints) &&
+                            n_tokens_start > last_user_pos &&
+                            n_tokens_start <= cut && slot.prompt.n_tokens() > cut;
+                        if (!is_user_start && !near_prompt_end && !save_tail) {
+                            do_checkpoint = false;
+                        }
+                } else {
+@OLD@
+                }
+            }
+@VALID@
+            if(do_checkpoint)save(slot,slot.prompt.n_tokens()-n_tokens_start);
+        }
+        for(const auto & cur:slot.prompt.checkpoints)out.saved.push_back(int(cur->n_tokens));
+        return out;
+    }
+};
+
+template<int ub>
+void grid(int batch) {
+    for(int total : {4096,16384,32768,131072,524288,1000000}) {
+        for(int cap : {3,4,8})for(int step : {4096,8192,16384})for(int layout : {0,1,2}) {
+            messages m{{128}};
+            if(layout>=1)m.points.push_back(total/2);
+            if(layout>=2)m.points.push_back(total*3/4);
+            engine e{{cap,step}};
+            auto stock=e.run<ub>(total,batch,m,false);
+            auto tail=e.run<ub>(total,batch,m,true);
+            assert(stock.batches==tail.batches);
+            assert(tail.saved.size()<=stock.saved.size()+1);
+            assert(std::includes(tail.saved.begin(),tail.saved.end(),stock.saved.begin(),stock.saved.end()));
+            if(cap==3 || int(stock.saved.size())==cap)assert(stock.saved==tail.saved);
+            for(int delta : {32,128,132,133,256,260,261,512,516,517,1024,4096,8192,16384,32768,65536}) {
+                if(total<=delta+128)continue;
+                int prefix=total-delta;
+                auto a=stock.hit(prefix),b=tail.hit(prefix);
+                assert(0<=a && a<=b && b<=prefix);
+                std::printf("%d,%d,%d,%d,%d,%d,%d,%zu,%zu,%d,%d,%d\n",total,batch,ub,cap,step,layout,delta,
+                    stock.saved.size(),tail.saved.size(),stock.batches,a,b);
+            }
+        }
+    }
+}
+static void controls() {
+    messages begins{{128}};
+    engine e{{4,8192}};
+    auto a=e.run<256>(65536,1024,begins,false);
+    assert(a.saved==std::vector<int>({128,65276,65532}));
+    assert(a.hit(65276)==65276 && a.hit(65275)==128);
+    auto b=e.run<256>(65536,1024,begins,true);
+    assert(b.saved==std::vector<int>({128,55424,65276,65532}));
+    assert(e.run<256>(65536,1024,begins,true,false).saved.empty());
+    for(int n : {0,1,2,3}) {
+        engine f{{n,8192}};
+        assert(f.run<256>(65536,1024,begins,true).saved==f.run<256>(65536,1024,begins,false).saved);
+    }
+    for(int n : {0,128,512}) {
+        engine f{{4,n}};
+        assert(f.run<256>(65536,1024,begins,true).saved==f.run<256>(65536,1024,begins,false).saved);
+    }
+}
+
+static outcome next_turn(engine & e, const outcome & first) {
+    request next{2,89260};
+    server_slot slot{&next,{}};
+    for(int pos:first.saved) {
+        slot.prompt.checkpoints.push_back(std::make_shared<state>(state{pos,1}));
+    }
+    for(int pos:{65580,89000,89256}) {
+        slot.prompt.n=pos+(pos==65580 ? 1024 : pos==89000 ? 256 : 4);
+        e.save(slot,slot.prompt.n-pos);
+    }
+    outcome out;
+    for(const auto & cur:slot.prompt.checkpoints) out.saved.push_back(int(cur->n_tokens));
+    return out;
+}
+
+static void history() {
+    engine e{{4,8192}};
+    messages m{{32768}};
+    auto a=e.run<256>(65536,1024,m,false);
+    auto b=e.run<256>(65536,1024,m,true);
+    assert(a.saved==std::vector<int>({32768,65276,65532}));
+    assert(b.saved==std::vector<int>({32768,56320,65276,65532}));
+    assert(a.hit(64000)==32768 && b.hit(64000)==56320);
+    auto c=next_turn(e,a);
+    auto d=next_turn(e,b);
+    assert(c.saved==std::vector<int>({32768,65580,89000,89256}));
+    assert(d.saved==std::vector<int>({56320,65580,89000,89256}));
+    assert(c.hit(40000)==32768 && d.hit(40000)==0);
+    b.saved.erase(b.saved.begin()+1);
+    assert(next_turn(e,b).saved==c.saved);
+}
+
+int main(){
+    controls();
+    history();
+    std::puts("length,batch,ubatch,cap,step,layout,tail,old_count,new_count,batches,stock,trial");
+    grid<128>(512);
+    grid<256>(1024);
+    grid<512>(2048);
+}
