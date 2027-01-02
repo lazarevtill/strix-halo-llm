@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="337" viewBox="0 0 400 337" role="img" aria-labelledby="t d">
+  <title id="t">Two setups, one field guide</title>
+  <desc id="d">Windows has the current Vulkan package. Linux has a draft launcher. The planned design keeps installation and monitoring specific to each platform and shares client, cache and measurement methods.</desc>
+  <rect width="400" height="337" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">Two setups, one field guide</text>
+    <text x="20" y="72" fill="#5b5b63">Platform guides</text>
+    <path d="M20 86h171v115H20z" fill="#232327"/>
+    <rect x="209" y="86" width="171" height="115" fill="#fff" stroke="#232327" stroke-width="2" stroke-dasharray="6 4"/>
+    <g text-anchor="middle">
+      <g font-size="19" font-weight="600"><text x="105.5" y="119" fill="#fff">Windows</text><text x="294.5" y="119">Linux</text></g>
+      <text x="105.5" y="151" fill="#fff">Vulkan package</text>
+      <text x="105.5" y="177" fill="#fff">ADLX + memory</text>
+      <text x="294.5" y="151">Draft launcher</text>
+      <text x="294.5" y="177">Validation due</text>
+      <path d="M105.5 201v22h189v-22M200 223v21" stroke="#232327" stroke-width="2" fill="none"/>
+      <circle cx="200" cy="223" r="6" fill="#d9132a"/>
+      <text x="200" y="266" font-weight="600">Shared methods</text>
+      <text x="200" y="292">API, agents, cache and timing</text>
+      <text x="200" y="318">Results labeled by OS and backend</text>
+    </g>
+  </g>
+</svg>

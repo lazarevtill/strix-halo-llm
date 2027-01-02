@@ -1,4 +1,742 @@
 {
+  "attention-short": {
+    "title": "Small attention graphs",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Mask check"
+    ],
+    "rows": [
+      [
+        "1Q · 251 visible · AB",
+        62.18,
+        73.99
+      ],
+      [
+        "1Q · 251 visible · BA",
+        58.75,
+        84.35
+      ],
+      [
+        "2Q · 251 visible · AB",
+        69.23,
+        83.05
+      ],
+      [
+        "2Q · 251 visible · BA",
+        72.39,
+        98.69
+      ],
+      [
+        "4Q · 251 visible · AB",
+        71.98,
+        80.31
+      ],
+      [
+        "4Q · 251 visible · BA",
+        68.62,
+        187.86
+      ],
+      [
+        "4Q · 256 visible · AB",
+        79.59,
+        78.38
+      ],
+      [
+        "4Q · 256 visible · BA",
+        70.7,
+        147.74
+      ]
+    ],
+    "url": "/CONTROLS.html#when-masking-costs-more",
+    "direction": "lower",
+    "topic": "Checking numerical changes",
+    "note": "Even the fully visible control changed direction between orders."
+  },
+  "attention-causal": {
+    "title": "Causal attention at 64 queries",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Mask check"
+    ],
+    "rows": [
+      [
+        "256 KV · D128 · AB",
+        85.88,
+        141.35
+      ],
+      [
+        "256 KV · D128 · BA",
+        152.18,
+        132.16
+      ],
+      [
+        "256 KV · D256 · AB",
+        125.26,
+        324.02
+      ],
+      [
+        "256 KV · D256 · BA",
+        211.02,
+        279.27
+      ],
+      [
+        "2,048 KV · D128 · AB",
+        151.04,
+        209.02
+      ],
+      [
+        "2,048 KV · D128 · BA",
+        205.12,
+        213.44
+      ],
+      [
+        "2,048 KV · D256 · AB",
+        250.07,
+        591.04
+      ],
+      [
+        "2,048 KV · D256 · BA",
+        278.14,
+        600.28
+      ]
+    ],
+    "url": "/CONTROLS.html#when-masking-costs-more",
+    "direction": "lower",
+    "topic": "Checking numerical changes",
+    "note": "The largest causal layout took over twice as long in both orders."
+  },
+  "grid-first": {
+    "title": "One expert grid, first pass",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 1 · AB",
+        68.51,
+        69.81
+      ],
+      [
+        "Width 1 · BA",
+        68.83,
+        108.1
+      ],
+      [
+        "Width 2 · AB",
+        83.86,
+        101.62
+      ],
+      [
+        "Width 2 · BA",
+        86.64,
+        92.12
+      ],
+      [
+        "Width 4 · AB",
+        119.2,
+        172.43
+      ],
+      [
+        "Width 4 · BA",
+        117.37,
+        113.28
+      ],
+      [
+        "Width 8 · AB",
+        225.15,
+        416.58
+      ],
+      [
+        "Width 8 · BA",
+        231.35,
+        214.43
+      ]
+    ],
+    "url": "/CONTROLS.html#why-repeating-a-grid-matters",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "Run order reversed the result at widths four and eight."
+  },
+  "grid-repeat": {
+    "title": "One expert grid, repeat",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 1 · AB",
+        70.62,
+        71.19
+      ],
+      [
+        "Width 1 · BA",
+        67.39,
+        69.53
+      ],
+      [
+        "Width 2 · AB",
+        90.32,
+        87.33
+      ],
+      [
+        "Width 2 · BA",
+        106.41,
+        86.34
+      ],
+      [
+        "Width 4 · AB",
+        131.57,
+        115.44
+      ],
+      [
+        "Width 4 · BA",
+        161.67,
+        110.46
+      ],
+      [
+        "Width 8 · AB",
+        249.39,
+        224.43
+      ],
+      [
+        "Width 8 · BA",
+        270.23,
+        226.09
+      ]
+    ],
+    "url": "/CONTROLS.html#why-repeating-a-grid-matters",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "A second pass favored one grid at widths two through eight."
+  },
+  "grid-shared": {
+    "title": "One grid, shared inputs",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 1 · AB",
+        69.38,
+        59.44
+      ],
+      [
+        "Width 1 · BA",
+        79.17,
+        69.31
+      ],
+      [
+        "Width 2 · AB",
+        79.25,
+        83.49
+      ],
+      [
+        "Width 2 · BA",
+        85.75,
+        81.37
+      ],
+      [
+        "Width 4 · AB",
+        95.46,
+        132.18
+      ],
+      [
+        "Width 4 · BA",
+        119.87,
+        94.27
+      ],
+      [
+        "Width 8 · AB",
+        201.17,
+        258.35
+      ],
+      [
+        "Width 8 · BA",
+        228.49,
+        206.8
+      ]
+    ],
+    "url": "/CONTROLS.html#why-repeating-a-grid-matters",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "Shared activations gave a different result in each order above width one."
+  },
+  "direct-input": {
+    "title": "Direct float inputs",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Direct"
+    ],
+    "rows": [
+      [
+        "Width 1 · AB",
+        71.68,
+        71.53
+      ],
+      [
+        "Width 1 · BA",
+        67.39,
+        70.59
+      ],
+      [
+        "Width 2 · AB",
+        89.96,
+        85.61
+      ],
+      [
+        "Width 2 · BA",
+        88.03,
+        88.32
+      ],
+      [
+        "Width 4 · AB",
+        117.62,
+        183.35
+      ],
+      [
+        "Width 4 · BA",
+        118.39,
+        118.18
+      ],
+      [
+        "Width 8 · AB",
+        226.35,
+        256.1
+      ],
+      [
+        "Width 8 · BA",
+        232.44,
+        245.93
+      ]
+    ],
+    "url": "/CONTROLS.html#why-repeating-a-grid-matters",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "Direct floating-point inputs cost more at width eight in both orders."
+  },
+  "residual-mix": {
+    "title": "Four-way residual mix",
+    "unit": "µs",
+    "labels": [
+      "Original",
+      "Fused"
+    ],
+    "rows": [
+      [
+        "Width 1 · AB",
+        57.88,
+        47.56
+      ],
+      [
+        "Width 1 · BA",
+        59.31,
+        43.28
+      ],
+      [
+        "Width 2 · AB",
+        63.62,
+        53.11
+      ],
+      [
+        "Width 2 · BA",
+        62.94,
+        48.31
+      ],
+      [
+        "Width 4 · AB",
+        70.63,
+        57.34
+      ],
+      [
+        "Width 4 · BA",
+        67.41,
+        63.51
+      ],
+      [
+        "Width 8 · AB",
+        83.88,
+        123.34
+      ],
+      [
+        "Width 8 · BA",
+        82.56,
+        81.01
+      ]
+    ],
+    "url": "/CONTROLS.html#a-shorter-graph-for-small-batches",
+    "direction": "lower",
+    "topic": "Choosing a build",
+    "note": "The fused graph helped at widths one through four. At eight, the order mattered."
+  },
+  "paired-short": {
+    "title": "Paired short grids",
+    "unit": "% of A",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 1",
+        100,
+        98.0062
+      ],
+      [
+        "Width 2",
+        100,
+        98.7268
+      ],
+      [
+        "Width 4",
+        100,
+        101.0874
+      ],
+      [
+        "Width 8",
+        100,
+        97.8524
+      ]
+    ],
+    "url": "/CONTROLS.html#compare-adjacent-runs",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "Small changes were similar to variation on the unchanged path."
+  },
+  "paired-shared": {
+    "title": "Paired shared inputs",
+    "unit": "% of A",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 1",
+        100,
+        96.8594
+      ],
+      [
+        "Width 2",
+        100,
+        97.0772
+      ],
+      [
+        "Width 4",
+        100,
+        99.0149
+      ],
+      [
+        "Width 8",
+        100,
+        104.6252
+      ]
+    ],
+    "url": "/CONTROLS.html#compare-adjacent-runs",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "The shared-input route took longer at width eight."
+  },
+  "paired-long": {
+    "title": "Paired wide grids",
+    "unit": "% of A",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 9",
+        100,
+        98.1442
+      ],
+      [
+        "Width 16",
+        100,
+        97.7237
+      ],
+      [
+        "Width 32",
+        100,
+        99.1912
+      ],
+      [
+        "Width 64",
+        100,
+        97.6006
+      ]
+    ],
+    "url": "/CONTROLS.html#compare-adjacent-runs",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "The grouped route won 15 of 16 pairs at width 64."
+  },
+  "paired-hot": {
+    "title": "Paired repeated experts",
+    "unit": "% of A",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Width 9",
+        100,
+        103.1439
+      ],
+      [
+        "Width 16",
+        100,
+        97.9509
+      ],
+      [
+        "Width 32",
+        100,
+        101.0735
+      ],
+      [
+        "Width 64",
+        100,
+        98.7218
+      ]
+    ],
+    "url": "/CONTROLS.html#compare-adjacent-runs",
+    "direction": "lower",
+    "topic": "Grouping expert launches",
+    "note": "Repeated expert IDs produced a mix of small gains and losses."
+  },
+  "clone-dense": {
+    "title": "Copy a dense index",
+    "unit": "ms",
+    "labels": [
+      "Scan",
+      "Clone"
+    ],
+    "rows": [
+      [
+        "8,192 positions",
+        1.356,
+        0.6118
+      ],
+      [
+        "32,768 positions",
+        4.54905,
+        5.99545
+      ],
+      [
+        "131,072 positions",
+        14.805,
+        22.57825
+      ],
+      [
+        "524,288 positions",
+        39.15155,
+        46.4565
+      ],
+      [
+        "1,000,000 positions",
+        71.00045,
+        87.484
+      ]
+    ],
+    "url": "/CONTROLS.html#copying-a-cache-index",
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "An index copy lost at every size above the smallest dense case."
+  },
+  "release-dense": {
+    "title": "Release dense entries",
+    "unit": "ms",
+    "labels": [
+      "After scan",
+      "After clone"
+    ],
+    "rows": [
+      [
+        "8,192 positions",
+        0.5739,
+        0.5581
+      ],
+      [
+        "32,768 positions",
+        3.5496,
+        3.54355
+      ],
+      [
+        "131,072 positions",
+        15.93765,
+        15.6021
+      ],
+      [
+        "524,288 positions",
+        41.54205,
+        37.4857
+      ],
+      [
+        "1,000,000 positions",
+        74.26855,
+        72.0081
+      ]
+    ],
+    "url": "/CONTROLS.html#releasing-the-copied-index",
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "Both sides ran the same cleanup after different copies."
+  },
+  "clone-scatter": {
+    "title": "Copy scattered entries",
+    "unit": "ms",
+    "labels": [
+      "Scan",
+      "Clone"
+    ],
+    "rows": [
+      [
+        "8,192 positions",
+        1.15165,
+        0.31625
+      ],
+      [
+        "32,768 positions",
+        4.28105,
+        4.15205
+      ],
+      [
+        "131,072 positions",
+        15.93555,
+        16.63455
+      ],
+      [
+        "524,288 positions",
+        55.2634,
+        47.75255
+      ],
+      [
+        "1,000,000 positions",
+        159.84585,
+        119.0834
+      ]
+    ],
+    "url": "/CONTROLS.html#copying-a-cache-index",
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "The largest scattered index favored copying. The middle case depended on how pairs were summarized."
+  },
+  "release-scatter": {
+    "title": "Release scattered entries",
+    "unit": "ms",
+    "labels": [
+      "After scan",
+      "After clone"
+    ],
+    "rows": [
+      [
+        "8,192 positions",
+        0.3713,
+        0.3654
+      ],
+      [
+        "32,768 positions",
+        2.56965,
+        2.22315
+      ],
+      [
+        "131,072 positions",
+        14.85765,
+        9.84865
+      ],
+      [
+        "524,288 positions",
+        72.07315,
+        39.2756
+      ],
+      [
+        "1,000,000 positions",
+        199.97625,
+        103.8781
+      ]
+    ],
+    "url": "/CONTROLS.html#releasing-the-copied-index",
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "The prior copy changed how much time the same cleanup took."
+  },
+  "hidden-values": {
+    "title": "Masked output changes",
+    "unit": "cases",
+    "labels": [
+      "Original",
+      "Grouped"
+    ],
+    "rows": [
+      [
+        "Negative zero",
+        131,
+        0
+      ],
+      [
+        "Minus one half",
+        131,
+        0
+      ],
+      [
+        "Plus one half",
+        0,
+        0
+      ]
+    ],
+    "url": "/CONTROLS.html#what-a-hidden-value-can-change",
+    "direction": "lower",
+    "topic": "Checking numerical changes",
+    "note": "A hidden value changed some original outputs. Grouping removed the effect in this fixture."
+  },
+  "expert-rows": {
+    "title": "Rows per expert",
+    "unit": "µs",
+    "labels": [
+      "Disabled",
+      "Automatic"
+    ],
+    "rows": [
+      [
+        "4 rows",
+        1368.49,
+        777.88
+      ],
+      [
+        "8 rows",
+        1383.87,
+        809.47
+      ],
+      [
+        "16 rows",
+        1447.03,
+        968.77
+      ],
+      [
+        "64 rows",
+        2726.04,
+        2408.28
+      ],
+      [
+        "256 · fallback",
+        11647.69,
+        10563.81
+      ]
+    ],
+    "url": "/RESULTS.html#windows-vulkan-measurements",
+    "direction": "lower",
+    "topic": "Choosing a build",
+    "note": "Automatic dispatch helped most at 4 to 16 rows per expert. Both settings use the same fallback at 256."
+  },
   "pi-planning": {
     "title": "Pi snapshot planning",
     "unit": "ms",
@@ -34,7 +772,9 @@
       ]
     ],
     "url": "/RESULTS.html#time-spent-planning-pi-jobs",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "Planning the same file groups took less CPU time in the client."
   },
   "pooled-long": {
     "title": "One million cache cells",
@@ -81,7 +821,9 @@
       ]
     ],
     "url": "/RESULTS.html#one-long-history-alongside-short-requests",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Keeping other requests moving",
+    "note": "A short request can still face the cost of scanning a long neighbor."
   },
   "pooled-short": {
     "title": "About 33K cache cells",
@@ -113,7 +855,9 @@
       ]
     ],
     "url": "/RESULTS.html#one-long-history-alongside-short-requests",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Keeping other requests moving",
+    "note": "Gathering selected rows saved time at all four short layouts."
   },
   "register-pack": {
     "title": "Per-lane top-512 selection",
@@ -165,7 +909,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-faster-selection-changes-the-whole-graph",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "The isolated selector gained more than the whole graph."
   },
   "masked-selection": {
     "title": "Select 512 of 262,144 scores",
@@ -207,7 +953,9 @@
       ]
     ],
     "url": "/RESULTS.html#selecting-scores-with-independent-histories",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "A visibility check helped separate spans and added cost to dense rows."
   },
   "spans": {
     "title": "Reusing a Vulkan key tile",
@@ -239,7 +987,9 @@
       ]
     ],
     "url": "/RESULTS.html#reuse-a-tile-across-32-queries",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Reusing a tile saved work in each 256-query graph."
   },
   "span-range": {
     "title": "Smaller key tables",
@@ -291,7 +1041,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-smaller-key-tables-lose",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Very small tables lost. Both orders favored four spans at 4,096 keys."
   },
   "prefill-32768": {
     "title": "Prompt scoring at 32,768 keys",
@@ -328,7 +1080,9 @@
       ]
     ],
     "url": "/RESULTS.html#prompt-scoring-at-larger-batch-sizes",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "An eight-query tile helped smaller batches but lost at 256 queries."
   },
   "prefill-262144": {
     "title": "Prompt scoring at 262,144 keys",
@@ -365,7 +1119,9 @@
       ]
     ],
     "url": "/RESULTS.html#prompt-scoring-at-larger-batch-sizes",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "The benefit shrank as query count increased."
   },
   "pool-end": {
     "title": "CPU input fill at limit 80",
@@ -407,7 +1163,9 @@
       ]
     ],
     "url": "/RESULTS.html#skip-a-copy-of-pool-positions",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "Reading positions in place avoided a copy across full histories."
   },
   "pool-integration": {
     "title": "CPU stages at four full histories",
@@ -439,7 +1197,9 @@
       ]
     ],
     "url": "/RESULTS.html#four-histories-through-the-cache",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "The integrated four-history path saved time in both orders."
   },
   "host-bookkeeping": {
     "title": "CPU work per cache step",
@@ -466,7 +1226,9 @@
       ]
     ],
     "url": "/RESULTS.html#cpu-work-per-cache-step",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "Compact tracking reduced the CPU time for each cache step."
   },
   "inline-marks": {
     "title": "CPU time by batch and state",
@@ -508,7 +1270,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-16-inline-marks-run-out",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Managing the cache on the CPU",
+    "note": "More inline space helped fresh prefill. Fresh decode stayed level."
   },
   "tile-crossover": {
     "title": "Two queries on expanded keys",
@@ -555,7 +1319,9 @@
       ]
     ],
     "url": "/RESULTS.html#where-the-result-changes",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Two positions per tile won through 65,536 keys and lost at 81,920."
   },
   "direct-gather": {
     "title": "Gather and score two queries",
@@ -592,7 +1358,9 @@
       ]
     ],
     "url": "/RESULTS.html#gather-and-score-in-one-pass",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Combining gather and scoring helped more as the key table grew."
   },
   "short-indexer": {
     "title": "Scoring two queries",
@@ -624,7 +1392,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-a-smaller-tile-loses",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "A smaller tile helped short key tables and lost at larger sizes."
   },
   "row-selection": {
     "title": "List and mask for 16 queries",
@@ -651,7 +1421,9 @@
       ]
     ],
     "url": "/RESULTS.html#paired-row-selection",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Pairing rows removed most of the long scan for 16 queries."
   },
   "kv-reads": {
     "title": "Attention over 32,768 cells",
@@ -678,7 +1450,9 @@
       ]
     ],
     "url": "/RESULTS.html#direct-reads-from-the-kv-cache",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Reading and scoring fewer rows",
+    "note": "Reading the selected cache rows directly helped at all three slice counts."
   },
   "submit-pair": {
     "title": "Time for two graphs",
@@ -730,7 +1504,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-graph-width-changes",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Choosing a build",
+    "note": "Narrow graphs followed by wide ones finished sooner in both orders."
   },
   "submit-first": {
     "title": "First graph in the pair",
@@ -777,7 +1553,9 @@
       ]
     ],
     "url": "/RESULTS.html#check-the-first-graph-separately",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Choosing a build",
+    "note": "The first graph in a faster pair sometimes took longer."
   },
   "gather-two": {
     "title": "Two queries in one graph",
@@ -809,7 +1587,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-four-scoring-heads-benefit",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "Sharing a key across heads had no reliable win at two queries."
   },
   "gather-wide": {
     "title": "Three or four queries",
@@ -851,7 +1631,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-four-scoring-heads-benefit",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "All six wider layouts finished sooner with shared keys."
   },
   "gather-guarded": {
     "title": "Graph time by query count",
@@ -903,7 +1685,9 @@
       ]
     ],
     "url": "/RESULTS.html#keep-the-two-query-path-unchanged",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "Restricting the change kept the two-query route intact."
   },
   "gather-reuse": {
     "title": "Repeated rows in a graph",
@@ -945,7 +1729,9 @@
       ]
     ],
     "url": "/RESULTS.html#when-can-agents-share-a-score",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "Identical row IDs let related queries share scoring work."
   },
   "gather-full-table": {
     "title": "4,194,304 backing rows",
@@ -987,7 +1773,9 @@
       ]
     ],
     "url": "/RESULTS.html#sharing-rows-in-a-full-table",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "Separate histories paid for checking IDs without sharing enough work."
   },
   "rope-rounding": {
     "title": "Warm rotary graph time",
@@ -1029,7 +1817,9 @@
       ]
     ],
     "url": "/RESULTS.html#vulkan-rope-rounding",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Checking numerical changes",
+    "note": "Corrected rounding helped at 64 dimensions. Full-width timings changed direction."
   },
   "rank-once": {
     "title": "Time to expand selected rows",
@@ -1066,7 +1856,9 @@
       ]
     ],
     "url": "/RESULTS.html#rank-each-pick-once",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing reads across queries",
+    "note": "Computing each rank once saved time for four ungrouped cases."
   },
   "rope-phase": {
     "title": "Error at position 1,048,000",
@@ -1093,7 +1885,9 @@
       ]
     ],
     "url": "/RESULTS.html#rotary-error-at-large-positions",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Checking numerical changes",
+    "note": "Reducing large angles and retaining the remainder reduced rotation error."
   },
   "compiler": {
     "title": "First-use work in the test",
@@ -1115,7 +1909,9 @@
       ]
     ],
     "url": "/RESULTS.html#reuse-shader-compiler-output",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Choosing a build",
+    "note": "Reusing shader output cut compilation time. Driver pipeline creation changed little."
   },
   "slot-selection": {
     "title": "Mean remaining input",
@@ -1142,7 +1938,9 @@
       ]
     ],
     "url": "/RESULTS.html#picking-an-idle-slot",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Keeping other requests moving",
+    "note": "A restorable checkpoint can beat a longer match on another slot."
   },
   "checkpoint-gaps": {
     "title": "Total gap on return",
@@ -1169,7 +1967,9 @@
       ]
     ],
     "url": "/RESULTS.html#returning-from-a-side-branch",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Keeping other requests moving",
+    "note": "Spreading checkpoints reduced the total gap on return. Some branches still lost."
   },
   "helper-batches": {
     "title": "Rows before the helper can reply",
@@ -1201,7 +2001,9 @@
       ]
     ],
     "url": "/SCHEDULING.html#when-a-helper-gets-the-first-row-but-still-waits",
-    "direction": "tradeoff"
+    "direction": "tradeoff",
+    "topic": "Keeping other requests moving",
+    "note": "Letting a helper finish a small batch delays work on the large request."
   },
   "file-prefixes": {
     "title": "Distinct file prefixes",
@@ -1238,7 +2040,9 @@
       ]
     ],
     "url": "/RESULTS.html#four-workers-with-different-files",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "Grouping helped related snapshots. Four different inputs tied."
   },
   "edits-three": {
     "title": "Three edited snapshots",
@@ -1275,7 +2079,9 @@
       ]
     ],
     "url": "/RESULTS.html#ordering-edited-files-across-workers",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "Aligning similar file versions cut the most duplicate text in the Vulkan sources."
   },
   "edits-four": {
     "title": "Four edited snapshots",
@@ -1312,7 +2118,9 @@
       ]
     ],
     "url": "/RESULTS.html#ordering-edited-files-across-workers",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "All five code groups needed fewer distinct bytes after alignment."
   },
   "four-snapshots": {
     "title": "Four consecutive revisions",
@@ -1349,7 +2157,9 @@
       ]
     ],
     "url": "/RESULTS.html#pairing-four-consecutive-revisions",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "Pairing helped Vulkan sources most. Server code tied."
   },
   "snapshot-history": {
     "title": "Text after the first change",
@@ -1396,7 +2206,9 @@
       ]
     ],
     "url": "/RESULTS.html#file-order-across-edits",
-    "direction": "lower"
+    "direction": "lower",
+    "topic": "Sharing work across agents",
+    "note": "The same ordering helped one repository and slightly hurt another."
   },
   "edit-prefix": {
     "title": "Shared start after two edits",
@@ -1423,6 +2235,8 @@
       ]
     ],
     "url": "/RESULTS.html#two-versions-of-an-edited-file",
-    "direction": "higher"
+    "direction": "higher",
+    "topic": "Sharing work across agents",
+    "note": "Put the later edit first when identical text extends farther into that file."
   }
 }

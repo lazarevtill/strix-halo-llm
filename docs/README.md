@@ -11,6 +11,8 @@ For the Windows release candidate, start with [the build guide](BUILD.md#try-the
 
 Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and the [calculator](https://strix.lazarev.cloud/#planner) for context, tokens per second and reply time. In a checkout, use `git grep -in MTP -- 'docs/*.md'` or open the [agent map](llms.txt).
 
+[Visual index](EXPLAIN.md#visual-index) · [Windows and Linux plan](ROADMAP.md#windows-and-linux-site-plan) · [Chart data](assets/charts/data.csv)
+
 ## Start
 
 - [Start a Windows Vulkan server](INSTALL.md) — Download a Windows build, bind to loopback and verify a complete API request.
@@ -31,6 +33,7 @@ Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and
 
 ## Measure
 
+- [Browse the benchmark charts](CHARTS.md) — Find a graph by task, read its main result and follow the evidence behind each comparison.
 - [Benchmark concurrent inference](BENCHMARKS.md) — Measure completed work, first-token delay and simultaneous decode with fixed inputs.
 - [Measure Radeon activity with ADLX](GPU-MONITORING.md) — Build the read-only collector and align Windows memory samples with token timings.
 
@@ -42,6 +45,7 @@ Use the [searchable site](https://strix.lazarev.cloud/) for full-text search and
 
 ## Reference
 
+- [Check the controls behind a speed claim](CONTROLS.md) — See which effects survived a reversed run, which varied under load and which only changed numerical results.
 - [Download or build Halo Fair](BUILD.md) — Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing.
 - [How a request uses the server](EXPLAIN.md) — Trace one turn through tokenization, prefill, decoding and tool use.
 - [What the experiments established](RESULTS.md) — Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay.

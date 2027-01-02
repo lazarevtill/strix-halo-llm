@@ -83,6 +83,10 @@ The [llama.cpp stall report](https://github.com/ggml-org/llama.cpp/issues/29175)
 
 ## Calculate TPS
 
+![Illustrative timeline. A streams from 2 to 8 seconds and B from 4 to 6. Both stream for just 2 seconds.](assets/diagrams/overlap.svg)
+
+In this example the group takes **eight seconds**. Six seconds elapse between the first token and the last completion. Only two seconds contain output from both workers. Use all eight seconds for wall throughput.
+
 Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. The fields start blank. Enter one measured run for each combination of slot count and window size. The calculator runs in your browser and sends no requests to an inference server.
 
 1. Set **Active slots** to the number of concurrent requests. Add up the actual output tokens from all requests. Exclude prompt tokens.

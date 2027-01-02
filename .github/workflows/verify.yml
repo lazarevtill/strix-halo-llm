@@ -207,6 +207,10 @@ jobs:
           cl /nologo /std:c++17 /EHsc /O2 /W4 /WX /utf-8 tail.cpp || exit /b 1
           tail.exe > tail.csv || exit /b 1
           python -IB %SLOTS%\tail.py tail.csv || exit /b 1
+          python -IB %SLOTS%\waiting.py src waiting.cpp || exit /b 1
+          cl /nologo /std:c++17 /EHsc /O2 /W4 /WX /utf-8 waiting.cpp || exit /b 1
+          waiting.exe > waiting.log || exit /b 1
+          python -IB %SLOTS%\waiting.py waiting.log || exit /b 1
           cl /nologo /std:c++17 /EHsc /O2 /utf-8 policy.cpp || exit /b 1
           policy.exe || exit /b 1
           python -IB experimental\bench\scheduler\checkpoints\replay.py src rewind.cpp || exit /b 1

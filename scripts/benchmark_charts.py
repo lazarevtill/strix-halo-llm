@@ -3,6 +3,7 @@ import argparse
 import csv
 from decimal import Decimal
 from html import escape
+from io import StringIO
 import json
 from pathlib import Path
 import re
@@ -361,6 +362,7 @@ def charts():
     compact = [[f"{n} active slot" + ("s" if n > 1 else ""), *host[4194304, 1, n, 131073, 131073, 4]]
                for n in (1, 2, 4)]
     return {
+        **runpy.run_path(str(BENCH / "controls/verify.py"))["comparisons"](),
         "pi-planning": dict(title="Pi snapshot planning", unit="ms",
                             labels=["Python helper", "Node.js"], rows=planning_rows()),
         "pooled-long": dict(title="One million cache cells", unit="µs",
@@ -444,7 +446,7 @@ def svg(title, unit, labels, rows):
                   f'<text x="{x + 22}" y="55">{escape(label)}</text>']
     for i, (key, a, b) in enumerate(rows):
         y = 92 + 84 * i
-        change = (b / a - 1) * 100
+        change = (b / a - 1) * 100 if a else 0
         amount = "<0.1%" if abs(change) < 0.05 else f"{abs(change):.1f}%"
         delta = "Unchanged" if a == b else amount + (" less" if b < a else " more")
         parts += [f'<path d="M16 {y - 22}H432" stroke="#d9d9de"/>',
@@ -452,7 +454,7 @@ def svg(title, unit, labels, rows):
                   f'<text x="432" y="{y}" text-anchor="end">{escape(delta)}</text>']
         for j, val in enumerate((a, b)):
             top = y + 10 + j * 21
-            value = f"{val:,}" if unit in ("bytes", "rows", "positions") else f"{val:,.2f}"
+            value = f"{val:,}" if unit in ("bytes", "rows", "positions", "cases") else f"{val:,.2f}"
             parts += [f'<rect x="16" y="{top}" width="{300 * val / limit:.3f}" height="11" fill="{colors[j]}"/>',
                       f'<text x="432" y="{top + 11}" text-anchor="end">{value}</text>']
     return "\n".join(parts + ["</g>", "</svg>", ""])
@@ -465,7 +467,7 @@ if __name__ == "__main__":
     data = charts()
     assets = {key + ".svg": svg(**chart) for key, chart in data.items()}
     # The rendered guide check verifies the fragments against Jekyll's heading IDs.
-    for guide in ("RESULTS", "SCHEDULING"):
+    for guide in ("RESULTS", "SCHEDULING", "CONTROLS"):
         source = (OUT.parents[1] / (guide + ".md")).read_text(encoding="utf-8")
         section = ""
         for heading, key in re.findall(r"^#{2,3} (.+)$|\]\(assets/charts/([\w-]+)\.svg\)", source, re.M):
@@ -477,6 +479,36 @@ if __name__ == "__main__":
         if "url" not in chart:
             raise ValueError(f"Missing chart reference: {key}")
         chart["direction"] = {"edit-prefix": "higher", "helper-batches": "tradeoff"}.get(key, "lower")
+    catalog = (OUT.parents[1] / "CHARTS.md").read_text(encoding="utf-8")
+    topic = ""
+    for line in catalog.splitlines():
+        if line.startswith("## "):
+            topic = line[3:]
+        if not line.startswith("- ["):
+            continue
+        match = re.fullmatch(r"- \[(.+?)\]\(assets/charts/([\w-]+)\.svg\) · (.+) \[Finding\]\((.+?)\)", line)
+        if not match or not topic:
+            raise ValueError(f"Invalid chart link: {line}")
+        title, key, note, source = match.groups()
+        chart = data[key]
+        if ("topic" in chart or chart["title"] != title
+                or chart["url"] != "/" + source.replace(".md#", ".html#")):
+            raise ValueError(f"Duplicate or mismatched chart: {key}")
+        chart.update(topic=topic, note=note)
+    if any("topic" not in chart for chart in data.values()):
+        raise ValueError("Chart missing from CHARTS.md")
+    output = StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["chart", "title", "unit", "input", "control_label", "control",
+                     "candidate_label", "candidate", "change_pct", "direction", "finding"])
+    for key, chart in data.items():
+        for name, a, b in chart["rows"]:
+            if a < 0 or b < 0 or (not a and b):
+                raise ValueError(f"Invalid denominator for {key}")
+            change = round(100 * (b - a) / a, 6) if a else ""
+            writer.writerow([key, chart["title"], chart["unit"], name, chart["labels"][0], a,
+                             chart["labels"][1], b, change, chart.get("direction", ""), chart.get("url", "")])
+    assets["data.csv"] = output.getvalue()
     assets["data.json"] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if not args.check:
         OUT.mkdir(parents=True, exist_ok=True)

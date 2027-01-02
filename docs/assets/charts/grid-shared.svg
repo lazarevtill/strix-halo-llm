@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="754" viewBox="0 0 448 754" role="img" aria-labelledby="t d">
+<title id="t">One grid, shared inputs (µs)</title>
+<desc id="d">Original versus Grouped. Width 1 · AB 69.38 vs 59.44. Width 1 · BA 79.17 vs 69.31. Width 2 · AB 79.25 vs 83.49. Width 2 · BA 85.75 vs 81.37. Width 4 · AB 95.46 vs 132.18. Width 4 · BA 119.87 vs 94.27. Width 8 · AB 201.17 vs 258.35. Width 8 · BA 228.49 vs 206.8.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">One grid, shared inputs</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Grouped</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">Width 1 · AB</text>
+<text x="432" y="92" text-anchor="end">14.3% less</text>
+<rect x="16" y="102" width="80.565" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">69.38</text>
+<rect x="16" y="123" width="69.023" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">59.44</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">Width 1 · BA</text>
+<text x="432" y="176" text-anchor="end">12.5% less</text>
+<rect x="16" y="186" width="91.933" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">79.17</text>
+<rect x="16" y="207" width="80.484" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">69.31</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">Width 2 · AB</text>
+<text x="432" y="260" text-anchor="end">5.4% more</text>
+<rect x="16" y="270" width="92.026" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">79.25</text>
+<rect x="16" y="291" width="96.950" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">83.49</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">Width 2 · BA</text>
+<text x="432" y="344" text-anchor="end">5.1% less</text>
+<rect x="16" y="354" width="99.574" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">85.75</text>
+<rect x="16" y="375" width="94.488" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">81.37</text>
+<path d="M16 406H432" stroke="#d9d9de"/>
+<text x="16" y="428" font-weight="600">Width 4 · AB</text>
+<text x="432" y="428" text-anchor="end">38.5% more</text>
+<rect x="16" y="438" width="110.850" height="11" fill="#232327"/>
+<text x="432" y="449" text-anchor="end">95.46</text>
+<rect x="16" y="459" width="153.489" height="11" fill="#d9132a"/>
+<text x="432" y="470" text-anchor="end">132.18</text>
+<path d="M16 490H432" stroke="#d9d9de"/>
+<text x="16" y="512" font-weight="600">Width 4 · BA</text>
+<text x="432" y="512" text-anchor="end">21.4% less</text>
+<rect x="16" y="522" width="139.195" height="11" fill="#232327"/>
+<text x="432" y="533" text-anchor="end">119.87</text>
+<rect x="16" y="543" width="109.468" height="11" fill="#d9132a"/>
+<text x="432" y="554" text-anchor="end">94.27</text>
+<path d="M16 574H432" stroke="#d9d9de"/>
+<text x="16" y="596" font-weight="600">Width 8 · AB</text>
+<text x="432" y="596" text-anchor="end">28.4% more</text>
+<rect x="16" y="606" width="233.602" height="11" fill="#232327"/>
+<text x="432" y="617" text-anchor="end">201.17</text>
+<rect x="16" y="627" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="638" text-anchor="end">258.35</text>
+<path d="M16 658H432" stroke="#d9d9de"/>
+<text x="16" y="680" font-weight="600">Width 8 · BA</text>
+<text x="432" y="680" text-anchor="end">9.5% less</text>
+<rect x="16" y="690" width="265.326" height="11" fill="#232327"/>
+<text x="432" y="701" text-anchor="end">228.49</text>
+<rect x="16" y="711" width="240.139" height="11" fill="#d9132a"/>
+<text x="432" y="722" text-anchor="end">206.80</text>
+</g>
+</svg>

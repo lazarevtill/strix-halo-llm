@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="396" viewBox="0 0 400 396" role="img" aria-labelledby="t d">
+  <title id="t">One coding turn</title>
+  <desc id="d">The client sends the prompt. The server checks for a reusable prefix, processes the remainder and starts generating. A tool result goes back into the next request.</desc>
+  <rect width="400" height="396" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">One coding turn</text>
+    <path d="M36 76V330" stroke="#232327" stroke-width="2"/>
+    <path d="M344 331H374V76H358m8-7-8 7 8 7" fill="none" stroke="#c70f1e" stroke-width="2"/>
+    <g fill="#232327">
+      <circle cx="36" cy="76" r="7"/><circle cx="36" cy="140" r="7"/>
+      <circle cx="36" cy="204" r="7"/><circle cx="36" cy="268" r="7"/>
+    </g>
+    <circle cx="36" cy="332" r="8" fill="#d9132a"/>
+    <g x="62" font-weight="600">
+      <text x="62" y="82">Submit</text>
+      <text x="62" y="146">Match</text>
+      <text x="62" y="210">Prefill</text>
+      <text x="62" y="274">Decode</text>
+      <text x="62" y="338" fill="#c70f1e">Run a tool</text>
+    </g>
+    <g fill="#3a3a40">
+      <text x="62" y="105">Instructions, files and tools</text>
+      <text x="62" y="169">Find a prefix the slot can restore</text>
+      <text x="62" y="233">Process the remaining input</text>
+      <text x="62" y="297">Stream an answer or a tool call</text>
+      <text x="62" y="361">Send the result on the next turn</text>
+    </g>
+  </g>
+</svg>

@@ -13,7 +13,9 @@ The [Halo Fair build](BUILD.md#why-use-halo-fair) targets two different delays. 
 
 ## Read the benchmark charts
 
-Each chart uses one scale starting at zero. Shorter bars mean less time or fewer distinct bytes. The tables and [chart data](assets/charts/data.json) give the exact values. None of these charts predicts tokens per second.
+Find a comparison in the [visual index](CHARTS.md). Download the [CSV](assets/charts/data.csv) or [JSON](assets/charts/data.json) for exact values. The charts start at zero. Shorter bars mean less work, less time or fewer errors. A longer shared prefix is useful. Giving a helper fewer rows can delay the other request. None of these measurements predicts tokens per second.
+
+See [the control runs](CONTROLS.md) for reversed comparisons, mixed results and the masked output check.
 
 | What you want to improve | Measurement | What to check next |
 | --- | --- | --- |
@@ -190,6 +192,8 @@ A separate refresh test exposed an avoidable eviction. A full list can drop its 
 
 Two idle slots match the first 45,056 positions of a request. One has only checkpoints **after** the split. The other can restore position 44,032. If the first slot wins the tie, a request that seemed warm may start at zero.
 
+![Only slot B has a checkpoint before the split at 45,056. Restoring at 44,032 leaves 21,504 positions to process.](assets/diagrams/restore.svg)
+
 **Check the next turn too.** In a different example, moving to another slot saves 256 positions now. The next request needs the branch that move overwrote. It has to repeat 5,120 positions, for a net loss of 4,864.
 
 The trial compares checkpoints when every slot is idle. It switches if the usual choice would start at zero, or if the extra work saved exceeds the suffix the move would replace. This rule protects the branch in the second example. It cannot predict which worker will return.
@@ -234,6 +238,8 @@ I used the [published 13733.4.1 binaries](https://github.com/lazarevtill/strix-h
 | 2,048 | 64 | 2,726.04 | 2,408.28 | 11.7% |
 | 8,192 | 256 | 11,647.69 | 10,563.81 | Fallback control |
 
+![At four, eight and sixteen rows per expert, automatic dispatch took 33 to 43 percent less time. The 256-row fallback used the same route in both settings.](assets/charts/expert-rows.svg)
+
 Each cell is the tool's mean time per operation after warm-up. Time saved equals one minus automatic time divided by disabled time. The final row exceeds the Q4_K dispatch ceiling. Both settings use the ordinary path there, yet the timings differed by 9.3%. Treat the modest difference at 64 rows per expert cautiously. The clearest reason to try the kernel is the sparse end of the table.
 
 **Limits.** I retained one pass per setting, disabled first. Three later passes overlapped live server requests and were excluded. The tool regenerates expert assignments between timed iterations. Both settings passed 108 of 108 separate CPU-reference cases, including partial tiles and dispatch boundaries. Those cases check numerical agreement on selected shapes.
@@ -267,6 +273,10 @@ A slot waiting for a new prefix can still hold its previous conversation. Anothe
 The CPU scheduler regression reproduced the stall. The patch processes dependent requests in reverse assignment order, checks that the donor still owns the same task and validates the prefix before copying. Deferred requests can acquire a slot out of request-ID order. If a usable copy is gone, the receiver continues from its own state.
 
 The separate [four-slot check](BENCHMARKS.md#check-the-experimental-overlay) verified both prefix copies and matched uncached answers. Its timing allowed the old prefix to be copied before replacement. Only the CPU simulation reproduced the exact stall.
+
+![Copy the old prefix from B to C first. Then A can replace the prefix in B. If A disappears, B can resume from its own state.](assets/diagrams/handoff.svg)
+
+The [waiting-loop fixture](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench/scheduler/slots#cancel-a-donor-while-another-worker-is-waiting) passed all 912 combinations of 24 slot orders, two task orders and 19 scenarios. It covers cancellation, slot reuse and lost prefixes using short strings. It checks scheduling decisions independently of the cost of copying real cache state.
 
 ### Paired row selection
 

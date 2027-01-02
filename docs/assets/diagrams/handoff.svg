@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="371" viewBox="0 0 400 371" role="img" aria-labelledby="t d">
+  <title id="t">A safe prefix handoff</title>
+  <desc id="d">B needs a new prefix from A. C needs the old prefix still held by B. Copy B to C before A replaces B. If A disappears, B continues from its own state. An unrelated fourth slot can keep running.</desc>
+  <rect width="400" height="371" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">A safe prefix handoff</text>
+    <g font-weight="600" text-anchor="middle"><text x="69" y="77">A</text><text x="200" y="77">B</text><text x="331" y="77">C</text></g>
+    <path d="M20 90h98v42H20zM151 90h98v42h-98z" fill="#232327"/>
+    <path d="M282 90h98v42h-98z" fill="#d9d9de"/>
+    <g text-anchor="middle"><text x="69" y="117" fill="#fff">New</text><text x="200" y="117" fill="#fff">Old</text><text x="331" y="117">Waiting</text></g>
+    <path d="M200 132v33h131v15m-7-8 7 8 7-8" fill="none" stroke="#c70f1e" stroke-width="2"/>
+    <text x="20" y="171" font-weight="600" fill="#c70f1e">1. Save B’s copy</text>
+    <path d="M282 187h98v39h-98z" fill="#d9132a"/>
+    <text x="331" y="213" text-anchor="middle" fill="#fff">Old</text>
+    <path d="M69 132v8H12v80h188v16m-7-8 7 8 7-8" fill="none" stroke="#232327" stroke-width="2"/>
+    <path d="M151 243h98v39h-98z" fill="#232327"/>
+    <text x="200" y="269" text-anchor="middle" fill="#fff">New</text>
+    <text x="20" y="267" font-weight="600">2. Update B</text>
+    <path d="M20 303H380" stroke="#d9d9de"/>
+    <text x="20" y="328">If A leaves, B can resume locally.</text>
+    <text x="20" y="352">An independent slot can keep working.</text>
+  </g>
+</svg>

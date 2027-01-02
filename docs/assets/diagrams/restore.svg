@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="332" viewBox="0 0 400 332" role="img" aria-labelledby="t d">
+  <title id="t">Two slots match the same text</title>
+  <desc id="d">Both slots match 45,056 positions of the 65,536-position input. Slot A has checkpoints after the split and must start over. Slot B can restore 44,032 and has 21,504 positions left.</desc>
+  <rect width="400" height="332" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">Two slots match the same text</text>
+    <text x="20" y="70">Common start</text>
+    <text x="267.5" y="70" text-anchor="middle" font-weight="600">45,056</text>
+    <rect x="20" y="85" width="360" height="10" fill="#d9d9de"/>
+    <rect x="20" y="85" width="247.5" height="10" fill="#232327"/>
+    <path d="M267.5 76V269" stroke="#5b5b63" stroke-dasharray="4 4" stroke-width="2"/>
+    <text x="20" y="130" font-weight="600">Slot A</text>
+    <path d="M20 149H380" stroke="#d9d9de" stroke-width="10"/>
+    <path d="M298 139v20m37-20v20m31-20v20" stroke="#232327" stroke-width="4"/>
+    <text x="20" y="183">Restart at zero</text>
+    <text x="20" y="223" font-weight="600">Slot B</text>
+    <path d="M20 244H380" stroke="#d9d9de" stroke-width="10"/>
+    <path d="M20 244H261.875" stroke="#d9132a" stroke-width="10"/>
+    <path d="M261.875 231v26" stroke="#c70f1e" stroke-width="4"/>
+    <text x="20" y="279" fill="#c70f1e" font-weight="600">Restore at 44,032</text>
+    <text x="20" y="311">21,504 of 65,536 positions remain.</text>
+  </g>
+</svg>

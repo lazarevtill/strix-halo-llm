@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="336" viewBox="0 0 400 336" role="img" aria-labelledby="t d">
+  <title id="t">Two requests on one clock</title>
+  <desc id="d">Example in seconds. A runs from zero to eight and generates from two to eight. B runs from one to six and generates from four to six. The streams overlap for two seconds. Group decode spans six seconds. Wall time is eight seconds.</desc>
+  <rect width="400" height="336" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">Two requests on one clock</text>
+    <path d="M56 78H376M56 71v14m80-14v14m80-14v14m80-14v14m80-14v14" fill="none" stroke="#5b5b63" stroke-width="1.5"/>
+    <g text-anchor="middle" fill="#3a3a40"><text x="56" y="63">0</text><text x="136" y="63">2</text><text x="216" y="63">4</text><text x="296" y="63">6</text><text x="374" y="63">8 s</text></g>
+    <text x="20" y="121">A</text><text x="20" y="165">B</text>
+    <path d="M56 98h80v32H56zM96 142h120v32H96z" fill="#d9d9de"/>
+    <path d="M136 98h240v32H136zM216 142h80v32H216z" fill="#232327"/>
+    <path d="M216 98h80v32H216zM216 142h80v32H216z" fill="#d9132a"/>
+    <text x="76" y="120">Wait</text><text x="136" y="164">Wait</text>
+    <text x="156" y="120" fill="#fff">Send</text>
+    <path d="M216 181v12h80v-12" stroke="#c70f1e" stroke-width="2" fill="none"/>
+    <text x="256" y="216" text-anchor="middle" fill="#c70f1e" font-weight="600">Both streaming · 2 s</text>
+    <path d="M136 236v8h240v-8M56 286v8h320v-8" stroke="#232327" stroke-width="2" fill="none"/>
+    <text x="136" y="268">Group decode · 6 s</text>
+    <text x="56" y="318">Wall time · 8 s</text>
+  </g>
+</svg>

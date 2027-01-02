@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="502" viewBox="0 0 448 502" role="img" aria-labelledby="t d">
+<title id="t">Rows per expert (µs)</title>
+<desc id="d">Disabled versus Automatic. 4 rows 1,368.49 vs 777.88. 8 rows 1,383.87 vs 809.47. 16 rows 1,447.03 vs 968.77. 64 rows 2,726.04 vs 2,408.28. 256 · fallback 11,647.69 vs 10,563.81.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Rows per expert</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Disabled</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Automatic</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">4 rows</text>
+<text x="432" y="92" text-anchor="end">43.2% less</text>
+<rect x="16" y="102" width="35.247" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">1,368.49</text>
+<rect x="16" y="123" width="20.035" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">777.88</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">8 rows</text>
+<text x="432" y="176" text-anchor="end">41.5% less</text>
+<rect x="16" y="186" width="35.643" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">1,383.87</text>
+<rect x="16" y="207" width="20.849" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">809.47</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">16 rows</text>
+<text x="432" y="260" text-anchor="end">33.1% less</text>
+<rect x="16" y="270" width="37.270" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">1,447.03</text>
+<rect x="16" y="291" width="24.952" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">968.77</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">64 rows</text>
+<text x="432" y="344" text-anchor="end">11.7% less</text>
+<rect x="16" y="354" width="70.212" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">2,726.04</text>
+<rect x="16" y="375" width="62.028" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">2,408.28</text>
+<path d="M16 406H432" stroke="#d9d9de"/>
+<text x="16" y="428" font-weight="600">256 · fallback</text>
+<text x="432" y="428" text-anchor="end">9.3% less</text>
+<rect x="16" y="438" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="449" text-anchor="end">11,647.69</text>
+<rect x="16" y="459" width="272.083" height="11" fill="#d9132a"/>
+<text x="432" y="470" text-anchor="end">10,563.81</text>
+</g>
+</svg>

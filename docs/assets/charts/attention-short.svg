@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="754" viewBox="0 0 448 754" role="img" aria-labelledby="t d">
+<title id="t">Small attention graphs (µs)</title>
+<desc id="d">Original versus Mask check. 1Q · 251 visible · AB 62.18 vs 73.99. 1Q · 251 visible · BA 58.75 vs 84.35. 2Q · 251 visible · AB 69.23 vs 83.05. 2Q · 251 visible · BA 72.39 vs 98.69. 4Q · 251 visible · AB 71.98 vs 80.31. 4Q · 251 visible · BA 68.62 vs 187.86. 4Q · 256 visible · AB 79.59 vs 78.38. 4Q · 256 visible · BA 70.7 vs 147.74.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Small attention graphs</text>
+<text x="432" y="27" text-anchor="end">µs</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Mask check</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">1Q · 251 visible · AB</text>
+<text x="432" y="92" text-anchor="end">19.0% more</text>
+<rect x="16" y="102" width="99.297" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">62.18</text>
+<rect x="16" y="123" width="118.157" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">73.99</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">1Q · 251 visible · BA</text>
+<text x="432" y="176" text-anchor="end">43.6% more</text>
+<rect x="16" y="186" width="93.820" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">58.75</text>
+<rect x="16" y="207" width="134.701" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">84.35</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">2Q · 251 visible · AB</text>
+<text x="432" y="260" text-anchor="end">20.0% more</text>
+<rect x="16" y="270" width="110.556" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">69.23</text>
+<rect x="16" y="291" width="132.625" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">83.05</text>
+<path d="M16 322H432" stroke="#d9d9de"/>
+<text x="16" y="344" font-weight="600">2Q · 251 visible · BA</text>
+<text x="432" y="344" text-anchor="end">36.3% more</text>
+<rect x="16" y="354" width="115.602" height="11" fill="#232327"/>
+<text x="432" y="365" text-anchor="end">72.39</text>
+<rect x="16" y="375" width="157.601" height="11" fill="#d9132a"/>
+<text x="432" y="386" text-anchor="end">98.69</text>
+<path d="M16 406H432" stroke="#d9d9de"/>
+<text x="16" y="428" font-weight="600">4Q · 251 visible · AB</text>
+<text x="432" y="428" text-anchor="end">11.6% more</text>
+<rect x="16" y="438" width="114.947" height="11" fill="#232327"/>
+<text x="432" y="449" text-anchor="end">71.98</text>
+<rect x="16" y="459" width="128.250" height="11" fill="#d9132a"/>
+<text x="432" y="470" text-anchor="end">80.31</text>
+<path d="M16 490H432" stroke="#d9d9de"/>
+<text x="16" y="512" font-weight="600">4Q · 251 visible · BA</text>
+<text x="432" y="512" text-anchor="end">173.8% more</text>
+<rect x="16" y="522" width="109.582" height="11" fill="#232327"/>
+<text x="432" y="533" text-anchor="end">68.62</text>
+<rect x="16" y="543" width="300.000" height="11" fill="#d9132a"/>
+<text x="432" y="554" text-anchor="end">187.86</text>
+<path d="M16 574H432" stroke="#d9d9de"/>
+<text x="16" y="596" font-weight="600">4Q · 256 visible · AB</text>
+<text x="432" y="596" text-anchor="end">1.5% less</text>
+<rect x="16" y="606" width="127.100" height="11" fill="#232327"/>
+<text x="432" y="617" text-anchor="end">79.59</text>
+<rect x="16" y="627" width="125.168" height="11" fill="#d9132a"/>
+<text x="432" y="638" text-anchor="end">78.38</text>
+<path d="M16 658H432" stroke="#d9d9de"/>
+<text x="16" y="680" font-weight="600">4Q · 256 visible · BA</text>
+<text x="432" y="680" text-anchor="end">109.0% more</text>
+<rect x="16" y="690" width="112.903" height="11" fill="#232327"/>
+<text x="432" y="701" text-anchor="end">70.70</text>
+<rect x="16" y="711" width="235.931" height="11" fill="#d9132a"/>
+<text x="432" y="722" text-anchor="end">147.74</text>
+</g>
+</svg>

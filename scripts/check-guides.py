@@ -59,6 +59,16 @@ for path in docs.glob("*.md"):
 
 if not guides or orders != set(range(1, len(guides) + 1)):
     raise SystemExit("Guide order must be unique and consecutive")
+illustrations = {p.relative_to(docs).as_posix() for group in ("charts", "diagrams")
+                 for p in (docs / "assets" / group).glob("*.svg")}
+embedded = set(re.findall(r"!\[[^\]\n]+\]\((assets/(?:charts|diagrams)/[\w-]+\.svg)\)",
+                           "\n".join(guides.values())))
+if illustrations != embedded:
+    raise SystemExit(f"Missing or unplaced figures: {sorted(illustrations ^ embedded)}")
+for name in illustrations:
+    svg = ElementTree.parse(docs / name).getroot()
+    if not (svg.get("viewBox") and svg.findtext("{*}title") and svg.findtext("{*}desc")):
+        raise SystemExit(f"Check SVG size and accessible labels: {name}")
 if len(sys.argv) > 1:
     site = Path(sys.argv[1])
     entries = json.loads((site / "search.json").read_text(encoding="utf-8"))

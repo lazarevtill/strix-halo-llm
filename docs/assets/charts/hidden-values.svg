@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="334" viewBox="0 0 448 334" role="img" aria-labelledby="t d">
+<title id="t">Masked output changes (cases)</title>
+<desc id="d">Original versus Grouped. Negative zero 131 vs 0. Minus one half 131 vs 0. Plus one half 0 vs 0.</desc>
+<rect width="100%" height="100%" fill="#f6f6f7"/>
+<g fill="#0a0a0b" font-family="Inter,Arial,sans-serif" font-size="16">
+<text x="16" y="27" font-weight="600" font-size="18">Masked output changes</text>
+<text x="432" y="27" text-anchor="end">cases</text>
+<rect x="16" y="44" width="15" height="10" fill="#232327"/>
+<text x="38" y="55">Original</text>
+<rect x="158" y="44" width="15" height="10" fill="#d9132a"/>
+<text x="180" y="55">Grouped</text>
+<path d="M16 70H432" stroke="#d9d9de"/>
+<text x="16" y="92" font-weight="600">Negative zero</text>
+<text x="432" y="92" text-anchor="end">100.0% less</text>
+<rect x="16" y="102" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="113" text-anchor="end">131</text>
+<rect x="16" y="123" width="0.000" height="11" fill="#d9132a"/>
+<text x="432" y="134" text-anchor="end">0</text>
+<path d="M16 154H432" stroke="#d9d9de"/>
+<text x="16" y="176" font-weight="600">Minus one half</text>
+<text x="432" y="176" text-anchor="end">100.0% less</text>
+<rect x="16" y="186" width="300.000" height="11" fill="#232327"/>
+<text x="432" y="197" text-anchor="end">131</text>
+<rect x="16" y="207" width="0.000" height="11" fill="#d9132a"/>
+<text x="432" y="218" text-anchor="end">0</text>
+<path d="M16 238H432" stroke="#d9d9de"/>
+<text x="16" y="260" font-weight="600">Plus one half</text>
+<text x="432" y="260" text-anchor="end">Unchanged</text>
+<rect x="16" y="270" width="0.000" height="11" fill="#232327"/>
+<text x="432" y="281" text-anchor="end">0</text>
+<rect x="16" y="291" width="0.000" height="11" fill="#d9132a"/>
+<text x="432" y="302" text-anchor="end">0</text>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="351" viewBox="0 0 400 351" role="img" aria-labelledby="t d">
+  <title id="t">Where reuse ends</title>
+  <desc id="d">Two agents share identical instructions and files. Their first different token starts two independent tails. If their role appears first, identical files later cannot extend that starting match.</desc>
+  <rect width="400" height="351" fill="#f6f6f7"/>
+  <g fill="#0a0a0b" font-family="Inter, Arial, sans-serif" font-size="17">
+    <text x="20" y="36" font-size="21" font-weight="600">Where reuse ends</text>
+    <text x="20" y="72">Stable text first</text>
+    <rect x="20" y="87" width="212" height="38" fill="#232327"/>
+    <text x="126" y="112" text-anchor="middle" fill="#fff">Rules + same files</text>
+    <path d="M232 106H253V85H274M253 106V130H274" fill="none" stroke="#232327" stroke-width="2"/>
+    <path d="M274 67h106v36H274zm0 45h106v36H274z" fill="#d9132a"/>
+    <g fill="#fff" text-anchor="middle"><text x="327" y="91">Edit A</text><text x="327" y="136">Test B</text></g>
+    <path d="M20 133v8h212v-8" fill="none" stroke="#232327" stroke-width="2"/>
+    <text x="20" y="167" font-weight="600">Reusable start</text>
+    <path d="M20 189H380" stroke="#d9d9de"/>
+    <text x="20" y="220">Different roles first</text>
+    <path d="M20 233h106v34H20zm0 40h106v34H20z" fill="#232327"/>
+    <path d="M130 233h250v34H130zm0 40h250v34H130z" fill="#d9d9de"/>
+    <g text-anchor="middle"><text x="73" y="256" fill="#fff">Edit A</text><text x="73" y="296" fill="#fff">Test B</text>
+      <text x="255" y="256">Same files</text><text x="255" y="296">Same files</text></g>
+    <text x="20" y="334" font-weight="600">The later match cannot extend the start.</text>
+  </g>
+</svg>

@@ -46,6 +46,21 @@ The second fixture extracts batch boundaries and pruning rules. It tries one ext
 
 In a follow-up test with four entries, the new save at 56,320 displaces one at 32,768 after another turn. Returning to position 40,000 then loses the whole 32,768-position checkpoint. That is why the extra save is confined to the fixture.
 
+## Cancel a donor while another worker is waiting
+
+A worker can hold a useful prefix from its previous job while it waits for a new one. A third worker may need the old prefix. In that case, the third worker must take its copy before the middle worker replaces it. If the first worker disappears, the others should resume from their own state or a still-valid copy.
+
+Use a prepared serving checkout with [the prefix patch](../../../03-prefix.patch). From the build folder in the same developer command prompt, use these fresh paths.
+
+```bat
+python -IB %SLOTS%\waiting.py src waiting.cpp
+cl /nologo /std:c++17 /EHsc /O2 /W4 /WX /utf-8 waiting.cpp
+waiting.exe > waiting.log
+python -IB %SLOTS%\waiting.py waiting.log
+```
+
+The generator checks the source of `start_waiting_slots` and inserts that exact loop into a four-slot CPU fixture. It tests all 24 slot orders with two task-ID orders and 19 scenarios, including a cancelled worker, a reused slot, an adapter change, a lost prefix and a delayed copy. The fourth worker is independent. The fixture expects 912 passes. It simulates prefix storage with short strings. Test real cache transfer and cancellation separately before deployment.
+
 ## Before using either result
 
 Generate and test the source in this isolated replay first. A production server must also handle active donors that change while a sibling waits. See [the separate prefix patch](../../../03-prefix.patch) and test cancellation before allowing simultaneous callers. Check for a real rewind requirement. A live state that can be trimmed directly may need no checkpoint. Keep the prompt store, adapters, context limit, worker count and cache policy fixed. Test on a single authorized workspace. Compare the actual restore point, freshly processed tokens, first output, task correctness and both branches after they diverge. Include mixed arrivals and memory pressure. A shorter replay in the fixture does not prove a faster service.

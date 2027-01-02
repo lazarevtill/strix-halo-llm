@@ -359,6 +359,36 @@ tbody tr:hover { background: var(--state-hover); }
 }
 .chart-picker select { border-color: var(--border-strong); }
 .chart-picker select:focus { border-color: var(--focus-ring); }
+.chart-picker select { min-height: var(--control-lg); }
+.chart-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--space-4) var(--space-5);
+  margin-block: var(--space-5);
+}
+.chart-note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-medium);
+  margin: 0;
+}
+.chart-original { display: block; max-width: 28rem; }
+.chart-original img { display: block; width: 100%; }
+.chart-view table { margin: 0; }
+.chart-view :is(td, th) { padding-inline: var(--space-2); }
+.chart-view caption a { min-height: var(--control-lg); }
+#choose-a-chart ~ ul { list-style: none; padding: 0; max-width: none; }
+#choose-a-chart ~ ul li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: var(--border-w) solid var(--border-subtle);
+}
+#choose-a-chart ~ ul a:first-child {
+  font-weight: var(--fw-semibold);
+  color: var(--text-strong);
+}
+#choose-a-chart ~ ul a { display: inline-block; padding-block: var(--space-2); }
 .comparison { font-variant-numeric: tabular-nums; }
 .comparison caption { text-align: left; padding-bottom: var(--space-3); }
 .comparison caption a { display: inline-flex; align-items: center; min-height: var(--control-sm); }
@@ -473,6 +503,14 @@ tbody tr:hover { background: var(--state-hover); }
   label { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; }
   .capacity b { font-size: var(--fs-h4); }
   .planner-links a { width: 100%; }
+}
+@media (width < 390px) {
+  .comparison :is(caption, thead, tbody) { display: block; }
+  .comparison tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .comparison tr > :first-child { grid-column: 1 / -1; border: none; padding-bottom: 0; }
+  .comparison :is(th, td) { text-align: right; padding-inline: 0; }
+  .comparison thead th:first-child { position: absolute; clip-path: inset(50%); }
+  .comparison tbody th { text-align: left; }
 }
 @media (pointer: coarse) {
   input, select { font-size: var(--fs-body); }

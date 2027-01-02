@@ -215,7 +215,8 @@ if (search) {
   }).catch(() => { /* The static directory still contains titles, summaries and keywords. */ });
 }
 
-const chartIndex = document.getElementById("read-the-benchmark-charts");
+const gallery = document.getElementById("choose-a-chart");
+const chartIndex = gallery || document.getElementById("read-the-benchmark-charts");
 if (chartIndex) {
   fetch("/assets/charts/data.json").then(response => response.json()).then(data => {
     const directions = {
@@ -228,11 +229,32 @@ if (chartIndex) {
     picker.textContent = "Compare measurements";
     const select = document.createElement("select");
     select.add(new Option("Choose an experiment", ""));
+    const groups = new Map();
     for (const [key, chart] of Object.entries(data).sort((a, b) => a[1].title.localeCompare(b[1].title, "en"))) {
-      if (!/^\/(RESULTS|SCHEDULING)\.html#[\w-]+$/.test(chart.url) || !directions[chart.direction]) return;
-      select.add(new Option(chart.title, key));
+      if (!/^[a-z0-9-]+$/.test(key) || !/^\/(RESULTS|SCHEDULING|CONTROLS)\.html#[\w-]+$/.test(chart.url) || !directions[chart.direction]) return;
+      if (!groups.has(chart.topic)) {
+        const group = document.createElement("optgroup");
+        group.label = chart.topic;
+        groups.set(chart.topic, group);
+        select.append(group);
+      }
+      groups.get(chart.topic).append(new Option(chart.title, key));
     }
     picker.append(select);
+    const view = document.createElement("div");
+    view.className = "chart-view";
+    view.hidden = true;
+    const note = document.createElement("p");
+    note.className = "chart-note";
+    note.setAttribute("role", "status");
+    const original = document.createElement("a");
+    original.className = "chart-original";
+    const image = document.createElement("img");
+    image.alt = "";
+    original.append(image);
+    const link = document.createElement("a");
+    link.textContent = "Link to this chart";
+    const permalink = key => "/CHARTS.html?chart=" + key + "#choose-a-chart";
     const table = document.createElement("table");
     table.className = "comparison";
     table.hidden = true;
@@ -240,16 +262,21 @@ if (chartIndex) {
     const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 12 });
     const percent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", maximumFractionDigits: 2 });
     select.addEventListener("change", () => {
-      const chart = data[select.value];
-      table.hidden = !chart;
+      const key = select.value;
+      const chart = data[key];
+      view.hidden = table.hidden = !chart;
       if (!chart) return;
+      original.href = image.src = "/assets/charts/" + key + ".svg";
+      original.setAttribute("aria-label", "Open full SVG for " + chart.title);
+      link.href = permalink(key);
+      note.textContent = chart.note;
       table.replaceChildren();
       const caption = table.createCaption();
       caption.textContent = chart.title + " (" + chart.unit + "). " + directions[chart.direction] + " ";
       const finding = document.createElement("a");
       finding.href = chart.url;
       finding.textContent = "Read the finding";
-      caption.append(finding);
+      caption.append(finding, " · ", link);
       const header = table.createTHead().insertRow();
       for (const label of ["Input", ...chart.labels, "Change"]) {
         const cell = document.createElement("th");
@@ -266,10 +293,35 @@ if (chartIndex) {
         row.append(name);
         row.insertCell().textContent = number.format(control);
         row.insertCell().textContent = number.format(candidate);
-        row.insertCell().textContent = percent.format((candidate - control) / control);
+        row.insertCell().textContent = control ? percent.format((candidate - control) / control) : "Unchanged";
       }
     });
-    chartIndex.nextElementSibling.after(picker, table);
+    view.append(note, original, table);
+    chartIndex.nextElementSibling.after(picker, view);
+    if (gallery) {
+      const show = key => {
+        select.value = key;
+        select.dispatchEvent(new Event("change"));
+      };
+      for (const anchor of document.querySelectorAll('article li a[href*="assets/charts/"]')) {
+        const key = anchor.pathname.split("/").pop().replace(/\.svg$/, "");
+        if (!Object.hasOwn(data, key)) continue;
+        anchor.href = permalink(key);
+        anchor.addEventListener("click", event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          show(key);
+          select.focus({ preventScroll: true });
+          chartIndex.scrollIntoView();
+        });
+      }
+      const key = new URLSearchParams(location.search).get("chart");
+      show(Object.hasOwn(data, key) ? key : "expert-rows");
+      select.addEventListener("change", () => {
+        history.replaceState(null, "", select.value ? permalink(select.value) : "/CHARTS.html#choose-a-chart");
+      });
+      if (location.hash === "#choose-a-chart") chartIndex.scrollIntoView();
+    }
   }).catch(() => { /* The decision table, charts and JSON link remain available offline. */ });
 }
 

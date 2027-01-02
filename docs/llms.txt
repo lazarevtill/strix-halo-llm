@@ -9,7 +9,9 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 - [Full-text search index](https://strix.lazarev.cloud/search.json) - Match a flag or symptom in `sections[].title` and `sections[].text`. Resolve `sections[].url` against https://strix.lazarev.cloud to cite the heading. Each guide includes a raw source link in `markdown_url`.
 - [All guides in Markdown](https://strix.lazarev.cloud/llms-full.txt) - Read the full guide in one request. Use the canonical HTML URL above each section for citations.
 - [Verify an existing API](https://strix.lazarev.cloud/CLIENTS.html#establish-the-route) - Check access and a small completion with the client’s identity.
-- [Benchmark charts](https://strix.lazarev.cloud/RESULTS.html#read-the-benchmark-charts) - The [chart data](https://strix.lazarev.cloud/assets/charts/data.json) gives each input, control and candidate in the stated unit. Follow `url` for the experiment and its limits. These comparisons do not predict tokens per second.
+- [Benchmark charts](https://strix.lazarev.cloud/CHARTS.html) - The [chart data](https://strix.lazarev.cloud/assets/charts/data.json) gives each input, control and candidate in the stated unit. Use `topic` and `note` to locate a chart. Follow `url` for its limits or use [CSV](https://strix.lazarev.cloud/assets/charts/data.csv). These comparisons do not predict tokens per second.
+- [Diagrams](https://strix.lazarev.cloud/EXPLAIN.html#visual-index) - Trace a request, a prefix handoff or overlapping streams.
+- [Platform plan](https://strix.lazarev.cloud/ROADMAP.html#windows-and-linux-site-plan) - Windows has a published package. The Linux launcher is a draft.
 
 ## Explore the experiments
 
@@ -61,6 +63,7 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 
 ## Measure
 
+- [Browse the benchmark charts](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CHARTS.md) - Find a graph by task, read its main result and follow the evidence behind each comparison.
 - [Benchmark concurrent inference](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BENCHMARKS.md) - Measure completed work, first-token delay and simultaneous decode with fixed inputs.
 - [Measure Radeon activity with ADLX](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/GPU-MONITORING.md) - Build the read-only collector and align Windows memory samples with token timings.
 
@@ -72,6 +75,7 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 
 ## Reference
 
+- [Check the controls behind a speed claim](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/CONTROLS.md) - See which effects survived a reversed run, which varied under load and which only changed numerical results.
 - [Download or build Halo Fair](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/BUILD.md) - Compare Halo Fair with stock llama.cpp for concurrent coding and sparse MoE prompts. Check the trade-offs before installing.
 - [How a request uses the server](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/EXPLAIN.md) - Trace one turn through tokenization, prefill, decoding and tool use.
 - [What the experiments established](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/docs/RESULTS.md) - Check Halo Fair kernel timings on the Radeon 8060S and the trade-off between stream pauses and first-token delay.

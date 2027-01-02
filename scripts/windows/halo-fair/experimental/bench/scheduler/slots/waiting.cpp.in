@@ -1,0 +1,154 @@
+// Replay the exact waiting loop with tiny, consecutive, text-only positions.
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <vector>
+#ifdef NDEBUG
+#error This test depends on assertions
+#endif
+#define SLT_WRN(...) ((void)0)
+#define SLT_INF(...) ((void)0)
+#define SLT_DBG(...) ((void)0)
+
+enum { FREE, SLOT_STATE_STARTED, SLOT_STATE_WAIT_OTHER, SLOT_STATE_PROCESSING_PROMPT, RUNNING };
+struct request {
+    int id;
+    std::string tokens;
+};
+struct source_prompt {
+    std::string state;
+    int32_t n_tokens() const {return int32_t(state.size());}
+    int32_t get_shareable_prefix(const std::string & input, bool exact) const {
+        assert(exact);
+        return input.size()>state.size() && input.compare(0,state.size(),state)==0 ? n_tokens() : 0;
+    }
+};
+struct server_slot {
+    int id=-1, state=FREE, lora=0;
+    request * task=nullptr;
+    source_prompt prompt;
+    int id_slot_donor=-1, id_task_donor=-1;
+    int32_t n_tokens_donor=0, n_tokens_split=-1;
+    uint64_t donor_order=0;
+    bool donor_resident_only=false;
+    int copied=-1;
+
+    bool is_processing() const {return state!=FREE;}
+    void copy_prefix_to(server_slot & to, int32_t n, bool exact) const {
+        assert(is_processing() && task && exact && to.copied==-1 && to.lora==lora);
+        assert(n>0 && n==prompt.get_shareable_prefix(to.task->tokens,exact));
+        to.copied=id;
+        to.prompt.state=prompt.state.substr(0,n);
+    }
+    void wait_for(const server_slot & peer, uint64_t order, int32_t n, bool resident) {
+        state=SLOT_STATE_WAIT_OTHER;
+        id_slot_donor=peer.id;
+        id_task_donor=peer.task->id;
+        donor_order=order;
+        n_tokens_donor=n;
+        donor_resident_only=resident;
+    }
+    void started() const {
+        assert(state==SLOT_STATE_STARTED && id_slot_donor==-1 && id_task_donor==-1);
+        assert(n_tokens_donor==0 && donor_order==0 && !donor_resident_only);
+    }
+};
+
+struct test_context {
+    std::array<server_slot,4> slots{};
+    bool share_prompt_exact=true;
+    bool are_lora_equal(int a,int b) const {return a==b;}
+    server_slot * get_slot_by_id(int id) {
+        for(auto & s:slots)if(s.id==id)return &s;
+        return nullptr;
+    }
+
+@WAIT@
+};
+
+// All permutations of slot positions and task-ID order. The assignment order stays fixed.
+static void run(std::array<int,4> order,bool reverse,int scenario) {
+    test_context engine;
+    const std::string s(312,'s'),p=s+std::string(384,'p'),c=s+std::string(1024,'c');
+    request first{reverse?3:1,p+"1"},second{2,p+std::string(720,'2')};
+    request third{reverse?1:3,c+"3"},other{4,"unrelated-work"};
+    int i=0;
+    for(auto & x:engine.slots){x.id=order[i++];x.state=SLOT_STATE_STARTED;}
+    auto & a=*engine.get_slot_by_id(0);
+    auto & b=*engine.get_slot_by_id(1);
+    auto & child=*engine.get_slot_by_id(2);
+    auto & y=*engine.get_slot_by_id(3);
+    a.task=&first; b.task=&second; child.task=&third; y.task=&other;
+    a.prompt.state=p;
+    b.prompt.state=c;
+    y.prompt.state="unrelated";
+    b.wait_for(a,17,int32_t(p.size()),false);
+    child.wait_for(b,18,int32_t(c.size()),true);
+    switch(scenario) {
+        case 0:break;
+        case 1:a.state=FREE;a.task=nullptr;break;
+        case 2:a.task=&other;break;
+        case 3:b.state=FREE;b.task=nullptr;break;
+        case 4:child.id_task_donor=-2;break;
+        case 5:child.id_slot_donor=child.id;break;
+        case 6:child.id_slot_donor=999;break;
+        case 7:child.donor_order=17;break;
+        case 8:b.donor_order=0;break;
+        case 9:child.lora=5;break;
+        case 10:b.prompt.state=s+"wrong";break;
+        case 11:child.n_tokens_donor=int32_t(c.size()+2);break;
+        case 12:child.n_tokens_donor=0;break;
+        case 13:child.prompt.state=c;break;
+        case 14:a.state=SLOT_STATE_PROCESSING_PROMPT;a.prompt.state=s;break;
+        case 15:a.state=SLOT_STATE_PROCESSING_PROMPT;a.prompt.state=c;break;
+        case 16:child.donor_resident_only=false;second.tokens=p+"2";break;
+        case 17:child.task=&other;break;
+        case 18:a.state=RUNNING;a.prompt.state=s;break;
+        default:assert(false);
+    }
+    engine.start_waiting_slots();
+    const auto untouched=[&] {
+        assert(y.prompt.state=="unrelated" && y.copied==-1);
+        y.started();
+    };
+    untouched();
+    child.started();
+    const bool child_ok=scenario<3 || scenario==14 || scenario==15 || scenario==18;
+    assert(child.copied==(child_ok?b.id:-1));
+    assert(child.prompt.state==(child_ok||scenario==13?c:""));
+    if(scenario==3) {
+        assert(b.state==FREE && b.copied==-1);
+        return;
+    }
+    if(scenario==14) {
+        assert(b.state==SLOT_STATE_WAIT_OTHER && b.copied==-1 && b.prompt.state==c);
+        assert(a.n_tokens_split==int32_t(p.size()));
+        a.prompt.state=p;
+        engine.start_waiting_slots();
+        assert(a.n_tokens_split==-1 && child.copied==b.id && child.prompt.state==c);
+    }
+    b.started();
+    const bool received=scenario!=1 && scenario!=2 && scenario!=15;
+    assert(b.copied==(received?a.id:-1));
+    assert(b.prompt.state==(scenario==18?s:(received?p:c)));
+    engine.start_waiting_slots();
+    untouched();
+    child.started();
+    b.started();
+}
+
+int main() {
+    std::array<int,4> keys{0,1,2,3};
+    int checks=0;
+    do {
+        for(int order:{0,1})for(int i=0;i<=18;i++){
+            run(keys,order!=0,i);
+            ++checks;
+        }
+    } while(std::next_permutation(keys.begin(),keys.end()));
+    assert(checks==912);
+    std::printf("WAIT %d\n", checks);
+}
