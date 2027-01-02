@@ -5,7 +5,7 @@ section: Measure
 platform: Shared method
 title: "Benchmark concurrent inference"
 description: "Measure completed work, first-token delay and simultaneous decode with fixed inputs."
-keywords: "benchmark calculator TPS tokens per second TTFT wall throughput pauses concurrency Windows coding quantization reference fidelity KLD perplexity uncertainty experimental overlay prefix sharing donor slot stale wait GPU Vulkan paired rows direct gather n_kv FLASH_ATTN_EXT test-backend-ops"
+keywords: "benchmark calculator Windows Linux server OS TPS tokens per second TTFT wall throughput pauses concurrency coding quantization reference fidelity KLD perplexity uncertainty experimental overlay prefix sharing donor slot stale wait GPU Vulkan paired rows direct gather n_kv FLASH_ATTN_EXT test-backend-ops"
 ---
 
 # Benchmark concurrent inference
@@ -53,7 +53,7 @@ The direct probe contacts a running service and can displace cached sessions. Ar
 | First visible text | First user-visible text minus submission time. A tool-only turn might have none. | **Lower** shortens the wait for readable output. |
 | Prefill rate | Newly evaluated input tokens divided by prompt evaluation time | **Higher** processes the same new input sooner. |
 | Per-request decode rate | Output tokens over that request's generation interval | **Higher** generates more tokens per second for that request. |
-| Common decode interval | Latest first token to earliest last token across the group. If empty, there is no simultaneous decode rate. | **Evidence of overlap.** A positive interval confirms concurrent generation. Slower jobs can also overlap longer. |
+| Common decode interval | Latest first token to earliest last token across the group. If empty, there is no simultaneous decode rate. | **Evidence of overlap.** A positive interval shows overlap between output streams. Pauses count toward the interval. Client timing alone cannot prove simultaneous GPU execution. |
 | Wall throughput | Sum of completed output tokens divided by the interval from first submission to final completion | **Higher** delivers more output per second including queue time. |
 | Longest stream pause | Maximum interval between consecutive generated events on an existing stream | **Lower** keeps an existing stream responsive. |
 | Follow-up reuse | Sum of cached prompt tokens divided by the sum of follow-up prompt tokens when both counters exist | **Higher** can avoid repeated input work when the prompt and authorization still match. |
@@ -90,7 +90,7 @@ The [llama.cpp stall report](https://github.com/ggml-org/llama.cpp/issues/29175)
 
 In this example the group takes **eight seconds**. Six seconds elapse between the first token and the last completion. Only two seconds contain output from both workers. Use all eight seconds for wall throughput.
 
-Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. The fields start blank. Enter one measured run for each combination of slot count and window size. The calculator runs in your browser and sends no requests to an inference server.
+Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the chosen slot count. Select the **Server OS** where inference ran, even if the client uses a different OS. Enter your own timings. The Windows and Linux fields both start blank. The calculator runs in your browser and sends no requests to an inference server.
 
 1. Set **Active slots** to the number of concurrent requests. Add up the actual output tokens from all requests. Exclude prompt tokens.
 2. Enter **Decode (s)** once for the group. Measure from the first generated token in the group to the last completion. Adding individual durations would count overlapping time twice.
@@ -105,7 +105,7 @@ Use the [TPS calculator](https://strix.lazarev.cloud/#speed) with one run at the
 
 For example, 1,200 tokens over 15 seconds give 80 total TPS. Four equal shares give 20 TPS each. With a 1.5-second initial wait, wall throughput is 72.73 TPS.
 
-Switching slots or context window restores only measurements entered for that combination on this page. Reloading clears them. Changing the reply reserve projects a different length at the same measured rate. For staggered arrivals, inspect the [common decode interval and longest pause](SCHEDULING.md#reproduce-the-pause) before drawing conclusions about individual users.
+The page keeps one set of measurements for each combination of server OS, slot count and context window. Switching back restores those measurements. Reloading clears them. Changing the reply reserve projects a different length at the same measured rate. For staggered arrivals, inspect the [common decode interval and longest pause](SCHEDULING.md#reproduce-the-pause) before drawing conclusions about individual users.
 
 ## Check correctness
 

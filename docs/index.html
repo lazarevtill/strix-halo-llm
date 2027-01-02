@@ -43,9 +43,11 @@ description: Compare Halo Fair and stock llama.cpp on AMD Radeon 8060S. Calculat
     <section id="speed" aria-labelledby="speed-label">
       <div class="planhead">
         <h2 id="speed-label">Tokens per second</h2>
-        <span class="unit">TPS</span>
+        <label class="unit">Server OS
+          <select id="server-os" autocomplete="off" disabled><option>Windows</option><option>Linux</option></select>
+        </label>
       </div>
-      <p id="speed-help">Use totals from one run. Time decode from the group’s first token to its last completion. Wall TPS includes the initial wait.</p>
+      <p id="speed-help">Enter one run per OS, slot count and window. Decode spans the group’s first token to its last completion. Wall TPS includes the initial wait.</p>
       <div class="timings" role="group" aria-describedby="speed-help" aria-label="Run measurements">
         <label>Output tokens
           <input id="generated" type="number" inputmode="numeric" disabled required min="1" max="9007199254740991" autocomplete="off">

@@ -37,7 +37,7 @@ Read the [operating rules](https://raw.githubusercontent.com/lazarevtill/strix-h
 - [Synthetic benchmark files](https://github.com/lazarevtill/strix-halo-llm/tree/main/scripts/windows/halo-fair/experimental/bench) - Operation timings, ADLX and Windows memory samples, run provenance and offline checks.
 - [Vulkan kernel measurements](https://strix.lazarev.cloud/RESULTS.html#vulkan-kernel-comparison) - Separate operator timings from application latency.
 - [Source and releases](https://github.com/lazarevtill/strix-halo-llm) - Public code, patches, licenses and issue tracker.
-- [Context and TPS calculator](https://strix.lazarev.cloud/#planner) - Enter a measured run to calculate total, per-slot and wall TPS. The benchmark guide explains the formulas and example inputs.
+- [Context and TPS calculator](https://strix.lazarev.cloud/#planner) - Choose the server OS and enter a measured run to calculate total, per-slot and wall TPS. Each OS, slot count and window size keeps separate values until reload. The benchmark guide explains the formulas and example inputs.
 - [Launcher effects](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/scripts/README.md)
 - [Evaluation harness](https://raw.githubusercontent.com/lazarevtill/strix-halo-llm/main/evals/README.md)
 

@@ -143,6 +143,9 @@ a.start { color: var(--text-on-accent); background: var(--accent-fill); border-c
 .context, #speed { padding: var(--space-5); }
 .context { background: var(--surface-inverse); color: var(--text-on-dark-muted); }
 .context h2, .capacity b { color: var(--text-on-dark); }
+.planhead { flex-wrap: wrap; }
+.planhead label { display: flex; flex-direction: row; align-items: center; gap: var(--space-2); }
+.planhead select { width: auto; border-color: var(--border-strong); }
 .planhead h2 { font-size: var(--fs-h4); }
 .unit, .inputs, .timings, .totals, kbd, .number, .chapter, .turn span, footer span, sup {
   font: var(--fw-light) var(--fs-ui-md)/var(--lh-normal) var(--font-mono);

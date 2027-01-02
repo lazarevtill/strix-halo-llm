@@ -63,6 +63,7 @@ function plainText(text) {
 }
 
 if (search) {
+  const serverOS = document.getElementById("server-os");
   const slots = document.getElementById("slots");
   const windowSize = document.getElementById("window");
   const reserve = document.getElementById("reserve");
@@ -70,7 +71,8 @@ if (search) {
   const decode = document.getElementById("decode");
   const ttft = document.getElementById("ttft");
   const measurements = [generated, decode, ttft];
-  for (const control of [slots, windowSize, reserve, ...measurements]) control.disabled = false;
+  const settings = [serverOS, slots, windowSize, reserve].filter(Boolean);
+  for (const control of [...settings, ...measurements]) control.disabled = false;
   const rates = ["slot-rate", "total-rate", "wall-rate"].map(id => document.getElementById(id));
   const replyTime = document.getElementById("reply-time");
   const rateFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -111,7 +113,7 @@ if (search) {
   const runs = new Map();
   let previousRun;
   function updatePlan() {
-    const key = slots.value + "/" + windowSize.value;
+    const key = [serverOS?.value, slots.value, windowSize.value].join("/");
     if (previousRun && previousRun !== key) {
       runs.set(previousRun, measurements.map(field => field.value));
       const saved = runs.get(key);
@@ -129,7 +131,7 @@ if (search) {
     Array.from(lanes.children).forEach((row, i) => { row.hidden = i >= Number(slots.value); });
     updateSpeed();
   }
-  for (const control of [slots, windowSize, reserve]) control.addEventListener("change", updatePlan);
+  for (const control of settings) control.addEventListener("change", updatePlan);
   updatePlan();
 
   const guides = Array.from(document.querySelectorAll(".entry"), entry => ({
